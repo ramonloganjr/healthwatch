@@ -20,8 +20,8 @@ Results of the checks run by `scripts/build-data.ts` for data version 1.0.2, bui
 | Figures reconciled across tables | 115 |
 | Disagreements between tables | 0 |
 | Rates flagged small numbers (< 20 events) | 714 |
-| Warnings | 5 |
-| Notes | 12 |
+| Warnings | 6 |
+| Notes | 14 |
 | Source rows left out | 66 |
 
 ## Warnings and notes
@@ -37,6 +37,9 @@ Results of the checks run by `scripts/build-data.ts` for data version 1.0.2, bui
 | info | undefined-symbol | sdg-3-b-1-2 |  | The table uses the symbol "...." without defining it (..Post-secondary / 2025). Treated as not available. |
 | info | undefined-symbol | sdg-3-b-1-3 |  | The table uses the symbol "...." without defining it (..No Education / 2025). Treated as not available. |
 | info | undefined-symbol | sdg-3-b-s1 |  | The table uses the symbol "...." without defining it (..No education / 2025). Treated as not available. |
+| warning | printed-total | bettergov-hfep-2027 |  | HFEP NEP: The NEP prints ₱6,834,203,000; its facility rows add up to ₱140,000 less. The printed Metro Manila subtotal for primary care equipment (NEP p. 2) is ₱140,000 more than its rows, the amount of the City of Navotas, Tangos Health Center, which the NCR total also adds separately. HealthWatch publishes the rows. |
+| info | label-correction | bettergov-hfep-2027 |  | Facility name corrected (amounts unchanged): NEP p. 10 prints this name, under Leyte, Region VIII, with ₱10,000,000 infrastructure and ₱30,000,000 equipment; the source dataset has the unreadable name “cYanmGtalo Tab]”. |
+| info | to-check | bettergov-hfep-2027 |  | 20 HFEP rows carry BetterGov's note of what to check (for example a Senate addition for a facility the House bill already funds under another component); the note is shown with each row. |
 | warning | source-labelling | sdg-3-4-1 | ncd_mortality_30_70 | The table’s unit is “percentage”, but the values match deaths per 1,000 population aged 30–70. Published as is, with a caveat; not comparable with the WHO probability measure. |
 | info | source-labelling | sdg-3-6-1 | road_traffic_death_rate | The table’s unit is “percentage”; the definition and values are per 100,000 population. Published with the corrected unit. |
 | info | source-labelling | sdg-3-7-2 | adolescent_birth_rate | The definition describes a percentage of women who have begun childbearing; the unit and values are births per 1,000 women aged 15–19. Published as a rate per 1,000. |

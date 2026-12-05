@@ -4,7 +4,7 @@
 
 The data model of HealthWatch: one table of observations, described by indicators, areas and source datasets. The same model is used in the bulk files (`/data/v1/observations.*`), the per-indicator series files (`/data/v1/series/{id}.json`), the REST API and the MCP server. HealthWatch keeps no database: the bundle is rebuilt from archived source files by `scripts/build-data.ts` (see [architecture](architecture.md) and [ADR 0001](adr/0001-static-first-no-database.md)).
 
-This build: 98 indicators, 36,544 observations, 80 source datasets, 18 regions (PSGC 4th quarter 2023 boundaries (17 regions) plus the Negros Island Region re-established by Republic Act No. 12000 (2024).).
+This build: 98 indicators, 36,544 observations, 82 source datasets, 18 regions (PSGC 4th quarter 2023 boundaries (17 regions) plus the Negros Island Region re-established by Republic Act No. 12000 (2024).).
 
 ## Observation (one row per area, period, indicator and breakdown)
 

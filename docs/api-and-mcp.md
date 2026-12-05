@@ -18,6 +18,8 @@ Both are free, read-only and need no key. Both answer from the same query layer 
 | `GET /regions`, `GET /regions/{code}` | Regions; a regional profile beside national values (code, slug or name) |
 | `GET /mortality` | Deaths, crude or age-standardised rates by ICD-10 cause, ranked (`measure`, `level`, `cause`, `year`, `geo`). `level` is `chapter`, `cause` or `all`; only `all` includes sub-causes, such as land transport accidents under transport accidents |
 | `GET /hospitals` | Hospitals and beds by ownership, beds per 10,000, BHS, government health workers |
+| `GET /funding/hfep` | Health facility funding (HFEP 2027): each budget version's total (NEP, House bill, Senate committee report) by component, what the Senate committee report changes, totals by region, and the printed totals they were checked against (`geo`) |
+| `GET /funding/hfep/facilities` | One row per facility component with its amount in each version, the Senate change, and the page of each official document that prints it (`geo`, `component`, `status`, `q`, `sort`, `format=json\|csv`, paging) |
 | `GET /diseases`, `GET /diseases/{slug}` | Conditions with ICD codes, data gaps, related figures |
 | `GET /compare` | Age-standardised rates for several causes and areas, with interval-overlap readings |
 | `GET /datasets`, `GET /datasets/{id}` | Source datasets with full provenance |
@@ -32,7 +34,7 @@ Both are free, read-only and need no key. Both answer from the same query layer 
   "data": "…",
   "meta": {
     "api_version": "1.0.0",
-    "data_version": "1.0.2",
+    "data_version": "1.1.0",
     "generated_at": "…",
     "sources": [{ "dataset": "…", "citation": "…", "url": "…", "license": "…", "retrieved_at": "…" }],
     "notes": ["…caveats for these figures…", "HealthWatch is not medical advice and not an official government source."],
@@ -78,6 +80,7 @@ All tools are annotated read-only, idempotent, non-destructive and closed-world.
 | `compare_disease_rates` | Age-standardised death rates with 95% intervals for causes × areas, and whether intervals overlap |
 | `get_mortality_statistics` | Deaths, crude or age-standardised rates by cause, ranked |
 | `get_hospital_capacity` | Hospitals, beds, beds per 10,000, BHS, health workers |
+| `get_health_facility_funding` | HFEP 2027 allocations by budget version, with the largest facility rows matching the filters and their source pages |
 | `get_historical_health_trends` | Series with change, CAGR and moving average |
 | `get_health_indicators` | Catalogue, or one indicator's full definition |
 | `get_dataset_provenance` | Publisher, URL, licence, retrieval time, checksum, notes |

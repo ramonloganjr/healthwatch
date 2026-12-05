@@ -68,6 +68,7 @@ HealthWatch is an independent, open-source platform for Philippine health statis
 
 - **Leading causes of death:** the home page ranks the top five communicable and non-communicable causes of death in the latest year of registered deaths, by number of deaths or by age-standardised death rate, with trends, a regional map and related figures from other sources.
 - **Topic pages:** national overview, disease surveillance, infectious diseases, non-communicable diseases, mortality and healthcare capacity.
+- **Health facility funding:** the DOH Health Facilities Enhancement Program for 2027, facility by facility, in the NEP, the House bill and the Senate committee report, with the movements between them, regional and facility-type comparisons, and a link from every amount to the page of the official document that prints it (data: People's Budget Coalition × BetterGov.PH, checked against the documents).
 - **Regional profiles** for all 18 regions, a map explorer, historical trends and a disease comparison tool.
 - **Reference pages** for every indicator, condition and source dataset, with definitions, formulas, coverage and provenance.
 - **Charts built for reading:** choropleth and bubble maps, time series with intervals, small multiples, stacked and ranked bars, scatter, treemap, ridgeline, population pyramid, heatmap, weekly epidemic curve and calendar. Each has a data table, a source line, downloads and keyboard access, and respects reduced motion.
@@ -208,6 +209,7 @@ Free, read-only, no key required. Base URL: `https://healthwatch.bettergov.ph/ap
 | `GET /regions`, `/regions/{code}` | Regions, and a regional profile beside national values |
 | `GET /mortality` | Deaths, crude or age-standardised death rates by ICD-10 cause, ranked |
 | `GET /hospitals` | Hospitals, beds, beds per 10,000, barangay health stations, health workers |
+| `GET /funding/hfep`, `/funding/hfep/facilities` | Health facility funding (HFEP 2027) in the NEP, the House bill and the Senate committee report, by facility, with the official page of each amount |
 | `GET /diseases`, `/diseases/{slug}` | Conditions with ICD codes, data gaps and related figures |
 | `GET /compare` | Age-standardised rates for several causes and areas, with interval-overlap readings |
 | `GET /datasets`, `/datasets/{id}`, `/sources` | Source datasets with full provenance; organisations and licences |
@@ -234,6 +236,7 @@ Clients that only support local servers can use `npx -y mcp-remote https://healt
 | `search_health_datasets` | `get_disease_statistics` |
 | `get_regional_health_profile` | `compare_disease_rates` |
 | `get_mortality_statistics` | `get_hospital_capacity` |
+| `get_health_facility_funding` | |
 | `get_historical_health_trends` | `get_health_indicators` |
 | `get_dataset_provenance` | `get_statistical_methodology` |
 | `get_data_quality_report` | |
@@ -299,7 +302,7 @@ To report a figure that does not match its source, use the [Report a data issue]
 | English and Filipino | [docs/i18n.md](docs/i18n.md) |
 | Security, privacy and data governance | [docs/security-and-privacy.md](docs/security-and-privacy.md) |
 | Testing | [docs/testing.md](docs/testing.md) |
-| Audits | [Data quality](docs/audits/data-quality.md), [data accuracy](docs/audits/data-accuracy.md), [accessibility](docs/audits/accessibility.md) |
+| Audits | [Data quality](docs/audits/data-quality.md), [data accuracy](docs/audits/data-accuracy.md), [HFEP funding verification](docs/audits/hfep-verification.md), [accessibility](docs/audits/accessibility.md) |
 | Roadmap | [docs/roadmap.md](docs/roadmap.md) |
 | Changes | [CHANGELOG.md](CHANGELOG.md) |
 

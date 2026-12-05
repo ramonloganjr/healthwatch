@@ -18,6 +18,8 @@ The authoritative list, with notes, is generated from the data in [docs/source-r
 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | World Bank World Development Indicators | Yes, with attribution | Yes |
 | [CC BY-NC-SA 3.0 IGO](https://creativecommons.org/licenses/by-nc-sa/3.0/igo/) | WHO Global Health Observatory | **No** (non-commercial, share-alike) | Yes |
 | [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/) | Administrative boundaries (NAMRIA, PSA, via UN OCHA) | Yes, with attribution | Yes |
+| [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), People's Budget Coalition × BetterGov.PH | Health facility funding (HFEP 2027) from BetterGov Budget. Credit "People's Budget Coalition × BetterGov.PH", keep its disclaimers, and see its [Terms of Service](https://budget.bettergov.ph/terms-of-service) | Yes, with attribution | Yes (`/data/v1/funding/`) |
+| Official document (public record) | The Senate Committee on Finance report's Annex A-2, archived as published for traceability | Public record | Not redistributed in the bulk files |
 | Licence not stated | OpenDengue's compilation of DOH national dengue counts | Unknown: ask the publisher | **No**: shown on the site with citation and served by the API, but left out of bulk files until the publisher confirms a licence |
 
 Because the bulk files mix sources, **the bulk files as a whole are not under a single licence**: filter by the `license` column if you need, for example, only commercially reusable rows.

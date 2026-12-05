@@ -124,6 +124,20 @@ The indexed view sets each line to 100 in the first period all lines share, so s
 
 **Formula.** change % = (vₜ − vₜ₋₁) ÷ vₜ₋₁ × 100; CAGR = (v_last ÷ v_first)^(1 ÷ years) − 1; index = 100 × vₜ ÷ v₀
 
+## Health facility funding
+
+Allocations for health facilities in three versions of the FY2027 budget, checked against the official documents; compared, never added.
+
+The Department of Health’s Health Facilities Enhancement Program (HFEP) is shown facility by facility and component by component (infrastructure, medical equipment, motor vehicles) in the National Expenditure Program (the President’s proposal), the House bill (HB 10858, third reading) and the Senate Committee on Finance’s report, whose Annex A-2 lists its amendments. The amounts are allocations, not releases or spending. The enacted FY2027 General Appropriations Act is not in these sources.
+
+The figures are the HFEP rows of BetterGov Budget’s Senate committee report dataset (People’s Budget Coalition × BetterGov.PH, CC BY 4.0), which pairs the rows of the three documents by facility and component and marks its figures as under citizen review. HealthWatch archives the file, checks its SHA-256 against the one BetterGov publishes, and stops the build if any row’s arithmetic or status disagrees with its amounts, if a row is duplicated, or if the rows do not add up to the totals printed in the documents. The one exception is a ₱140,000 error in the NEP’s own Metro Manila subtotal, which is reported rather than copied.
+
+Every amount was also found, independently, on the page of the official document it cites, with its facility name and in its column. Where a facility name was unreadable in the source dataset (from a scanned NEP), the name is corrected from the document and the correction is shown; amounts are never changed.
+
+The Senate committee report’s amount for a facility is the House bill amount plus the committee’s amendment. Its “cut”, “reduced”, “raised”, “added” and “restored” labels are BetterGov’s comparison of the documents; as BetterGov notes, a classification alone does not establish irregularity or wrongdoing by anyone.
+
+**Formula.** Senate committee report = House bill + Annex A-2 amendment; bridge: earlier total + Σ changes = later total
+
 ## Maps and comparisons
 
 Maps show rates and shares, never raw counts, in five quantile classes of one colour. Association is not causation.
