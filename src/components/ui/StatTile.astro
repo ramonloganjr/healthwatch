@@ -31,7 +31,11 @@ const prev = o ? previous(id, g, o.p, bd) : undefined;
 const pts = series(id, g, bd);
 const value = o ? formatValue(o.v, i, lang, i.measure === 'count' && (o.v ?? 0) >= 1e6 ? { compact: true } : {}) : '—';
 const unit = unitSuffix(i);
-const delta = o && prev && o.v !== null && prev.v !== null ? (i.measure === 'percent' ? formatPoints(o.v - prev.v, lang) : (() => { const c = pctChange(prev.v, o.v); return c === null ? null : formatChange(c, lang); })()) : null;
+// Survey rounds are not compared here: their sampling error is not published
+// with the figure, and regional rates cover overlapping 10-year windows, so a
+// change between rounds can be noise (NCR under-five mortality 10 → 19 per
+// 1,000 between the 2022 and 2025 rounds). The indicator page shows both rounds.
+const delta = o && prev && o.v !== null && prev.v !== null && i.estimateType !== 'survey' ? (i.measure === 'percent' ? formatPoints(o.v - prev.v, lang) : (() => { const c = pctChange(prev.v, o.v); return c === null ? null : formatChange(c, lang); })()) : null;
 const ds = o ? datasets.get(o.d) : undefined;
 const source = ds ? publisherName(ds.originator) : '';
 const bdLabel = bd && i.breakdown && bd !== i.breakdown.total ? i.breakdown.values.find(v => v.id === bd)?.label : undefined;

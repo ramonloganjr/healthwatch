@@ -79,6 +79,16 @@ test('uncached pages show the offline fallback in the requested language with it
   }
 });
 
+test('number tiles do not compare survey rounds', async ({ page }) => {
+  // Regional NDHS rates cover overlapping 10-year windows and have no published
+  // interval, so a "+90% vs 2022" label would overstate a change that may be noise.
+  await page.goto('/regions/ncr/');
+  const survey = page.locator('a[href="/indicators/under5_mortality_rate/"]').first();
+  await expect(survey).toContainText('2025');
+  await expect(survey).not.toContainText(/vs 20\d\d/);
+  await expect(page.locator('a[href="/indicators/deaths_registered/"]').first()).toContainText(/vs 2023/);
+});
+
 test('the author is credited in metadata only', async ({ page }) => {
   await page.goto('/about/');
   await expect(page.locator('meta[name="author"]')).toHaveAttribute('content', /.+/);
