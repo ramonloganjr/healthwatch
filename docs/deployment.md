@@ -23,7 +23,7 @@ See `.env.example`.
 | Variable | Used by | Default |
 | --- | --- | --- |
 | `SITE_URL` | canonical URLs, sitemap, JSON-LD, llms.txt, OpenAPI servers, MCP stdio links | `https://healthwatch.bettergov.ph` |
-| `PUBLIC_REPO_URL` | "Report a data issue" and "View source" links | a placeholder: **set it** |
+| `PUBLIC_REPO_URL` | "Report a data issue" and "View source" links | `https://github.com/ramonloganjr/healthwatch` |
 | `PORT` | `npm run serve` | `4322` |
 
 ## Vercel (production)
