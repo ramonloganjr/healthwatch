@@ -11,6 +11,7 @@ import type { Condition, Dataset, Indicator, Observation, SiteData, Status } fro
 import { API_BASE, API_VERSION, ENDPOINTS, MCP_PATH, MCP_TOOLS, RESPONSE_NOTES } from './api-spec.js';
 import { METHODOLOGY, findMethod } from './methodology.js';
 import { datasetDownload } from './dataset-download.js';
+import { COMPONENT_LABEL, FUNDING_COMPONENTS, FUNDING_NOTES, FUNDING_STAGES, FUNDING_STATUSES, STAGE_DESCRIPTION, STAGE_LABEL, STATUS_LABEL } from './funding.js';
 import { cagr, elapsedYears } from './stats.js';
 import { PAGE } from './limits.js';
 
@@ -775,6 +776,117 @@ export function createStore(site: SiteData) {
     return { data: { condition: conditionOut(c), geo: g, geo_name: geoName(g), deaths, series }, datasets: [...used], notes: [c.gaps] };
   }
 
+  // ------------------------------------------------------------- funding
+  const funding = site.funding;
+
+  /** Rows for one area (PH: all), checked filters. */
+  function fundingRows(q: { geo?: string | null; component?: string | null; status?: string | null; q?: string | null }) {
+    const g = resolveGeo(q.geo);
+    if (g !== 'PH' && !regionByCode.has(g)) throw new ApiError(400, 'bad_geo', 'Health facility funding is by Philippine region.', 'Use "PH" or a region code or slug.');
+    if (q.component && !FUNDING_COMPONENTS.includes(q.component as never)) throw new ApiError(400, 'bad_parameter', `Unknown component “${q.component}”.`, `One of: ${FUNDING_COMPONENTS.join(', ')}.`);
+    if (q.status && !FUNDING_STATUSES.includes(q.status as never)) throw new ApiError(400, 'bad_parameter', `Unknown status “${q.status}”.`, `One of: ${FUNDING_STATUSES.join(', ')}.`);
+    const terms = norm(q.q ?? '').split(' ').filter(Boolean);
+    const rows = funding.rows.filter(
+      r => (g === 'PH' || r.region === g) && (!q.component || r.component === q.component) && (!q.status || r.status === q.status) && (!terms.length || terms.every(t => norm(`${r.facility} ${r.province ?? ''} ${r.category}`).includes(t)))
+    );
+    return { g, rows };
+  }
+
+  const fundingRowOut = (r: SiteData['funding']['rows'][number]) => ({
+    id: r.id,
+    facility: r.facility,
+    component: r.component,
+    component_label: COMPONENT_LABEL[r.component],
+    category: r.category,
+    region_code: r.region,
+    region: geoName(r.region),
+    province: r.province,
+    nep_php: r.nep,
+    house_php: r.house,
+    senate_php: r.senate,
+    senate_vs_house_php: r.senate !== null ? r.senate - (r.house ?? 0) : null,
+    senate_vs_nep_php: r.senate !== null ? r.senate - (r.nep ?? 0) : null,
+    status: r.status,
+    status_label: STATUS_LABEL[r.status],
+    inserted_by_house: r.insertedByHouse,
+    to_check: r.check,
+    label_correction: r.correction ?? null,
+    pages: Object.fromEntries(Object.entries(r.refs).map(([s, ref]) => [s, { document: ref.doc, page: ref.page, url: ref.url }])),
+    bettergov_url: r.bettergovUrl,
+  });
+
+  const sumBy = (rows: SiteData['funding']['rows']) => Object.fromEntries(FUNDING_STAGES.map(s => [s, rows.reduce((t, r) => t + (r[s] ?? 0), 0)])) as Record<'nep' | 'house' | 'senate', number>;
+
+  function fundingSummary(q: { geo?: string | null }): Result {
+    const { g, rows } = fundingRows({ geo: q.geo });
+    const versions = FUNDING_STAGES.map(s => ({
+      id: s,
+      label: STAGE_LABEL[s],
+      description: STAGE_DESCRIPTION[s],
+      total_php: rows.reduce((t, r) => t + (r[s] ?? 0), 0),
+      by_component_php: Object.fromEntries(FUNDING_COMPONENTS.map(c => [c, rows.filter(r => r.component === c).reduce((t, r) => t + (r[s] ?? 0), 0)])),
+      facility_components: rows.filter(r => (r[s] ?? 0) > 0).length,
+    }));
+    const statuses = FUNDING_STATUSES.map(st => {
+      const rs = rows.filter(r => r.status === st);
+      return { status: st, label: STATUS_LABEL[st], rows: rs.length, ...Object.fromEntries(Object.entries(sumBy(rs)).map(([k, v]) => [`${k}_php`, v])) };
+    }).filter(s => s.rows);
+    const regionsOut = g === 'PH'
+      ? regions
+          .map(r => {
+            const t = sumBy(rows.filter(x => x.region === r.psgc));
+            return { code: r.psgc, name: r.name, short: r.short, nep_php: t.nep, house_php: t.house, senate_php: t.senate, changed_by_senate: rows.filter(x => x.region === r.psgc && x.status !== 'unchanged' && x.status !== 'nep_only').length };
+          })
+          .filter(r => r.nep_php || r.house_php || r.senate_php)
+      : undefined;
+    return {
+      data: {
+        program: 'Health Facilities Enhancement Program (HFEP), Department of Health',
+        fiscal_year: funding.fiscalYear,
+        currency: 'PHP',
+        geo: g,
+        geo_name: geoName(g),
+        not_additive_across_versions: true,
+        versions,
+        statuses,
+        ...(regionsOut ? { regions: regionsOut } : {}),
+        printed_total_checks: g === 'PH' ? funding.checks : undefined,
+        documents: funding.documents,
+        under_citizen_review: funding.underCitizenReview,
+        source_built_at: funding.sourceBuiltAt,
+        not_covered: ['The enacted FY2027 General Appropriations Act', 'Releases, obligations and spending'],
+        page_url: '/healthcare-capacity/facility-funding/',
+      },
+      datasets: funding.datasets,
+      notes: FUNDING_NOTES,
+    };
+  }
+
+  const SORTS: Record<string, (a: SiteData['funding']['rows'][number], b: SiteData['funding']['rows'][number]) => number> = {
+    senate: (a, b) => (b.senate ?? -1) - (a.senate ?? -1),
+    house: (a, b) => (b.house ?? -1) - (a.house ?? -1),
+    nep: (a, b) => (b.nep ?? -1) - (a.nep ?? -1),
+    change: (a, b) => Math.abs((b.senate ?? 0) - (b.house ?? 0)) - Math.abs((a.senate ?? 0) - (a.house ?? 0)),
+    name: (a, b) => a.facility.localeCompare(b.facility),
+  };
+
+  function fundingFacilities(q: { geo?: string | null; component?: string | null; status?: string | null; q?: string | null; sort?: string | null; page?: unknown; per_page?: unknown }): Result & { rows: Record<string, unknown>[] } {
+    const { g, rows } = fundingRows(q);
+    const sort = q.sort || 'senate';
+    if (!SORTS[sort]) throw new ApiError(400, 'bad_parameter', `Unknown sort “${sort}”.`, `One of: ${Object.keys(SORTS).join(', ')}.`);
+    const sorted = [...rows].sort((a, b) => SORTS[sort]!(a, b) || a.facility.localeCompare(b.facility) || a.id.localeCompare(b.id));
+    const { items, pagination } = paginate(sorted, q.page as string, q.per_page as string);
+    const out = sorted.map(fundingRowOut);
+    return {
+      data: items.map(fundingRowOut),
+      rows: out.map(({ pages, ...r }) => ({ ...r, nep_page_url: pages.nep?.url ?? null, house_page_url: pages.house?.url ?? null, senate_page_url: pages.senate?.url ?? null })),
+      pagination,
+      datasets: funding.datasets,
+      notes: FUNDING_NOTES,
+      meta: { geo: g, geo_name: geoName(g), totals_php: sumBy(rows), not_additive_across_versions: true },
+    };
+  }
+
   return {
     site,
     geoName,
@@ -800,6 +912,8 @@ export function createStore(site: SiteData) {
     methodology,
     search,
     diseaseStatistics,
+    fundingSummary,
+    fundingFacilities,
     tools: MCP_TOOLS,
   };
 }

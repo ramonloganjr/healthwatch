@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { MCP_TOOLS } from '../../src/lib/api-spec';
 import { acknowledge } from './helpers';
 
 test('REST API answers with provenance and security headers', async ({ request }) => {
@@ -16,7 +17,7 @@ test('MCP endpoint lists its tools', async ({ request }) => {
     data: { jsonrpc: '2.0', id: 1, method: 'tools/list' },
   });
   expect(res.status()).toBe(200);
-  expect((await res.json()).result.tools.length).toBe(11);
+  expect((await res.json()).result.tools.length).toBe(MCP_TOOLS.length);
 });
 
 test('pages send a strict Content-Security-Policy', async ({ request }) => {

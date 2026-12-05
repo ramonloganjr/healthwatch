@@ -98,6 +98,10 @@ function dispatch(store: Store, e: EndpointSpec, p: Record<string, string>, q: U
       return store.mortality({ geo: g('geo'), year: g('year'), measure: g('measure'), cause: g('cause'), level: g('level') });
     case 'hospitals':
       return store.hospitals({ geo: g('geo'), year: g('year') });
+    case 'funding-hfep':
+      return store.fundingSummary({ geo: g('geo') });
+    case 'funding-hfep-facilities':
+      return store.fundingFacilities({ geo: g('geo'), component: g('component'), status: g('status'), q: g('q'), sort: g('sort'), page: g('page'), per_page: g('per_page') });
     case 'diseases':
       return store.diseases({ category: g('category') });
     case 'disease':

@@ -171,6 +171,38 @@ export const ENDPOINTS: EndpointSpec[] = [
     mcp: 'get_hospital_capacity',
   },
   {
+    id: 'funding-hfep',
+    path: '/funding/hfep',
+    tag: 'Health topics',
+    summary: 'Health facility funding (HFEP 2027) by budget version',
+    description:
+      'The DOH Health Facilities Enhancement Program for FY2027 in three versions of the budget (the NEP, the House bill HB 10858 and the Senate committee report): totals by component, what the Senate committee report changes, and totals by region, with the totals printed in the official documents. Allocations, not spending; the versions are compared, never added. Data: People’s Budget Coalition × BetterGov.PH (CC BY 4.0), under citizen review.',
+    params: [{ ...geo, description: 'Area: "PH" or a region code or slug.' }],
+    example: '/api/v1/funding/hfep',
+    mcp: 'get_health_facility_funding',
+  },
+  {
+    id: 'funding-hfep-facilities',
+    path: '/funding/hfep/facilities',
+    tag: 'Health topics',
+    summary: 'Health facility funding (HFEP 2027) by facility',
+    description:
+      'One row per facility and component (infrastructure, medical equipment, motor vehicles) with its amount in the NEP, the House bill and the Senate committee report, what the Senate does to it, and links to the page of each official document that prints it. A null amount means the version has no such line, never zero.',
+    params: [
+      { ...geo, description: 'Area: "PH" or a region code or slug.' },
+      { name: 'component', in: 'query', type: 'string', description: 'Component.', enum: ['infrastructure', 'medical_equipment', 'motor_vehicle'] },
+      { name: 'status', in: 'query', type: 'string', description: 'What the Senate committee report does to the House bill row.', enum: ['raised', 'added', 'restored', 'reduced', 'cut', 'unchanged', 'nep_only'] },
+      { name: 'q', in: 'query', type: 'string', description: 'Search facility, province and category.', example: 'provincial hospital' },
+      { name: 'sort', in: 'query', type: 'string', description: 'Order: by amount in a version, by the size of the Senate change, or by name.', enum: ['senate', 'house', 'nep', 'change', 'name'], default: 'senate' },
+      format,
+      ...page,
+    ],
+    example: '/api/v1/funding/hfep/facilities?geo=barmm&sort=change',
+    paginated: true,
+    csv: true,
+    mcp: 'get_health_facility_funding',
+  },
+  {
     id: 'diseases',
     path: '/diseases',
     tag: 'Health topics',
@@ -325,6 +357,21 @@ export const MCP_TOOLS: ToolSpec[] = [
     description: 'Licensed hospitals and beds by ownership, beds per 10,000 population, barangay health stations and government health workers.',
     params: [{ name: 'geo', type: 'string', description: 'Area. Default PH.' }, { name: 'year', type: 'string', description: 'Year. Default latest.' }],
     example: { geo: 'ncr' },
+  },
+  {
+    name: 'get_health_facility_funding',
+    title: 'Get health facility funding (HFEP 2027)',
+    description:
+      'Budget allocations for health facilities under the DOH Health Facilities Enhancement Program, FY2027, in the NEP, the House bill and the Senate committee report: totals by version and component, what the Senate changes, and the largest facility rows matching the filters, each with the page of the official document that prints it. Allocations, not spending; never add the versions together.',
+    params: [
+      { name: 'geo', type: 'string', description: 'Region code or slug; default PH (all regions).' },
+      { name: 'component', type: 'string', description: 'infrastructure, medical_equipment or motor_vehicle.' },
+      { name: 'status', type: 'string', description: 'raised, added, restored, reduced, cut, unchanged or nep_only.' },
+      { name: 'query', type: 'string', description: 'Facility, province or category words, e.g. "provincial hospital".' },
+      { name: 'sort', type: 'string', description: 'senate (default), house, nep, change or name.' },
+      { name: 'limit', type: 'integer', description: 'Facility rows to return (default 20, max 100).' },
+    ],
+    example: { geo: 'barmm', sort: 'change' },
   },
   {
     name: 'get_historical_health_trends',

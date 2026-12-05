@@ -55,6 +55,12 @@ export function createMcpServer(store: Store, origin: string): McpServer {
     compare_disease_rates: a => store.compare({ causes: str(a.causes), geo: str(a.geos), year: str(a.year) }),
     get_mortality_statistics: a => store.mortality({ geo: str(a.geo), year: str(a.year), measure: str(a.measure), level: 'cause', limit: a.limit ?? 15 }),
     get_hospital_capacity: a => store.hospitals({ geo: str(a.geo), year: str(a.year) }),
+    get_health_facility_funding: a => {
+      const summary = store.fundingSummary({ geo: str(a.geo) });
+      const limit = Math.min(100, Math.max(1, Number(a.limit ?? 20)));
+      const rows = store.fundingFacilities({ geo: str(a.geo), component: str(a.component), status: str(a.status), q: str(a.query), sort: str(a.sort), per_page: limit });
+      return { ...summary, data: { ...(summary.data as object), facilities: rows.data, facilities_matching: rows.pagination?.total ?? null, facility_totals_php: (rows.meta as { totals_php: unknown }).totals_php } };
+    },
     get_historical_health_trends: a => store.trends({ indicator: str(a.indicator), geo: str(a.geo), breakdown: str(a.breakdown) }),
     get_health_indicators: a => {
       if (a.id) return store.indicator(String(a.id));
