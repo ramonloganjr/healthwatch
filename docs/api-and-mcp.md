@@ -32,7 +32,7 @@ Both are free, read-only and need no key. Both answer from the same query layer 
   "data": "…",
   "meta": {
     "api_version": "1.0.0",
-    "data_version": "1.0.0",
+    "data_version": "1.0.1",
     "generated_at": "…",
     "sources": [{ "dataset": "…", "citation": "…", "url": "…", "license": "…", "retrieved_at": "…" }],
     "notes": ["…caveats for these figures…", "HealthWatch is not medical advice and not an official government source."],

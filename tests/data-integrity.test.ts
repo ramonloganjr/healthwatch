@@ -4,6 +4,7 @@
  * `npm run data:build` must run first (CI does).
  */
 import { describe, expect, it } from 'vitest';
+import { formatValue } from '../src/lib/format';
 import { loadStore } from '../src/lib/load-store';
 import { directStandardise, WHO_STANDARD_POPULATION } from '../src/lib/stats';
 
@@ -37,6 +38,25 @@ describe('observations', () => {
       else expect(['ok', 'zero']).toContain(o.s);
       if (o.s === 'zero') expect(o.v).toBe(0);
     }
+  });
+
+  it('preserves rare mortality rates and distinguishes them from zero events', () => {
+    const counts = new Map(site.observations.filter(o => o.i === 'deaths_by_cause' && o.p === '2024').map(o => [`${o.g}|${o.b}`, o.v]));
+    for (const o of site.observations.filter(o => o.i === 'cause_death_rate')) {
+      const count = counts.get(`${o.g}|${o.b}`);
+      expect(o.s).toBe(count === 0 ? 'zero' : 'ok');
+      expect(o.v === 0).toBe(count === 0);
+    }
+    for (const rate of site.observations.filter(o => o.i === 'age_standardized_death_rate' && o.hi != null)) {
+      expect(rate.v).toBeGreaterThan(0);
+      expect(rate.hi).toBeGreaterThan(0);
+      expect(rate.s).toBe('ok');
+    }
+    const diphtheria = site.observations.find(o => o.i === 'cause_death_rate' && o.g === 'PH' && o.p === '2024' && o.b === '1-009')!;
+    expect(diphtheria.v).toBeCloseTo(33 / 112729484 * 1e5, 10);
+    const ind = indicators.get(diphtheria.i)!;
+    expect(formatValue(diphtheria.v, ind)).toBe('<0.1');
+    expect(formatValue(0, ind)).toBe('0.0');
   });
 
   it('use only known flags, and intervals that contain the value', () => {

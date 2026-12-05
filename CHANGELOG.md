@@ -6,6 +6,10 @@ Data revisions (a published figure that changed because the source revised it, o
 
 ## [Unreleased]
 
+### Data
+
+- Data version 1.0.1 preserves positive 2024 crude and age-standardised cause-specific death rates and their interval precision for the Philippines and its regions. Earlier exports rounded these rates to one decimal place and labelled some small positive rates as zero. Source death counts are unchanged.
+
 ### Added
 
 - Home page: the top five communicable and top five non-communicable causes of death in the latest year of registered deaths (2024), ranked by deaths or by age-standardised death rate. Each disease shows its deaths, share of all deaths, change since the previous year, crude and age-standardised rates with 95% intervals, its trend, a regional map, and related figures from other sources (cases, incidence, prevalence) with their own period and source. The ranking method, the causes in each group and those left out (sepsis, residual groups, ill-defined causes) are stated beside it; ranks 1–10 are in a table. The two lists are also in `llms.txt`, `llms-full.txt` and the page's structured data.

@@ -43,6 +43,8 @@ function currencyPrefix(unit: string): string {
 export function formatValue(v: number | null | undefined, ind: UnitInfo, lang: Lang = 'en', opts: { decimals?: number; compact?: boolean } = {}): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return '—';
   const d = opts.decimals ?? ind.decimals;
+  // Preserve the distinction between a rare event and a true zero at display precision.
+  if (ind.measure === 'rate' && v > 0 && v < 0.5 * 10 ** -d) return `<${formatNumber(10 ** -d, d, lang)}`;
   const body = opts.compact ? compactNumber(v, lang) : formatNumber(v, d, lang);
   if (ind.measure === 'percent') return `${body}%`;
   if (ind.measure === 'currency') return `${currencyPrefix(ind.unit)}${body}`;

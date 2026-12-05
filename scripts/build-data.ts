@@ -39,7 +39,7 @@ import type {
   Status,
 } from '../src/lib/types.ts';
 
-const DATA_VERSION = '1.0.0';
+const DATA_VERSION = '1.0.1';
 const generatedAt = new Date().toISOString();
 const GEN_DIR = resolve(ROOT, 'src', 'generated');
 
@@ -928,7 +928,6 @@ function openDengue() {
 // ===================================================================== derive
 const WHO_STD = WHO_STANDARD_POPULATION;
 
-const r1 = (v: number) => Math.round(v * 10) / 10;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 function derive() {
@@ -937,10 +936,10 @@ function derive() {
   for (const o of deaths2024) {
     const pop = population.get(o.g)?.get('2024');
     if (!pop || o.v === null) continue;
-    const v = r1((o.v / pop) * 1e5);
+    const v = (o.v / pop) * 1e5;
     const flags: Flag[] = o.v > 0 && o.v < 20 ? ['small_numbers'] : [];
     useBreakdown('cause_death_rate', o.b!, causeLabels.get(o.b!)!.label);
-    push({ i: 'cause_death_rate', g: o.g, p: '2024', b: o.b, v, s: v === 0 ? 'zero' : 'ok', d: 'psa-deaths-cause-region-2024', f: flagsFor('cause_death_rate', flags) });
+    push({ i: 'cause_death_rate', g: o.g, p: '2024', b: o.b, v, s: o.v === 0 ? 'zero' : 'ok', d: 'psa-deaths-cause-region-2024', f: flagsFor('cause_death_rate', flags) });
   }
 
   // Age-standardized death rates, 2024 (WHO World Standard Population, normalised).
@@ -974,7 +973,6 @@ function derive() {
         const ns = ages.get('not-stated') ?? 0;
         notStated.push({ g, share: ns / (events + ns), n: ns });
       }
-      const v = r1(std.rate);
       const flags: Flag[] = events > 0 && events < 20 ? ['small_numbers'] : [];
       useBreakdown('age_standardized_death_rate', cause, causeLabels.get(cause)!.label);
       push({
@@ -982,10 +980,10 @@ function derive() {
         g,
         p: '2024',
         b: cause,
-        v,
-        s: v === 0 ? 'zero' : 'ok',
+        v: std.rate,
+        s: events === 0 ? 'zero' : 'ok',
         d: 'psa-deaths-cause-region-2024',
-        ...(events > 0 ? { lo: r1(std.lower), hi: r1(std.upper) } : {}),
+        ...(events > 0 ? { lo: std.lower, hi: std.upper } : {}),
         f: flagsFor('age_standardized_death_rate', flags),
       });
     }
