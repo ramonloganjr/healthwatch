@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test';
+import { acknowledge } from './helpers';
+
+test.beforeEach(async ({ page }) => acknowledge(page));
+
+test('search opens with the keyboard and goes to a result', async ({ page }) => {
+  await page.goto('/');
+  // The search island hydrates when the browser is idle.
+  await page.waitForFunction(() => !document.querySelector('astro-island[component-url*="SiteSearch"]')?.hasAttribute('ssr'));
+  await page.keyboard.press('/');
+  const input = page.getByRole('combobox', { name: /Search indicators/ });
+  await expect(input).toBeFocused();
+  await input.fill('dengue');
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/dengue/);
+});
+
+test('language switch keeps the page', async ({ page }) => {
+  await page.goto('/mortality/');
+  await page.getByRole('link', { name: /Filipino/ }).first().click();
+  await expect(page).toHaveURL(/\/fil\/mortality\/$/);
+});
+
+test('theme toggle switches to dark and remembers it', async ({ page }) => {
+  await page.goto('/');
+  const html = page.locator('html');
+  await page.getByRole('radio', { name: 'Dark' }).first().check({ force: true });
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+});
+
+test('the map explorer keeps its state in the URL', async ({ page }) => {
+  await page.goto('/explorer/?i=beds_per_10k');
+  const map = page.getByRole('group', { name: /beds/i }).first();
+  await expect(map.locator('path').first()).toBeVisible();
+  await expect(page).toHaveURL(/i=beds_per_10k/);
+});
+
+test('every chart offers its data as a table', async ({ page }) => {
+  await page.goto('/overview/');
+  const tables = page.locator('table');
+  expect(await tables.count()).toBeGreaterThan(3);
+});
+
+test('unknown pages return the 404 page', async ({ page }) => {
+  const res = await page.goto('/no-such-page/');
+  expect(res?.status()).toBe(404);
+  await expect(page.locator('h1')).toBeVisible();
+});
+
+test('the service worker registers', async ({ page }) => {
+  await page.goto('/');
+  const ok = await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    return !!reg.active;
+  });
+  expect(ok).toBe(true);
+});
+
+test('the author is credited in metadata only', async ({ page }) => {
+  await page.goto('/about/');
+  await expect(page.locator('meta[name="author"]')).toHaveAttribute('content', /.+/);
+  const visible = await page.locator('body').innerText();
+  const author = await page.locator('meta[name="author"]').getAttribute('content');
+  expect(visible).not.toContain(author!);
+});
