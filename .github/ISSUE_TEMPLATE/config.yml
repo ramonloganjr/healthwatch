@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a data issue from the site
+    url: https://healthwatch.bettergov.ph/report-issue/
+    about: The form on the site fills in the page and figure for you.

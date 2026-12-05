@@ -1,0 +1,30 @@
+name: Data issue
+description: A figure does not match its source, or data is missing.
+labels: [data-issue]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page or API URL
+      placeholder: https://healthwatch.bettergov.ph/indicators/...
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong?
+      description: The figure shown, the figure you expected, and the area, period and breakdown.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source that shows the right figure
+      description: A link to the publisher's page or table, if you have one.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report contains no personal or patient information.
+          required: true
