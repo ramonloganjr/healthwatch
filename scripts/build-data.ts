@@ -39,7 +39,7 @@ import type {
   Status,
 } from '../src/lib/types.ts';
 
-const DATA_VERSION = '1.0.1';
+const DATA_VERSION = '1.0.2';
 const generatedAt = new Date().toISOString();
 const GEN_DIR = resolve(ROOT, 'src', 'generated');
 
@@ -334,6 +334,44 @@ function regionTable(
   }
 }
 
+/**
+ * Some tables mark a region that did not report with "-", which their notes
+ * define as nil or zero. Where the national total for that year is exactly
+ * the sum of the regions with figures, the "-" regions are missing, not zero
+ * (the barangay health station table drops from 17,018 stations in 2008 to
+ * 9,813 in 2009 because eight regions have "-"). Those regions become not
+ * available, and the national total, which leaves them out, is not published
+ * as a national figure; both are reported in the data quality report.
+ */
+function unreportedRegions(dataset: string) {
+  const rows = raw.filter(o => o.d === dataset);
+  for (const p of [...new Set(rows.map(o => o.p))].sort()) {
+    const year = rows.filter(o => o.p === p);
+    const dashed = year.filter(o => o.g !== 'PH' && o.r === '-');
+    if (!dashed.length) continue;
+    const national = year.find(o => o.g === 'PH');
+    const reported = year.filter(o => o.g !== 'PH' && o.v !== null).reduce((t, o) => t + o.v!, 0);
+    if (!national || national.v !== reported) {
+      throw new Error(`${dataset} ${p}: "-" regions with a national total (${national?.v}) that is not the sum of the reporting regions (${reported}); check whether "-" means zero here`);
+    }
+    for (const o of dashed) {
+      o.v = null;
+      o.s = 'not_available';
+    }
+    const names = dashed.map(o => regionsReg.regions.find(r => r.psgc === o.g)?.short ?? o.g).join(', ');
+    issue({
+      rule: 'unreported-region',
+      severity: 'warning',
+      dataset,
+      indicator: national.i,
+      period: p,
+      message: `${names} ${dashed.length === 1 ? 'has' : 'have'} "-" for ${p}, which the table defines as nil or zero, but the published national total (${national.v}) is the sum of the other regions only. These regions are shown as not available, and the national total for ${p} is not shown because it leaves them out.`,
+    });
+    national.v = null;
+    national.s = 'not_available';
+  }
+}
+
 function psaVital() {
   const M: Record<string, [string, string?]> = {
     'Live Births': ['births_registered'],
@@ -624,6 +662,7 @@ function psaTables() {
   regionTable('psa-bed-capacity', { map: l => ({ i: 'hospital_beds', b: OWN[l['Hospitals']!]! }) });
   regionTable('psa-hospitals', { map: l => ({ i: 'hospitals', b: OWN[l['Hospitals']!]! }) });
   regionTable('psa-barangay-health-stations', { map: () => ({ i: 'barangay_health_stations' }) });
+  unreportedRegions('psa-barangay-health-stations');
   regionTable('psa-gov-health-workers', { map: l => ({ i: 'gov_health_workers', b: l['Professionals']!.toLowerCase() }) });
 
   // Financing.

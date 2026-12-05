@@ -207,7 +207,7 @@
       "decimals": 1,
       "description": "Registered deaths per 100,000 population, adjusted to the WHO World Standard Population so regions with different age structures can be compared, for all causes and major cause groups, 2024.",
       "formula": "Direct standardization: Σ (deaths in age group ÷ household population in age group) × WHO World Standard Population weight (2000–2025, normalised to sum to 1) × 100,000, over 18 age groups (0–4 … 85+). Approximate 95% interval from the Poisson variance of the deaths. Deaths with age not stated are excluded (their share is reported in the quality report).",
-      "caveat": "Denominators are the 2024 census household population by age (institutional population, about 0.3% of the total, is excluded); numerators are registered deaths, not adjusted for under-registration. Use for comparing regions within 2024, not as a measure of absolute mortality.",
+      "caveat": "Denominators are the 2024 census household population by age (institutional population, about 0.4% of the total, is excluded); numerators are registered deaths, not adjusted for under-registration. Use for comparing regions within 2024, not as a measure of absolute mortality.",
       "datasets": [
         "psa-deaths-cause-region-2024",
         "psa-household-population-age-sex-2024"
@@ -291,7 +291,7 @@
       "decimals": 1,
       "sdg": "3.4.1",
       "description": "Registered deaths at ages 30 to 70 from cardiovascular disease, cancer, diabetes or chronic respiratory disease (ICD-10 I00–I99, C00–C97, E10–E14, J30–J98), relative to the population aged 30–70, by sex and region, with each of the four causes separately.",
-      "caveat": "The PSA labels the unit of this table “percentage”, but the values (about 4–6 for the country) match deaths per 1,000 population aged 30–70, not a percentage. This is not the WHO SDG 3.4.1 measure (the probability of dying between 30 and 70, about 25% for the Philippines in the World Bank series). Read the values as published and do not compare them with the WHO measure. Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "caveat": "The PSA labels the unit of this table “percentage”, but the values (about 4–6 for the country) match deaths per 1,000 population aged 30–70, not a percentage. This is not the WHO SDG 3.4.1 measure (the probability of dying between 30 and 70, 25–32% for the Philippines in 2018–2021 in the World Bank series). Read the values as published and do not compare them with the WHO measure. Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
       "datasets": [
         "sdg-3-4-1"
       ],
@@ -1035,7 +1035,7 @@
       "estimateType": "administrative",
       "decimals": 0,
       "description": "Barangay health stations (the most basic public primary-care facilities) reported in the DOH Field Health Services Information System, by region.",
-      "caveat": "As reported by local health offices through FHSIS; definitions and completeness of reporting can vary by year and region.",
+      "caveat": "As reported by local health offices through FHSIS; definitions and completeness of reporting can vary by year and region. Regions with no figure (\"-\") in 2009, 2010 and 2013 did not report, so they and the national totals for those years, which leave them out, are shown as not available.",
       "datasets": [
         "psa-barangay-health-stations"
       ],

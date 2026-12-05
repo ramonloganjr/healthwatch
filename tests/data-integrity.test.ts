@@ -59,6 +59,23 @@ describe('observations', () => {
     expect(formatValue(0, ind)).toBe('0.0');
   });
 
+  it('never shows an unreported region, or a total that leaves one out, as a figure', () => {
+    // The barangay health station table marks non-reporting regions with "-" (defined as
+    // nil or zero); in those years the national total is the sum of the other regions only.
+    const bhs = (g: string, p: string) => site.observations.find(o => o.i === 'barangay_health_stations' && o.g === g && o.p === p)!;
+    for (const [g, p] of [['PH', '2009'], ['0200000000', '2009'], ['1700000000', '2009'], ['1100000000', '2010'], ['PH', '2010'], ['1600000000', '2013'], ['PH', '2013']]) {
+      expect(bhs(g!, p!), `${g} ${p}`).toMatchObject({ v: null, s: 'not_available' });
+    }
+    expect(bhs('PH', '2008').v).toBe(17018);
+    for (const p of new Set(site.observations.filter(o => o.i === 'barangay_health_stations').map(o => o.p))) {
+      const year = site.observations.filter(o => o.i === 'barangay_health_stations' && o.p === p);
+      const national = year.find(o => o.g === 'PH')!;
+      if (national.v === null) continue;
+      expect(year.filter(o => o.g !== 'PH').every(o => o.v !== null), p).toBe(true);
+      expect(year.filter(o => o.g !== 'PH').reduce((t, o) => t + o.v!, 0), p).toBe(national.v);
+    }
+  });
+
   it('use only known flags, and intervals that contain the value', () => {
     for (const o of site.observations) {
       for (const f of o.f ?? []) expect(FLAGS.has(f), f).toBe(true);
