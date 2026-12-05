@@ -8,13 +8,17 @@ Data revisions (a published figure that changed because the source revised it, o
 
 ### Data
 
+- Data version 1.0.2: barangay health stations (`barangay_health_stations`). The PSA table marks regions that did not report with "-", which it defines as nil or zero, and its national totals for those years add up only the regions that reported. Regions II, MIMAROPA, VII, VIII, IX, XI, XII and XIII in 2009, Region XI in 2010 and Region XIII in 2013 are now not available instead of 0, and the national totals for 2009 (9,813 published, against 17,018 in 2008), 2010 (17,297) and 2013 (18,581) are not shown because they leave those regions out. The published totals are listed in the data quality report.
 - Data version 1.0.1 preserves positive 2024 crude and age-standardised cause-specific death rates and their interval precision for the Philippines and its regions. Earlier exports rounded these rates to one decimal place and labelled some small positive rates as zero. Source death counts are unchanged.
+- Causes of death (`deaths_by_cause`, `cause_death_rate`, `age_standardized_death_rate`): each cause is now filed under its immediate parent in the ICD-10 Mortality Tabulation List 1. Land, water, air and other transport accidents (1-096a–d) are under transport accidents (1-096), and COVID-19 virus identified and not identified are under COVID-19 (U07.1–U07.2) rather than the row above it. Meningitis (1-059) has its ICD-10 codes (G00, G03) in its own field instead of its name. This changes grouping and labels only; the last of these fixes changed no published value.
 
 ### Added
 
+- `docs/audits/data-accuracy.md`: an audit that traces every published figure to its archived source, recomputes every derived rate and checks the site, API and MCP server against each other.
 - Home page: the top five communicable and top five non-communicable causes of death in the latest year of registered deaths (2024), ranked by deaths or by age-standardised death rate. Each disease shows its deaths, share of all deaths, change since the previous year, crude and age-standardised rates with 95% intervals, its trend, a regional map, and related figures from other sources (cases, incidence, prevalence) with their own period and source. The ranking method, the causes in each group and those left out (sepsis, residual groups, ill-defined causes) are stated beside it; ranks 1–10 are in a table. The two lists are also in `llms.txt`, `llms-full.txt` and the page's structured data.
 - `tests/diseases.test.ts`: every dashboard figure equals its source observation, and the ranking reproduces the PSA's own order of leading causes for the year both tables cover. `tests/query.test.ts`: the cause hierarchy (sub-causes under their cause; no level smaller than the rows under it).
 - API and MCP: `/mortality` rows carry `parent`, and `level` can be `subcause` (land, water, air and other transport accidents under transport accidents; COVID-19 virus identified or not under COVID-19). Sub-causes are returned only with `level=all`. `chapter` is always the ICD-10 chapter or special code at the top.
+- `tests/design-system.test.ts`: rejects rounded corners, off-scale type sizes and chart motion outside the reduced-motion guard.
 
 ### Changed
 
@@ -36,18 +40,14 @@ Data revisions (a published figure that changed because the source revised it, o
 - Transport deaths were counted twice in the Mortality page's treemap, and transport sub-causes (and the two COVID-19 sub-codes) were listed beside the cause they belong to in `/api/v1/mortality?level=cause`, the MCP `get_mortality_statistics` tool, regional leading-cause lists and region profiles.
 - The disclaimer dialog drew its logo at the default height instead of the smaller one it asks for.
 - On Filipino pages, the English names and descriptions at the top of condition, indicator and dataset pages are marked as English, so screen readers pronounce them correctly.
+- Number tiles no longer show a percentage change between survey rounds (for example NCR under-five mortality "+90.0% vs 2022"): regional NDHS rates cover overlapping 10-year windows and are published without intervals, so the change may be sampling noise. Indicator pages still show each round.
+- MCP tools reject arguments they do not take instead of ignoring them: `compare_disease_rates` with `geo` (it takes `geos`) returned the national rate, and `get_historical_health_trends` with `from` returned the whole series. Tool input schemas now set `additionalProperties: false`.
+- `/api/v1/mortality` answers an unknown `cause` with 404 `unknown_cause`, as `/compare` does, instead of an empty list.
+- Indicator caveats: the institutional population is about 0.4% of the 2024 census population (0.36%), not 0.3%; the World Bank probability of dying from NCDs between 30 and 70 was 25–32% in 2018–2021, not "about 25%".
 
 ### Removed
 
 - 29 interface strings that no page used, from both languages.
-
-### Data
-
-- Causes of death (`deaths_by_cause`, `cause_death_rate`, `age_standardized_death_rate`): each cause is now filed under its immediate parent in the ICD-10 Mortality Tabulation List 1. Land, water, air and other transport accidents (1-096a–d) are under transport accidents (1-096), and COVID-19 virus identified and not identified are under COVID-19 (U07.1–U07.2) rather than the row above it. Meningitis (1-059) has its ICD-10 codes (G00, G03) in its own field instead of its name. This changes grouping and labels only; the last of these fixes changed no published value.
-
-### Added
-
-- `tests/design-system.test.ts`: rejects rounded corners, off-scale type sizes and chart motion outside the reduced-motion guard.
 
 ## [1.0.0] - 2026-12-05
 
