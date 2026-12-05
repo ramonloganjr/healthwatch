@@ -11,12 +11,7 @@
  *   change, related figures from other sources), the regional map and the
  *   trend. The method, exclusions, sources and ranks 1–10 are one click away.
  *
- * Motion: when the dashboard first scrolls into view the bars grow and the
- * counters count up; switching group replays that entrance; switching the
- * order moves rows to their new place; counters ease between values. With
- * reduced motion nothing moves, and the server render is the final state.
- * Counters write their digits straight to the DOM (no re-render per frame)
- * and keep the final value for screen readers.
+ * Only the marks animate. Counts, rates and intervals always show the selected data.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { getI18n, localizePath, type Key, type Lang } from '../../i18n';
@@ -108,53 +103,6 @@ const top = (data: DiseaseData, g: DiseaseGroupId, b: RankBasis) =>
   data.groups[g].filter(c => (c.rank[b] ?? Infinity) <= TOP).sort((x, y) => x.rank[b]! - y.rank[b]!);
 const valueOf = (c: DiseaseCause, b: RankBasis) => (b === 'deaths' ? c.deaths : c.asdr);
 
-/**
- * A number that counts to its value: from 0 the first time its block
- * scrolls into view, then from the value shown to each new value. The
- * digits are hidden from screen readers, which read the final value.
- */
-function Counter({ value, format, phase }: { value: number; format: (v: number) => string; phase: Reveal }) {
-  const el = useRef<HTMLSpanElement>(null);
-  const shown = useRef(value);
-  const entered = useRef(false);
-  useLayoutEffect(() => {
-    const node = el.current;
-    if (!node || phase === 'armed') return;
-    let from = shown.current;
-    if (phase === 'in' && !entered.current) {
-      entered.current = true;
-      from = 0;
-    }
-    if (phase === 'static' || from === value || reducedMotion()) {
-      shown.current = value;
-      node.textContent = format(value);
-      return;
-    }
-    // Paint the start value now, so the new value never flashes before the count.
-    node.textContent = format(from);
-    const start = performance.now();
-    const dur = from === 0 ? 1100 : 700;
-    let raf = requestAnimationFrame(function tick(now) {
-      const k = Math.min(1, (now - start) / dur);
-      const v = from + (value - from) * (1 - (1 - k) ** 3);
-      shown.current = v;
-      node.textContent = format(k === 1 ? value : v);
-      if (k < 1) raf = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(raf);
-    // `format` is a fresh closure each render: the value and the phase decide when to count.
-  }, [value, phase]);
-  const text = format(value);
-  return (
-    <>
-      <span ref={el} aria-hidden="true">
-        {text}
-      </span>
-      <span className="sr-only">{text}</span>
-    </>
-  );
-}
-
 export default function DiseaseDashboard({ lang, data, regions }: DiseaseDashboardProps) {
   const { t } = getI18n(lang);
   const en = lang === 'en' ? undefined : 'en';
@@ -177,7 +125,7 @@ export default function DiseaseDashboard({ lang, data, regions }: DiseaseDashboa
   const listName = t(`dd.top.${group}`);
 
   const n0 = (v: number) => formatNumber(v, 0, lang);
-  const r1 = (v: number) => formatNumber(v, data.ind.asdr.decimals, lang);
+  const r1 = (v: number) => formatValue(v, data.ind.asdr, lang);
   const pct = (v: number) => `${formatNumber(v, 1, lang)}%`;
   const chg = (v: number) => formatChange(v, lang);
 
@@ -316,7 +264,7 @@ export default function DiseaseDashboard({ lang, data, regions }: DiseaseDashboa
             <div key={tile.key} className="flex min-w-0 flex-col bg-surface px-5 py-4 max-md:px-3.5">
               <dt className="order-3 mt-1.5 text-[13px] leading-snug text-ink-3">{tile.label}</dt>
               <dd className="order-1 m-0 font-display text-[clamp(24px,2.6vw,30px)] font-bold leading-none tabular-nums text-ink">
-                <Counter value={tile.value} format={tile.format} phase={reveal} />
+                {tile.format(tile.value)}
               </dd>
               {'cause' in tile && (
                 <dd className="order-2 m-0 mt-1.5 text-[13px] font-semibold leading-snug text-ink-2" lang={en}>
@@ -397,7 +345,7 @@ export default function DiseaseDashboard({ lang, data, regions }: DiseaseDashboa
                 <div key={f.key} className="flex min-w-0 flex-col bg-surface px-4 py-3.5 max-md:px-3">
                   <dt className="text-[13px] font-medium leading-snug text-ink-2">{f.label}</dt>
                   <dd className="m-0 mt-1.5 font-display text-[24px] font-bold leading-none tabular-nums text-ink">
-                    <Counter value={f.value} format={f.format} phase={reveal} />
+                    {f.format(f.value)}
                   </dd>
                   {f.sub && <dd className="m-0 mt-1.5 text-[12px] leading-snug text-ink-3">{f.sub}</dd>}
                 </div>

@@ -21,7 +21,7 @@ const TYPE: Record<string, string> = {
   'civil-society': 'Civil society',
   'open-data': 'Open-data platform',
 };
-const count = (id: string) => site.datasets.filter(d => d.publisher === id || d.originator === id).length;
+const organisationDatasets = (id: string) => site.datasets.filter(d => d.publisher === id || d.originator === id);
 const groups = Object.keys(STATUS).map(s => ({ id: s, ...STATUS[s]!, items: organisations.filter(o => o.status === s) })).filter(g => g.items.length);
 ---
 <Base title={t('page.sources.title')} description={t('page.sources.lede')} crumbs={crumbs}>
@@ -32,17 +32,25 @@ const groups = Object.keys(STATUS).map(s => ({ id: s, ...STATUS[s]!, items: orga
   {groups.map((g, n) => (
     <Section id={g.id} tint={n % 2 === 0} title={`${g.label} (${g.items.length})`} lede={g.body}>
       <ul class="grid list-none grid-cols-2 gap-4 p-0 max-lg:grid-cols-1">
-        {g.items.map(o => (
-          <li class="card flex flex-col p-5">
-            <p class="hw-label m-0 text-ink-3">{TYPE[o.type] ?? o.type}</p>
-            <h3 class="mb-0 mt-1 font-display text-[18px] font-bold">
-              <a href={o.url} {...EXTERNAL_LINK}>{o.name}{o.acronym && ` (${o.acronym})`}</a>
-            </h3>
-            <p class="mb-0 mt-2 text-[15px]">{o.offers}</p>
-            <p class="mb-0 mt-2 text-[14px] text-ink-2"><strong class="font-semibold">{lang === 'fil' ? 'Paano kinukuha' : 'Access'}:</strong> {o.access}</p>
-            {count(o.id) > 0 && <p class="mb-0 mt-auto pt-3 text-[14px]"><a href={path(`/datasets/#${o.id}`)}>{count(o.id)} {count(o.id) === 1 ? 'dataset' : 'datasets'} →</a></p>}
-          </li>
-        ))}
+        {g.items.map(o => {
+          const records = organisationDatasets(o.id);
+          return (
+            <li class="card flex flex-col p-5">
+              <p class="hw-label m-0 text-ink-3">{TYPE[o.type] ?? o.type}</p>
+              <h3 class="mb-0 mt-1 font-display text-[18px] font-bold">
+                <a href={o.url} {...EXTERNAL_LINK}>{o.name}{o.acronym && ` (${o.acronym})`}</a>
+              </h3>
+              <p class="mb-0 mt-2 text-[15px]">{o.offers}</p>
+              <p class="mb-0 mt-2 text-[14px] text-ink-2"><strong class="font-semibold">{lang === 'fil' ? 'Paano kinukuha' : 'Access'}:</strong> {o.access}</p>
+              {records.length > 0 && (
+                <details class="mt-auto pt-3 text-[14px]">
+                  <summary class="cursor-pointer font-medium">{records.length} {records.length === 1 ? 'dataset' : 'datasets'}</summary>
+                  <ul>{records.map(d => <li><a lang="en" href={path(`/datasets/${d.id}/`)}>{d.title}</a></li>)}</ul>
+                </details>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </Section>
   ))}

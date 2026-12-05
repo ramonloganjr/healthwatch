@@ -11,7 +11,7 @@ import PopulationPyramid from '../components/islands/PopulationPyramid';
 import { getI18n } from '../i18n';
 import { chartMeta, ind, lite, observations, regionBySlug, regions } from '../lib/site';
 import { causeTree, pyramid, trendSeries } from '../lib/charts';
-import { formatNumber } from '../lib/format';
+import { formatNumber, formatValue } from '../lib/format';
 
 interface Props {
   slug: string;
@@ -31,7 +31,7 @@ const tileIds = [
   { id: 'population' },
   { id: 'deaths_registered' },
   { id: 'crude_death_rate' },
-  { id: 'age_standardized_death_rate', b: 'total', label: 'Age-standardised death rate' },
+  { id: 'age_standardized_death_rate', b: 'total', label: t('region.asdr') },
   { id: 'under5_mortality_rate' },
   { id: 'infant_mortality_rate' },
   { id: 'facility_births' },
@@ -57,7 +57,7 @@ const nationalAsdr = new Map(observations('age_standardized_death_rate', { g: 'P
 const asdrRows = regionAsdr
   .sort((a, b) => (b.v ?? 0) - (a.v ?? 0))
   .slice(0, 12)
-  .map(o => ({ id: o.b!, label: asdr.breakdown!.values.find(v => v.id === o.b)?.label ?? o.b!, v: o.v, s: o.s, ...(o.lo !== undefined ? { lo: o.lo, hi: o.hi } : {}), ...(o.f ? { f: o.f } : {}), note: `${t('common.philippines')}: ${formatNumber(nationalAsdr.get(o.b) ?? 0, 1, lang)}` }));
+  .map(o => ({ id: o.b!, label: asdr.breakdown!.values.find(v => v.id === o.b)?.label ?? o.b!, v: o.v, s: o.s, ...(o.lo !== undefined ? { lo: o.lo, hi: o.hi } : {}), ...(o.f ? { f: o.f } : {}), note: `${t('common.philippines')}: ${formatValue(nationalAsdr.get(o.b), asdr, lang)}` }));
 
 const pyr = has('household_population_age_sex') ? pyramid('household_population_age_sex', g, '2024') : null;
 const nat = pyramid('household_population_age_sex', 'PH', '2024');
@@ -65,12 +65,12 @@ const hp = ind('household_population_age_sex');
 
 const vs = (id: string) => trendSeries(id, lang, { geos: [g, 'PH'], reference: true }).map(s => (s.id === g ? { ...s, label: region.short } : s));
 const trends = [
-  { id: 'crude_death_rate', ma: 3 },
-  { id: 'crude_birth_rate', ma: 3 },
-  { id: 'under5_mortality_rate' },
-  { id: 'facility_births' },
-  { id: 'fully_immunized_children' },
-  { id: 'malaria_incidence' },
+  { id: 'crude_death_rate', titleFil: 'Pangkalahatang antas ng pagkamatay', unitFil: 'Bawat 1,000 katao', ma: 3 },
+  { id: 'crude_birth_rate', titleFil: 'Pangkalahatang antas ng kapanganakan', unitFil: 'Bawat 1,000 katao', ma: 3 },
+  { id: 'under5_mortality_rate', titleFil: 'Antas ng pagkamatay ng mga batang wala pang limang taon', unitFil: 'Bawat 1,000 buhay na ipinanganak' },
+  { id: 'facility_births', titleFil: 'Mga panganganak sa pasilidad pangkalusugan', unitFil: 'Porsiyento ng mga buhay na ipinanganak' },
+  { id: 'fully_immunized_children', titleFil: 'Mga batang nakatanggap ng lahat ng pangunahing bakuna', unitFil: 'Porsiyento ng mga batang edad 12–23 buwan' },
+  { id: 'malaria_incidence', titleFil: 'Mga bagong kaso ng malaria', unitFil: 'Bawat 1,000 kataong nanganganib' },
 ].filter(x => has(x.id));
 
 const hosp = ind('hospitals');
@@ -82,7 +82,7 @@ const pageLd = { about: { '@type': 'AdministrativeArea', name: region.name, iden
 
   {region.note && (
     <Section id="boundaries">
-      <Notice tag={t('flag.boundary_change')}><p>{region.note}</p></Notice>
+      <Notice tag={t('flag.boundary_change')}><p lang="en">{region.note}</p></Notice>
     </Section>
   )}
 
@@ -93,46 +93,46 @@ const pageLd = { about: { '@type': 'AdministrativeArea', name: region.name, iden
   </Section>
 
   {(tree || asdrRows.length > 0) && (
-    <Section id="causes" tint title={`Causes of death${causeYear ? `, ${causeYear}` : ''}`} lede={tree?.total ? `${formatNumber(tree.total, 0, lang)} registered deaths in ${region.short}, by ICD-10 chapter and cause.` : undefined}>
+    <Section id="causes" tint title={`${t('region.causes')}${causeYear ? `, ${causeYear}` : ''}`} lede={tree?.total ? t('region.deathsLede', { n: formatNumber(tree.total, 0, lang), region: region.short }) : undefined}>
       <div class="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-6 max-lg:grid-cols-1">
-        {tree && <Treemap client:visible={{ rootMargin: '600px' }} lang={lang} title={`Registered deaths by cause, ${region.short}, ${causeYear}`} measure={byCause.unit} ind={lite(byCause)} groups={tree.groups} meta={chartMeta(byCause, lang, { period: causeYear })} height={420} />}
-        {asdrRows.length > 0 && <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`Highest age-standardised death rates, ${region.short}, 2024`} measure={asdr.unit} ind={lite(asdr)} rows={asdrRows} meta={chartMeta(asdr, lang, { period: '2024' })} allowSort={false} notes={`${asdr.caveat ?? ''} The national rate for each cause is shown in the table.`.trim()} />}
+        {tree && <Treemap client:visible={{ rootMargin: '600px' }} lang={lang} title={t('region.deathsByCause', { region: region.short, year: causeYear! })} measure={lang === 'fil' ? 'Mga pagkamatay' : byCause.unit} ind={lite(byCause)} groups={tree.groups} meta={chartMeta(byCause, lang, { period: causeYear })} height={420} />}
+        {asdrRows.length > 0 && <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={t('region.highestRates', { region: region.short })} measure={lang === 'fil' ? 'Bawat 100,000 katao (pamantayan ng WHO)' : asdr.unit} ind={lite(asdr)} rows={asdrRows} meta={chartMeta(asdr, lang, { period: '2024' })} allowSort={false} notes={t('region.nationalNote')} />}
       </div>
     </Section>
   )}
 
   {pyr && (
-    <Section id="population" title="Population by age and sex, 2024">
+    <Section id="population" title={t('region.population')}>
       <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
-        <PopulationPyramid client:visible={{ rootMargin: '600px' }} lang={lang} title={`Household population by age and sex, ${region.short}, 2024`} measure="Share of the population" ages={pyr.ages} male={pyr.male} female={pyr.female} overlay={{ label: t('common.philippines'), male: nat.male, female: nat.female }} noun={lang === 'fil' ? 'Tao' : 'People'} meta={chartMeta(hp, lang, { period: '2024' })} notes="The outline shows the national age structure for comparison." />
+        <PopulationPyramid client:visible={{ rootMargin: '600px' }} lang={lang} title={t('region.households', { region: region.short })} measure={t('region.share')} ages={pyr.ages} male={pyr.male} female={pyr.female} overlay={{ label: t('common.philippines'), male: nat.male, female: nat.female }} noun={lang === 'fil' ? 'Tao' : 'People'} meta={chartMeta(hp, lang, { period: '2024' })} notes={t('region.outline')} />
       </div>
     </Section>
   )}
 
   {trends.length > 0 && (
-    <Section id="trends" tint title={`${region.short} beside the Philippines`} lede="Each chart shows the region (solid) and the national figure (dashed). Survey estimates for a region have wider margins of error than national ones.">
+    <Section id="trends" tint title={t('region.compare', { region: region.short })} lede={t('region.compareNote')}>
       <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
         {trends.map(x => {
           const i = ind(x.id);
-          return <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={i.label} measure={i.unit} ind={lite(i)} series={vs(x.id)} meta={chartMeta(i, lang)} movingAverage={x.ma} notes={i.caveat} />;
+          return <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={lang === 'fil' ? x.titleFil : i.label} measure={lang === 'fil' ? x.unitFil : i.unit} ind={lite(i)} series={vs(x.id)} meta={chartMeta(i, lang)} movingAverage={x.ma} notes={i.caveat} notesLang="en" />;
         })}
       </div>
     </Section>
   )}
 
   {has('hospitals') && (
-    <Section id="capacity" title="Health facilities">
+    <Section id="capacity" title={t('region.facilities')}>
       <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
-        <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={`${hosp.label} by ownership, ${region.short}`} measure={hosp.unit} ind={lite(hosp)} series={trendSeries('hospitals', lang, { geos: [g], breakdowns: ['government', 'private'] })} meta={chartMeta(hosp, lang)} notes={hosp.caveat} />
+        <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={t('region.hospitals', { region: region.short })} measure={lang === 'fil' ? 'Mga ospital' : hosp.unit} ind={lite(hosp)} series={trendSeries('hospitals', lang, { geos: [g], breakdowns: ['government', 'private'] })} meta={chartMeta(hosp, lang)} notes={hosp.caveat} notesLang="en" />
         {has('barangay_health_stations') && (() => {
           const i = ind('barangay_health_stations');
-          return <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={`${i.label}, ${region.short}`} measure={i.unit} ind={lite(i)} series={trendSeries(i.id, lang, { geos: [g] }).map(s => ({ ...s, label: region.short }))} meta={chartMeta(i, lang)} notes={i.caveat} />;
+          return <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={t('region.stations', { region: region.short })} measure={lang === 'fil' ? 'Mga istasyon' : i.unit} ind={lite(i)} series={trendSeries(i.id, lang, { geos: [g] }).map(s => ({ ...s, label: region.short }))} meta={chartMeta(i, lang)} notes={i.caveat} notesLang="en" />;
         })()}
       </div>
     </Section>
   )}
 
-  <Section id="more" tint title={`Other regions in ${region.islandGroup}`}>
+  <Section id="more" tint title={t('region.others', { group: region.islandGroup })}>
     <ul class="flex flex-wrap gap-2" role="list">
       {others.map(r => <li><a href={path(`/regions/${r.slug}/`)} class="inline-flex min-h-11 items-center border border-rule-strong px-4 text-[14px] font-semibold no-underline hover:border-navy">{r.name}</a></li>)}
     </ul>

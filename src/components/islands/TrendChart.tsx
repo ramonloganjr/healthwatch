@@ -44,12 +44,13 @@ export interface TrendChartProps {
   /** Start the y-axis at zero (default true unless indexed). */
   zero?: boolean;
   notes?: string;
+  notesLang?: Lang;
   file?: string;
 }
 
 const M = { top: 12, right: 16, bottom: 30, left: 52 };
 
-export default function TrendChart({ lang, title, subtitle, measure, ind, series, meta, height = 320, allowIndex = false, movingAverage: maN, zero = true, notes, file }: TrendChartProps) {
+export default function TrendChart({ lang, title, subtitle, measure, ind, series, meta, height = 320, allowIndex = false, movingAverage: maN, zero = true, notes, notesLang, file }: TrendChartProps) {
   const { t } = getI18n(lang);
   const [ref, width] = useWidth<HTMLDivElement>();
   const [mode, setMode] = useState<'values' | 'indexed'>('values');
@@ -261,7 +262,7 @@ export default function TrendChart({ lang, title, subtitle, measure, ind, series
       notes={
         <>
           {indexBase && <p className="m-0">{t('chart.indexedNote', { year: formatPeriod(indexBase, lang) })}</p>}
-          {notes && <p className="m-0">{notes}</p>}
+          {notes && <p lang={notesLang} className="m-0">{notes}</p>}
         </>
       }
     >

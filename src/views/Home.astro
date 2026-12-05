@@ -14,6 +14,7 @@ import { chartMeta, freshness, ind, lite, observations, site } from '../lib/site
 import { mapLayer, mapRegions, trendSeries } from '../lib/charts';
 import { diseaseDashboard } from '../lib/diseases';
 import { formatDate, formatNumber } from '../lib/format';
+import { EXTERNAL_LINK } from '../lib/links';
 import { SITE_NAME } from '../lib/brand';
 
 const { lang, t, path } = getI18n(Astro.currentLocale);
@@ -121,7 +122,8 @@ const jsonLd = [
     <p class="m-0 mt-5 text-[13px] text-white/80">{t('masthead.updated', { date: formatDate(freshness.sourceLastUpdated, lang) })}</p>
   </PageMasthead>
 
-  <Section id="leading-diseases" eyebrow={t('home.diseases.eyebrow', { year: diseases.year })} title={t('home.diseases.title')} lede={t('home.diseases.lede', { year: diseases.year, first: diseases.trendFirst })}>
+  <Section id="leading-diseases" eyebrow={t('home.diseases.eyebrow')} title={t('home.diseases.title', { year: diseases.year })} lede={t('home.diseases.lede', { year: diseases.year, first: diseases.trendFirst })}>
+    {diseases.year === '2024' && <a slot="action" class="text-[14px] font-semibold" href="https://psa.gov.ph/statistics/vital-statistics/node/1684083940" {...EXTERNAL_LINK}>{t('home.diseases.provisional')}</a>}
     <DiseaseDashboard client:visible={{ rootMargin: '600px' }} lang={lang} data={diseases} regions={mapRegions(lang)} />
   </Section>
 
