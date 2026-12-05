@@ -71,6 +71,14 @@ export function cagr(a: number | null | undefined, b: number | null | undefined,
   return (Math.pow(b / a, 1 / years) - 1) * 100;
 }
 
+/** Annual and multi-year labels use their start year. Weekly dates use elapsed UTC days. */
+export function elapsedYears(first: string, last: string): number {
+  if (first.length === 10 && last.length === 10) {
+    return (Date.parse(last) - Date.parse(first)) / (86_400_000 * 365.2425);
+  }
+  return Number(last.slice(0, 4)) - Number(first.slice(0, 4));
+}
+
 /** Numeric start year of a period: "2023" → 2023, "2010-2015" → 2010, "2023-10-22" → 2023.8. */
 export function periodStart(p: string): number {
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p);

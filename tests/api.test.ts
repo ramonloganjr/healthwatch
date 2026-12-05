@@ -63,6 +63,15 @@ describe('statistics', () => {
     const used = new Set(body.data.map((r: { dataset: string }) => r.dataset));
     expect(new Set(body.meta.sources.map((s: { dataset: string }) => s.dataset))).toEqual(used);
   });
+  it('includes the census denominator of the 2024 bed rate', async () => {
+    const body = await (await get(`${API_BASE}/statistics?indicator=beds_per_10k&geo=PH&period=2024`)).json();
+    expect(body.data[0].value).toBe(10.17);
+    expect(body.meta.sources.map((s: { dataset: string }) => s.dataset).sort()).toEqual(['psa-bed-capacity', 'psa-census-population']);
+  });
+  it('publishes a geographic download for the boundary dataset', async () => {
+    const body = await (await get(`${API_BASE}/datasets/boundaries-regions-2023`)).json();
+    expect(body.data.download_url).toBe('/geo/regions.topo.json');
+  });
   it('returns CSV with every filtered row', async () => {
     const res = await get(`${API_BASE}/statistics?indicator=crude_death_rate&geo=PH&format=csv`);
     expect(res.headers.get('content-type')).toMatch(/text\/csv/);

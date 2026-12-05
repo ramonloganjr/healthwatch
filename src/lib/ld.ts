@@ -6,6 +6,7 @@
  */
 import type { Dataset, Indicator } from './types';
 import { datasets, licenses, organisations, publisherName } from './site';
+import { datasetDownload } from './dataset-download';
 import { PUBLISHER } from './brand';
 
 const abs = (p: string, site: URL | undefined) => new URL(p, site ?? 'https://healthwatch.bettergov.ph').toString();
@@ -30,6 +31,7 @@ export function licenseUrl(license: string): string | undefined {
 
 export function sourceDatasetLd(d: Dataset, site: URL | undefined, path: string) {
   const lic = licenseUrl(d.license);
+  const download = datasetDownload(d, licenses[d.license]?.bulk);
   return {
     '@type': 'Dataset',
     '@id': `${abs(path, site)}#dataset`,
@@ -46,7 +48,7 @@ export function sourceDatasetLd(d: Dataset, site: URL | undefined, path: string)
     ...(span(d.periods) ? { temporalCoverage: span(d.periods) } : {}),
     spatialCoverage: { '@type': 'Place', name: 'Philippines' },
     includedInDataCatalog: catalogRef(site),
-    ...(licenses[d.license]?.bulk ? { distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: abs(`/data/v1/datasets/${d.id}.csv`, site) }] } : {}),
+    ...(download ? { distribution: [{ '@type': 'DataDownload', encodingFormat: download.mime, contentUrl: abs(download.href, site) }] } : {}),
   };
 }
 

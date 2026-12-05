@@ -6,6 +6,7 @@ import Notice from '../components/ui/Notice.astro';
 import DownloadLinks from '../components/ui/DownloadLinks.astro';
 import { getI18n } from '../i18n';
 import { datasets, indicators, licenses, organisations, publisherName, site } from '../lib/site';
+import { datasetDownload } from '../lib/dataset-download';
 import { sourceDatasetLd } from '../lib/ld';
 import { fileSize } from '../lib/files';
 import { formatBytes, formatDate, formatNumber } from '../lib/format';
@@ -25,8 +26,7 @@ const org = organisations.find(o => o.id === d.publisher);
 const inds = (d.indicators ?? []).map(x => indicators.get(x)).filter(x => !!x);
 const issues = site.quality.issues.filter(q => q.dataset === d.id);
 const skipped = site.quality.skipped.filter(s => s.dataset === d.id);
-const csv = `/data/v1/datasets/${d.id}.csv`;
-const size = fileSize(csv);
+const download = datasetDownload(d, lic.bulk);
 const span = d.periods?.length ? (d.periods.length === 1 ? d.periods[0] : `${d.periods[0]} – ${d.periods.at(-1)}`) : '—';
 const rows: [string, string | undefined, string?][] = [
   [lang === 'fil' ? 'Naglathala' : 'Publisher', publisherName(d.publisher), org?.url],
@@ -61,7 +61,7 @@ const desc = `${d.sourceLine ?? d.title} Provenance, licence, coverage and downl
       </dl>
       <div>
         <h2 class="mt-0 font-display text-[20px] font-bold">{t('common.download')}</h2>
-        {lic.bulk && size ? <DownloadLinks items={[{ label: d.id, href: csv, format: 'csv', size }]} /> : <p class="text-[15px]">{lic.note}</p>}
+        {download && <DownloadLinks items={[{ label: d.id, href: download.href, format: download.format, size: fileSize(download.href) }]} />}
         <p class="text-[14px] text-ink-2">{lic.note}</p>
         <h2 class="mt-8 font-display text-[20px] font-bold">{t('nav.indicators')}</h2>
         <ul class="grid list-none gap-1 p-0 text-[15px]">

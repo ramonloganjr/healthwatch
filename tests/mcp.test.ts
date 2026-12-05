@@ -20,6 +20,19 @@ afterAll(() => client.close());
 const text = (r: { content: unknown }) => (r.content as { type: string; text: string }[])[0]!.text;
 
 describe('MCP server', () => {
+  it.each([
+    ['2023', 4950],
+    ['2024', 5331],
+  ] as const)('returns NCR pneumonia mortality within %s', async (year, expected) => {
+    const response = await client.callTool({ name: 'get_disease_statistics', arguments: { disease: 'pneumonia', geo: 'ncr', from: year, to: year } });
+    const body = JSON.parse(text(response as { content: unknown }));
+    expect(body.data.geo).toBe('1300000000');
+    expect(body.data.deaths[0].registered_deaths).toMatchObject({ value: expected, period: year });
+    const rate = (store.statistics({ indicator: 'age_standardized_death_rate', geo: 'ncr', period: year, breakdown: '1-074' }).data as { value: number | null }[])[0];
+    if (rate) expect(body.data.deaths[0].age_standardized_rate_2024.value).toBe(rate.value);
+    else expect(body.data.deaths[0].age_standardized_rate_2024).toBeNull();
+  });
+
   it('lists exactly the documented tools, all read-only', async () => {
     const { tools } = await client.listTools();
     expect(tools.map(t => t.name).sort()).toEqual(MCP_TOOLS.map(t => t.name).sort());

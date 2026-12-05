@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError, envelope, toCsv } from '../src/lib/query';
+import { elapsedYears } from '../src/lib/stats';
 import { loadStore } from '../src/lib/load-store';
 
 const s = loadStore();
@@ -20,6 +21,14 @@ describe('area names', () => {
 });
 
 describe('trends', () => {
+  it('uses elapsed days for weekly growth and start years for annual series', () => {
+    expect(elapsedYears('2023-12-31', '2024-01-07')).toBeCloseTo(7 / 365.2425, 12);
+    expect(elapsedYears('2023', '2024')).toBe(1);
+    const r = s.trends({ indicator: 'dengue_cases_weekly', geo: 'PH' }).data as { series: { summary: { years: number; cagr_percent: number } }[] };
+    expect(r.series[0]!.summary.years).toBeCloseTo(10.885918, 5);
+    expect(r.series[0]!.summary.cagr_percent).toBe(-0.854);
+  });
+
   it('computes change only between published values and states the window', () => {
     const r = s.trends({ indicator: 'crude_birth_rate', geo: 'PH', window: 3 }).data as { moving_average_window: number; series: { points: { value: number | null; change_from_previous: number | null }[] }[] };
     expect(r.moving_average_window).toBe(3);

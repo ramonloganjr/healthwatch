@@ -10,6 +10,8 @@
 import type { Condition, Dataset, Indicator, Observation, SiteData, Status } from './types.js';
 import { API_BASE, API_VERSION, ENDPOINTS, MCP_PATH, MCP_TOOLS, RESPONSE_NOTES } from './api-spec.js';
 import { METHODOLOGY, findMethod } from './methodology.js';
+import { datasetDownload } from './dataset-download.js';
+import { cagr, elapsedYears } from './stats.js';
 import { PAGE } from './limits.js';
 
 export class ApiError extends Error {
@@ -148,6 +150,14 @@ export function createStore(site: SiteData) {
     return v.id;
   }
 
+  function recordSources(used: Set<string>, o: Observation) {
+    used.add(o.d);
+    const indicator = indicators.get(o.i)!;
+    if (indicator.estimateType === 'derived') {
+      for (const id of indicator.datasets) used.add(id);
+    }
+  }
+
   function obsOut(o: Observation) {
     const i = indicators.get(o.i)!;
     return {
@@ -219,7 +229,7 @@ export function createStore(site: SiteData) {
       observations: d.observations ?? 0,
       indicators: d.indicators ?? [],
       ...(full ? { units: d.units ?? null, notes: d.notes ?? null } : {}),
-      download_url: lic?.bulk ? `/data/v1/datasets/${d.id}.csv` : null,
+      download_url: datasetDownload(d, lic?.bulk)?.href ?? null,
       page_url: `/datasets/${d.id}/`,
     };
   }
@@ -245,10 +255,14 @@ export function createStore(site: SiteData) {
     return (byIndicator.get(i) ?? []).filter(o => (f.g === undefined || o.g === f.g) && (f.b === undefined || o.b === f.b) && (f.p === undefined || o.p === f.p));
   }
 
-  function latestObs(i: Indicator, g: string, b?: string): Observation | undefined {
+  function inPeriodRange(p: string, from?: string | null, to?: string | null) {
+    return (!from || p >= from) && (!to || p.slice(0, to.length) <= to);
+  }
+
+  function latestObs(i: Indicator, g: string, b?: string, from?: string | null, to?: string | null): Observation | undefined {
     const bd = b ?? defaultBreakdown(i);
     return obs(i.id, { g, ...(bd !== undefined ? { b: bd } : {}) })
-      .filter(o => o.v !== null)
+      .filter(o => o.v !== null && inPeriodRange(o.p, from, to))
       .sort((a, c) => a.p.localeCompare(c.p))
       .at(-1);
   }
@@ -322,17 +336,18 @@ export function createStore(site: SiteData) {
           (!geos || geos.includes(o.g)) &&
           (all || b === undefined || o.b === b) &&
           (!periods || periods.has(o.p)) &&
-          (!q.from || o.p >= q.from) &&
-          (!q.to || o.p.slice(0, q.to.length) <= q.to) &&
+          inPeriodRange(o.p, q.from, q.to) &&
           (!q.status || o.s === q.status)
       )
       .sort((a, c) => (a.g === c.g ? a.p.localeCompare(c.p) || (a.b ?? '').localeCompare(c.b ?? '') : a.g === 'PH' ? -1 : c.g === 'PH' ? 1 : a.g.localeCompare(c.g)));
     const { items, pagination } = paginate(rows, q.page as string, q.per_page as string);
     const out = items.map(obsOut);
+    const used = new Set<string>();
+    items.forEach(o => recordSources(used, o));
     return {
       data: out,
       rows: rows.map(obsOut),
-      datasets: [...new Set(items.map(o => o.d))],
+      datasets: [...used],
       pagination,
       notes: indicatorNotes(i),
       meta: { indicator: { id: i.id, label: i.label, unit: i.unit, estimate_type: i.estimateType, breakdown: all ? 'all' : (b ?? null) } },
@@ -348,7 +363,7 @@ export function createStore(site: SiteData) {
     const used = new Set<string>();
     const series = geos.map(g => {
       const pts = obs(i.id, { g, ...(b !== undefined ? { b } : {}) }).sort((a, c) => a.p.localeCompare(c.p));
-      pts.forEach(p => used.add(p.d));
+      pts.forEach(p => recordSources(used, p));
       const vals = pts.map(p => p.v);
       const points = pts.map((p, k) => {
         const prev = k > 0 ? pts[k - 1]! : undefined;
@@ -370,13 +385,13 @@ export function createStore(site: SiteData) {
       const withV = pts.filter(p => p.v !== null);
       const first = withV[0];
       const last = withV.at(-1);
-      const years = first && last ? Number(last.p.slice(0, 4)) - Number(first.p.slice(0, 4)) : 0;
-      const cagr = first && last && first.v && last.v && years > 0 && first.v > 0 && last.v > 0 ? (last.v / first.v) ** (1 / years) - 1 : null;
+      const years = first && last ? elapsedYears(first.p, last.p) : 0;
+      const growth = cagr(first?.v, last?.v, years);
       return {
         geo: g,
         geo_name: geoName(g),
         points,
-        summary: first && last ? { first: { period: first.p, value: first.v }, last: { period: last.p, value: last.v }, change: round(last.v! - first.v!, 4), change_percent: first.v ? round(((last.v! - first.v) / first.v) * 100, 2) : null, cagr_percent: cagr === null ? null : round(cagr * 100, 3), years } : null,
+        summary: first && last ? { first: { period: first.p, value: first.v }, last: { period: last.p, value: last.v }, change: round(last.v! - first.v!, 4), change_percent: first.v ? round(((last.v! - first.v) / first.v) * 100, 2) : null, cagr_percent: growth === null ? null : round(growth, 3), years } : null,
       };
     });
     return {
@@ -428,7 +443,8 @@ export function createStore(site: SiteData) {
         const o = latestObs(i, g);
         if (!o) return null;
         const n = obs(i.id, { g: 'PH', p: o.p, ...(o.b !== undefined ? { b: o.b } : {}) })[0];
-        used.add(o.d);
+        recordSources(used, o);
+        if (n) recordSources(used, n);
         return {
           indicator: i.id,
           label: i.label,
@@ -457,7 +473,7 @@ export function createStore(site: SiteData) {
       .sort((a, c) => c.v! - a.v!)
       .slice(0, 10)
       .map((o, k) => ({ rank: k + 1, cause: o.b, label: asdr?.breakdown?.values.find(v => v.id === o.b)?.label ?? o.b, value: o.v, lower: o.lo ?? null, upper: o.hi ?? null, flags: o.f ?? [] }));
-    if (leading.length) used.add('psa-deaths-cause-region-2024');
+    if (leading.length && asdr) for (const id of asdr.datasets) used.add(id);
     return {
       data: { region: { code: r.psgc, slug: r.slug, name: r.name, short: r.short, island_group: r.islandGroup, note: r.note ?? null }, indicators: rows, leading_causes_asdr_2024: leading, page_url: `/regions/${r.slug}/` },
       datasets: [...used],
@@ -533,7 +549,7 @@ export function createStore(site: SiteData) {
       const year = q.year && years.includes(q.year) ? q.year : years.at(-1);
       if (!year) return { indicator: id, label: i.label, unit: i.unit, period: null, values: {}, note: 'No published figure for this area.' };
       const rows = all.filter(o => o.p === year);
-      rows.forEach(o => used.add(o.d));
+      rows.forEach(o => recordSources(used, o));
       return {
         indicator: id,
         label: i.label,
@@ -583,22 +599,27 @@ export function createStore(site: SiteData) {
     return c;
   }
 
+  function conditionDeaths(c: Condition, g: string, used: Set<string>, from?: string | null, to?: string | null) {
+    return (c.causeCodes ?? []).map(code => {
+      const d = indicators.get('deaths_by_cause')!;
+      const label = d.breakdown?.values.find(v => v.id === code)?.label ?? code;
+      const latest = latestObs(d, g, code, from, to);
+      const asdr = inPeriodRange('2024', from, to) ? obs('age_standardized_death_rate', { g, b: code, p: '2024' })[0] : undefined;
+      if (latest) recordSources(used, latest);
+      if (asdr) recordSources(used, asdr);
+      return { cause: code, label, registered_deaths: latest ? { period: latest.p, value: latest.v, status: latest.s } : null, age_standardized_rate_2024: asdr ? { value: asdr.v, lower: asdr.lo ?? null, upper: asdr.hi ?? null, unit: 'per 100,000 population (WHO standard)', flags: asdr.f ?? [] } : null };
+    });
+  }
+
   function disease(slug: string): Result {
     const c = findCondition(slug);
     const used = new Set<string>();
     const related = conditionIndicators(c).map(({ i, b, note }) => {
       const o = latestObs(i, 'PH', b);
-      if (o) used.add(o.d);
+      if (o) recordSources(used, o);
       return { indicator: i.id, label: i.label, unit: i.unit, estimate_type: i.estimateType, breakdown: b ?? null, latest: o ? { period: o.p, value: o.v, lower: o.lo ?? null, upper: o.hi ?? null, status: o.s, flags: o.f ?? [] } : null, note: note ?? i.caveat ?? null };
     });
-    const deaths = (c.causeCodes ?? []).map(code => {
-      const d = indicators.get('deaths_by_cause')!;
-      const label = d.breakdown?.values.find(v => v.id === code)?.label ?? code;
-      const latest = latestObs(d, 'PH', code);
-      const asdr = obs('age_standardized_death_rate', { g: 'PH', b: code, p: '2024' })[0];
-      if (latest) used.add(latest.d);
-      return { cause: code, label, registered_deaths: latest ? { period: latest.p, value: latest.v, status: latest.s } : null, age_standardized_rate_2024: asdr ? { value: asdr.v, lower: asdr.lo ?? null, upper: asdr.hi ?? null, unit: 'per 100,000 population (WHO standard)', flags: asdr.f ?? [] } : null };
-    });
+    const deaths = conditionDeaths(c, 'PH', used);
     return { data: { ...conditionOut(c), deaths, indicators: related }, datasets: [...used], notes: [c.gaps] };
   }
 
@@ -742,13 +763,13 @@ export function createStore(site: SiteData) {
     const used = new Set<string>();
     const series = conditionIndicators(c).map(({ i, b, note }) => {
       const rows = obs(i.id, { g, ...(b ?? defaultBreakdown(i) ? { b: b ?? defaultBreakdown(i)! } : {}) })
-        .filter(o => (!q.from || o.p >= q.from) && (!q.to || o.p.slice(0, q.to.length) <= q.to))
+        .filter(o => inPeriodRange(o.p, q.from, q.to))
         .sort((a, x) => a.p.localeCompare(x.p));
-      rows.forEach(o => used.add(o.d));
+      rows.forEach(o => recordSources(used, o));
       return { indicator: i.id, label: i.label, unit: i.unit, estimate_type: i.estimateType, breakdown: b ?? null, note: note ?? i.caveat ?? null, values: rows.slice(-60).map(o => ({ period: o.p, value: o.v, lower: o.lo ?? null, upper: o.hi ?? null, status: o.s, flags: o.f ?? [] })) };
     });
-    const d = disease(c.slug).data as { deaths: unknown };
-    return { data: { condition: conditionOut(c), geo: g, geo_name: geoName(g), deaths: d.deaths, series }, datasets: [...used, ...((c.causeCodes?.length ? ['psa-deaths-cause-region-2024'] : []) as string[])], notes: [c.gaps] };
+    const deaths = conditionDeaths(c, g, used, q.from, q.to);
+    return { data: { condition: conditionOut(c), geo: g, geo_name: geoName(g), deaths, series }, datasets: [...used], notes: [c.gaps] };
   }
 
   return {

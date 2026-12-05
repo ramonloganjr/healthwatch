@@ -118,7 +118,7 @@ Late registrations are added over time, so the latest years can rise in later re
 
 Change is computed only between published values; gaps are not filled. Indexing and moving averages are labelled.
 
-Change from the previous period is given as a percentage, or in percentage points for figures that are themselves percentages. Compound annual growth over a span is ((last ÷ first)^(1 ÷ years) − 1). A trailing moving average of n periods is shown only where n consecutive values exist.
+Change from the previous period is given as a percentage, or in percentage points for figures that are themselves percentages. Compound annual growth over a span is ((last ÷ first)^(1 ÷ years) − 1). For weekly observations, elapsed years are the number of days between the two dates divided by 365.2425. A trailing moving average of n periods is shown only where n consecutive values exist.
 
 The indexed view sets each line to 100 in the first period all lines share, so series with different levels can be compared by their change. Missing periods are never interpolated: a line breaks where data are missing.
 

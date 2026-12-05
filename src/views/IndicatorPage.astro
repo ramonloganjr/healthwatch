@@ -13,6 +13,7 @@ import { getI18n } from '../i18n';
 import { TOPIC_LABEL, chartMeta, conditionBySlug, conditions, datasets, defaultBreakdown, ind, indicators, licenses, lite, observations, publisherName, site } from '../lib/site';
 import { countryBars, mapLayer, mapRegions, regionalBars, regionalPeriods, trendSeries } from '../lib/charts';
 import { indicatorLd } from '../lib/ld';
+import { datasetDownload } from '../lib/dataset-download';
 import { fileSize } from '../lib/files';
 import { formatPeriod } from '../lib/format';
 
@@ -57,7 +58,10 @@ const restricted = ds.some(d => !licenses[d!.license]?.bulk);
 const seriesHref = `/data/v1/series/${i.id}.json`;
 const downloads = [
   { label: lang === 'fil' ? 'Buong serye' : 'Full series', href: seriesHref, format: 'json', ...(fileSize(seriesHref) ? { size: fileSize(seriesHref)! } : {}) },
-  ...ds.filter(d => licenses[d!.license]?.bulk).map(d => ({ label: d!.id, href: `/data/v1/datasets/${d!.id}.csv`, format: 'csv', ...(fileSize(`/data/v1/datasets/${d!.id}.csv`) ? { size: fileSize(`/data/v1/datasets/${d!.id}.csv`)! } : {}) })),
+  ...ds.flatMap(d => {
+    const file = d && datasetDownload(d, licenses[d.license]?.bulk);
+    return file ? [{ label: d!.id, href: file.href, format: file.format, size: fileSize(file.href) }] : [];
+  }),
 ];
 const apiExample = `/api/v1/statistics?indicator=${i.id}&geo=PH${bd ? `&breakdown=${bd}` : ''}`;
 const mcpExample = JSON.stringify({ name: 'get_historical_health_trends', arguments: { indicator: i.id, geo: 'PH', ...(bd ? { breakdown: bd } : {}) } }, null, 2);
