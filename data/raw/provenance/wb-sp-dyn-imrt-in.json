@@ -1,0 +1,11 @@
+{
+  "datasetId": "wb-sp-dyn-imrt-in",
+  "file": "world-bank/wb-sp-dyn-imrt-in.json",
+  "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SP.DYN.IMRT.IN?format=json&per_page=20000&date=1960:2030",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:19:39.399Z",
+  "sha256": "0963ac3ebc91452b4f04b7ee5a53fa3ed57f057ee124992896ad8c912e19c177",
+  "bytes": 164255,
+  "records": 726,
+  "sourceLastUpdated": "2026-11-11"
+}

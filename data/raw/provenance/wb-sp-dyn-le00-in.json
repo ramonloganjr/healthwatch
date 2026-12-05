@@ -1,0 +1,11 @@
+{
+  "datasetId": "wb-sp-dyn-le00-in",
+  "file": "world-bank/wb-sp-dyn-le00-in.json",
+  "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SP.DYN.LE00.IN?format=json&per_page=20000&date=1960:2030",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:19:38.545Z",
+  "sha256": "3566b3a5a56dbe61ab8e8d75c077d00ee5a58e007b530e04e0c7b5eaddfd5d10",
+  "bytes": 161335,
+  "records": 726,
+  "sourceLastUpdated": "2026-11-11"
+}

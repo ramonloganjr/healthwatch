@@ -1,0 +1,11 @@
+{
+  "datasetId": "wb-sh-prv-smok",
+  "file": "world-bank/wb-sh-prv-smok.json",
+  "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SH.PRV.SMOK?format=json&per_page=20000&date=1960:2030",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:19:56.487Z",
+  "sha256": "b01c48c1b81b06c30fee278350df7dcdf76cfcf959be42e08a91f6d3d48f93a4",
+  "bytes": 162959,
+  "records": 726,
+  "sourceLastUpdated": "2026-11-11"
+}

@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-births-region",
+  "file": "psa-openstat/psa-births-region.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0041A2BRLR0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:06.586Z",
+  "sha256": "1ebe3ed3be263b8ac60af64829811e3dbaed58d80bbf02eff4786081eaac502c",
+  "bytes": 27007,
+  "records": 1280,
+  "sourceLastUpdated": "20260311 08:00"
+}

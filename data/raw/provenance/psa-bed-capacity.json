@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-bed-capacity",
+  "file": "psa-openstat/psa-bed-capacity.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0193E2BABC0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:17.270Z",
+  "sha256": "31a54c4a5b617de3baf593a43b5483f7740c79fbfea63823f22d9deeffb6d282",
+  "bytes": 3355,
+  "records": 270,
+  "sourceLastUpdated": "20260311 08:00"
+}

@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-vital-events",
+  "file": "psa-openstat/psa-vital-events.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0031A2BRBD0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:05.786Z",
+  "sha256": "33dec4ce5ca60c1ea2fbdbc59b5324d103a76ba1543d6829d69cb07f49bdd1b7",
+  "bytes": 4372,
+  "records": 160,
+  "sourceLastUpdated": "20260506 09:00"
+}

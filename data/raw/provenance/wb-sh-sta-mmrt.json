@@ -1,0 +1,11 @@
+{
+  "datasetId": "wb-sh-sta-mmrt",
+  "file": "world-bank/wb-sh-sta-mmrt.json",
+  "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SH.STA.MMRT?format=json&per_page=20000&date=1960:2030",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:19:41.970Z",
+  "sha256": "5ab349e6eb89656ad3651e1da60ea429068fd81e157148ab015046a4fb413b9d",
+  "bytes": 177619,
+  "records": 726,
+  "sourceLastUpdated": "2026-11-11"
+}

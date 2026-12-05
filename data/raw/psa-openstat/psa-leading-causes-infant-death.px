@@ -1,0 +1,46 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20260311 08:00";
+DECIMALS=14;
+SHOWDECIMALS=1;
+MATRIX="1A2BCID0";
+COPYRIGHT=NO;
+SUBJECT-CODE="1A";
+SUBJECT-AREA="Gender and Special Population Groups";
+DESCRIPTION="TABLE 9.12 Ten Leading Causes of Infant Deaths, Number and Rates: 2021 to 2023 (Rate per 1,000 live births)";
+TITLE="TABLE 9.12 Ten Leading Causes of Infant Deaths, Number and Rates: 2021 to 2023 (Rate per 1,000 live births) by Causes of Infant Deaths, Year and Number and Rate";
+CONTENTS="TABLE 9.12 Ten Leading Causes of Infant Deaths, Number and Rates: 2021 to 2023 (Rate per 1,000 live births)";
+STUB="Causes of Infant Deaths";
+HEADING="Year","Number and Rate";
+VALUES("Causes of Infant Deaths")="1. Bacterial sepsis of newborn","2. Respiratory distress of newborn","3. Remainder of perinatal conditions","4. Other respiratory conditions of newborn","5. Congenital malformations of the heart","6. Congenital pneumonia",
+"7. Other congenital malformations","8. Pneumonia","9. Intrauterine hypoxia and birth asphyxia","10. Diarrhoea and gastroenteritis of presumed infectious origin";
+VALUES("Year")="2021","2022","2023";
+VALUES("Number and Rate")="Number","Rate";
+TIMEVAL("Year")=TLIST(A1),"2021","2022","2023";
+LAST-UPDATED="20260311 08:00";
+UNITS="Rate per 1,000 live births";
+CONTACT="Knowledge Management Division (KMD)#Philippine Statistics Authority#9/F PSA Headquarters, PSA Complex#East Avenue, Diliman, Quezon City#info@psa.gov.ph";
+SOURCE="Philippine Statistics Authority, Vital Statistics Division";
+NOTEX="<strong>Definition:</strong>##Infant Mortality refers to deaths of infants under one year of age##Usual Residence refers to the place where the person habitually or permanently resides##<strong>Note/s:</strong>##1. Figures are results of actual registrat"
+"ion without any adjustment for under registration#2. Causes of death is coded based on ICD-10 Rules and Guidelines and mortality grouping is based on the Mortality Tabulation List 3 (Infant and Child Mortality, Condensed List of the ICD-10), Fifth Editio"
+"n (2016)#";
+NEXT-UPDATE="20270311 08:00";
+PX-SERVER="OpenSTAT";
+SURVEY="N/A";
+TABLEID="1A2BCID0";
+UPDATE-FREQUENCY="Annually";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+2193.00000000000000 1.60000000000000 2229.00000000000000 1.53154508782164 2241.00000000000000 1.54709421051251 
+2053.00000000000000 1.50000000000000 2547.00000000000000 1.75004277195232 2877.00000000000000 1.98616244696318 
+1769.00000000000000 1.30000000000000 1384.00000000000000 0.95094589571339 1287.00000000000000 0.88849185583650 
+1269.00000000000000 0.90000000000000 1327.00000000000000 0.91178121648242 1368.00000000000000 0.94441092368635 
+1247.00000000000000 0.90000000000000 1417.00000000000000 0.97362018368922 1588.00000000000000 1.09628987340199 
+1097.00000000000000 0.80000000000000 1175.00000000000000 0.80734207186650 1323.00000000000000 0.91334477488088 
+1026.00000000000000 0.80000000000000 1131.00000000000000 0.77710968789873 1320.00000000000000 0.91127369829385 
+971.00000000000000 0.70000000000000 1417.00000000000000 0.97362018368922 1890.00000000000000 1.30477824982983 
+793.00000000000000 0.60000000000000 707.00000000000000 0.48577944239116 741.00000000000000 0.51155591699677 
+783.00000000000000 0.60000000000000 1055.00000000000000 0.72489011559077 1110.00000000000000 0.76629833720164 
+;

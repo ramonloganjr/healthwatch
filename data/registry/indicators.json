@@ -1,0 +1,1952 @@
+{
+  "$comment": "Every indicator HealthWatch publishes. Definitions follow the source; caveats say what a reader must know before using a figure. Breakdown values marked [] are filled in by scripts/build-data.ts from the source table, so they always match it. Edit through a pull request.",
+  "indicators": [
+    {
+      "id": "population",
+      "label": "Total population (census)",
+      "short": "Population",
+      "unit": "persons",
+      "measure": "count",
+      "topic": "population",
+      "estimateType": "census",
+      "decimals": 0,
+      "description": "Total population counted by the census (household plus institutional population) at the census reference date: 1 May 2010, 1 August 2015, 1 May 2020 and 1 July 2024.",
+      "caveat": "From the 2024 census, regions follow the 18-region structure, with the Negros Island Region (NIR) counted separately from Regions VI and VII. Regional counts do not add up to the national total, which also counts Filipinos in Philippine embassies and missions abroad.",
+      "datasets": [
+        "psa-census-population"
+      ],
+      "mappable": false
+    },
+    {
+      "id": "household_population_age_sex",
+      "label": "Household population by age group and sex (2024 census)",
+      "short": "Population by age and sex",
+      "unit": "persons",
+      "measure": "count",
+      "topic": "population",
+      "estimateType": "census",
+      "decimals": 0,
+      "description": "Household population counted by the 2024 Census of Population (reference date 1 July 2024), by five-year age group and sex, for the country and each region.",
+      "caveat": "Household population excludes the institutional population (people in prisons, hospitals, barracks and similar), about 0.4% of the total. It is the denominator HealthWatch uses for age-standardized death rates.",
+      "datasets": [
+        "psa-household-population-age-sex-2024"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "sex and age group",
+        "values": []
+      }
+    },
+    {
+      "id": "births_registered",
+      "label": "Registered live births",
+      "short": "Live births",
+      "unit": "live births",
+      "measure": "count",
+      "topic": "population",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Live births registered with the civil registrar, by the usual residence of the mother.",
+      "caveat": "Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-births-region",
+        "psa-vital-events"
+      ],
+      "mappable": false
+    },
+    {
+      "id": "crude_birth_rate",
+      "label": "Crude birth rate",
+      "short": "Crude birth rate",
+      "unit": "per 1,000 population",
+      "measure": "rate",
+      "topic": "population",
+      "estimateType": "administrative",
+      "decimals": 1,
+      "description": "Registered live births per 1,000 mid-year population, as computed and published by the PSA.",
+      "caveat": "The PSA computes these rates with projected populations; they are reproduced as published. Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-births-region"
+      ],
+      "mappable": true
+    },
+    {
+      "id": "life_expectancy_projected",
+      "label": "Life expectancy at birth (projection)",
+      "short": "Life expectancy (projected)",
+      "unit": "years",
+      "measure": "years",
+      "topic": "population",
+      "estimateType": "projection",
+      "decimals": 1,
+      "description": "Projected average number of years a newborn would live if current mortality patterns held, for five-year periods, by sex and region (medium assumption).",
+      "caveat": "A projection made from the 2010 census, not an observed value. Periods after 2010 are assumptions about the future made in 2010 and do not reflect COVID-19 mortality. Shown for context only; compare with the WHO and World Bank estimates.",
+      "datasets": [
+        "psa-life-expectancy-projected"
+      ],
+      "mappable": true,
+      "breakdown": {
+        "dimension": "sex",
+        "values": [
+          {
+            "id": "female",
+            "label": "Female"
+          },
+          {
+            "id": "male",
+            "label": "Male"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deaths_registered",
+      "label": "Registered deaths",
+      "short": "Deaths",
+      "unit": "deaths",
+      "measure": "count",
+      "topic": "mortality",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Deaths registered with the civil registrar, by usual residence of the deceased.",
+      "caveat": "Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM). From 2024 the regional figures follow the 18-region structure (NIR counted separately).",
+      "datasets": [
+        "psa-deaths-region",
+        "psa-vital-events",
+        "psa-deaths-region-2024"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "sex",
+        "values": [
+          {
+            "id": "both",
+            "label": "Both sexes"
+          },
+          {
+            "id": "female",
+            "label": "Female"
+          },
+          {
+            "id": "male",
+            "label": "Male"
+          }
+        ],
+        "total": "both"
+      }
+    },
+    {
+      "id": "crude_death_rate",
+      "label": "Crude death rate",
+      "short": "Crude death rate",
+      "unit": "per 1,000 population",
+      "measure": "rate",
+      "topic": "mortality",
+      "estimateType": "administrative",
+      "decimals": 1,
+      "description": "Registered deaths per 1,000 mid-year population, as computed and published by the PSA.",
+      "caveat": "Not age-adjusted: regions with older populations have higher crude rates. The PSA computes these rates with projected populations. Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-deaths-region"
+      ],
+      "mappable": true
+    },
+    {
+      "id": "deaths_by_cause",
+      "label": "Registered deaths by cause",
+      "short": "Deaths by cause",
+      "unit": "deaths",
+      "measure": "count",
+      "topic": "mortality",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Registered deaths by underlying cause, grouped by the WHO ICD-10 Mortality Tabulation List 1 (with PSA modifications for transport accidents and COVID-19), by region of usual residence.",
+      "caveat": "Causes are coded by the PSA from death certificates using ICD-10. Deaths certified without a well-defined cause (R00–R99) are counted under \"Symptoms, signs and abnormal findings\". Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-deaths-cause-region-2023",
+        "psa-deaths-cause-region-2024"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "cause",
+        "values": [],
+        "total": "total"
+      }
+    },
+    {
+      "id": "cause_death_rate",
+      "label": "Death rate by cause",
+      "short": "Cause-specific death rate",
+      "unit": "per 100,000 population",
+      "measure": "rate",
+      "topic": "mortality",
+      "estimateType": "derived",
+      "decimals": 1,
+      "description": "Registered deaths from each cause per 100,000 population, in 2024, by region of usual residence.",
+      "formula": "Registered deaths in 2024 (PSA, by usual residence) ÷ total population in the 2024 census (1 July 2024) × 100,000.",
+      "caveat": "Crude (not age-adjusted): compare regions with the age-standardized rate. Computed by HealthWatch from two PSA tables. Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-deaths-cause-region-2024",
+        "psa-census-population"
+      ],
+      "mappable": true,
+      "breakdown": {
+        "dimension": "cause",
+        "values": [],
+        "total": "total"
+      }
+    },
+    {
+      "id": "age_standardized_death_rate",
+      "label": "Age-standardized death rate",
+      "short": "Age-standardized death rate",
+      "unit": "per 100,000 population (WHO world standard)",
+      "measure": "rate",
+      "topic": "mortality",
+      "estimateType": "derived",
+      "decimals": 1,
+      "description": "Registered deaths per 100,000 population, adjusted to the WHO World Standard Population so regions with different age structures can be compared, for all causes and major cause groups, 2024.",
+      "formula": "Direct standardization: Σ (deaths in age group ÷ household population in age group) × WHO World Standard Population weight (2000–2025, normalised to sum to 1) × 100,000, over 18 age groups (0–4 … 85+). Approximate 95% interval from the Poisson variance of the deaths. Deaths with age not stated are excluded (their share is reported in the quality report).",
+      "caveat": "Denominators are the 2024 census household population by age (institutional population, about 0.3% of the total, is excluded); numerators are registered deaths, not adjusted for under-registration. Use for comparing regions within 2024, not as a measure of absolute mortality.",
+      "datasets": [
+        "psa-deaths-cause-region-2024",
+        "psa-household-population-age-sex-2024"
+      ],
+      "mappable": true,
+      "breakdown": {
+        "dimension": "cause",
+        "values": [],
+        "total": "total"
+      }
+    },
+    {
+      "id": "deaths_by_age_sex",
+      "label": "Registered deaths by age group and sex",
+      "short": "Deaths by age and sex",
+      "unit": "deaths",
+      "measure": "count",
+      "topic": "mortality",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Registered deaths by age group and sex of the deceased, by region of usual residence.",
+      "caveat": "Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-deaths-age-sex-2023",
+        "psa-deaths-cause-region-2024"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "sex and age group",
+        "values": []
+      }
+    },
+    {
+      "id": "leading_causes_death_rate",
+      "label": "Ten leading causes of death: death rate",
+      "short": "Leading causes of death",
+      "unit": "per 100,000 population",
+      "measure": "rate",
+      "topic": "mortality",
+      "estimateType": "administrative",
+      "decimals": 1,
+      "description": "Death rate per 100,000 population for the ten leading causes of death, as ranked and published by the PSA (Philippine Statistical Yearbook Table 9.7).",
+      "caveat": "The list and ranking are the PSA’s; ill-defined causes (R00–R99) are excluded from the ranking. COVID-19 is split into “virus identified” and “virus not identified”, as in the source. Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-leading-causes-death"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "cause",
+        "values": []
+      }
+    },
+    {
+      "id": "leading_causes_deaths",
+      "label": "Ten leading causes of death: deaths",
+      "short": "Leading causes (deaths)",
+      "unit": "deaths",
+      "measure": "count",
+      "topic": "mortality",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Registered deaths for the ten leading causes of death, by sex, as published by the PSA (Philippine Statistical Yearbook Table 9.7).",
+      "caveat": "Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-leading-causes-death"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "cause and sex",
+        "values": []
+      }
+    },
+    {
+      "id": "ncd_mortality_30_70",
+      "label": "Mortality attributed to cardiovascular disease, cancer, diabetes or chronic respiratory disease (ages 30–70)",
+      "short": "NCD mortality, ages 30–70",
+      "unit": "as published by the PSA (see caveat)",
+      "measure": "rate",
+      "topic": "ncd",
+      "estimateType": "administrative",
+      "decimals": 1,
+      "sdg": "3.4.1",
+      "description": "Registered deaths at ages 30 to 70 from cardiovascular disease, cancer, diabetes or chronic respiratory disease (ICD-10 I00–I99, C00–C97, E10–E14, J30–J98), relative to the population aged 30–70, by sex and region, with each of the four causes separately.",
+      "caveat": "The PSA labels the unit of this table “percentage”, but the values (about 4–6 for the country) match deaths per 1,000 population aged 30–70, not a percentage. This is not the WHO SDG 3.4.1 measure (the probability of dying between 30 and 70, about 25% for the Philippines in the World Bank series). Read the values as published and do not compare them with the WHO measure. Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "sdg-3-4-1"
+      ],
+      "mappable": true,
+      "breakdown": {
+        "dimension": "cause and sex",
+        "values": []
+      },
+      "conditions": [
+        "cardiovascular-disease",
+        "cancer",
+        "diabetes",
+        "chronic-respiratory-disease"
+      ]
+    },
+    {
+      "id": "road_traffic_death_rate",
+      "label": "Death rate due to road traffic injuries",
+      "short": "Road traffic deaths",
+      "unit": "per 100,000 population",
+      "measure": "rate",
+      "topic": "injury",
+      "estimateType": "administrative",
+      "decimals": 1,
+      "sdg": "3.6.1",
+      "description": "Registered deaths from land transport accidents (ICD-10 V01–V04, V09–V80, V87, V89, V99) per 100,000 population, by sex and region.",
+      "caveat": "The PSA labels the unit of this table “percentage”; its definition and values are per 100,000 population. Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "sdg-3-6-1"
+      ],
+      "mappable": true,
+      "breakdown": {
+        "dimension": "sex",
+        "values": [
+          {
+            "id": "both",
+            "label": "Both sexes"
+          },
+          {
+            "id": "female",
+            "label": "Female"
+          },
+          {
+            "id": "male",
+            "label": "Male"
+          }
+        ],
+        "total": "both"
+      },
+      "conditions": [
+        "road-traffic-injuries"
+      ]
+    },
+    {
+      "id": "poisoning_death_rate",
+      "label": "Mortality rate attributed to unintentional poisoning",
+      "short": "Unintentional poisoning deaths",
+      "unit": "per 100,000 population",
+      "measure": "rate",
+      "topic": "injury",
+      "estimateType": "administrative",
+      "decimals": 1,
+      "sdg": "3.9.3",
+      "description": "Registered deaths from unintentional poisoning (ICD-10 X40, X43–X44, X46–X49) per 100,000 population, by sex and region.",
+      "caveat": "Rates for small regions rest on very few deaths and vary widely from year to year. Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "sdg-3-9-3"
+      ],
+      "mappable": true,
+      "breakdown": {
+        "dimension": "sex",
+        "values": [
+          {
+            "id": "both",
+            "label": "Both sexes"
+          },
+          {
+            "id": "female",
+            "label": "Female"
+          },
+          {
+            "id": "male",
+            "label": "Male"
+          }
+        ],
+        "total": "both"
+      }
+    },
+    {
+      "id": "infant_deaths_registered",
+      "label": "Registered infant deaths",
+      "short": "Infant deaths",
+      "unit": "deaths under 1 year",
+      "measure": "count",
+      "topic": "maternal-child",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Registered deaths of infants under one year of age, by usual residence.",
+      "caveat": "Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM). Survey-based infant mortality rates (NDHS) are the better measure of the level of infant mortality.",
+      "datasets": [
+        "psa-infant-deaths-region",
+        "psa-vital-events",
+        "psa-deaths-maternal-infant-2024"
+      ],
+      "mappable": false
+    },
+    {
+      "id": "maternal_deaths_registered",
+      "label": "Registered maternal deaths",
+      "short": "Maternal deaths",
+      "unit": "deaths",
+      "measure": "count",
+      "topic": "maternal-child",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Registered deaths of women while pregnant or within 42 days of the end of pregnancy, from causes related to or aggravated by the pregnancy or its management.",
+      "caveat": "Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-vital-events",
+        "psa-deaths-maternal-infant-2024"
+      ],
+      "mappable": false,
+      "conditions": [
+        "maternal-health"
+      ]
+    },
+    {
+      "id": "fetal_deaths_registered",
+      "label": "Registered fetal deaths",
+      "short": "Fetal deaths",
+      "unit": "deaths",
+      "measure": "count",
+      "topic": "maternal-child",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Registered fetal deaths (deaths before complete expulsion or extraction from the mother).",
+      "caveat": "Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-vital-events"
+      ],
+      "mappable": false
+    },
+    {
+      "id": "leading_causes_infant_death",
+      "label": "Ten leading causes of infant death",
+      "short": "Leading causes of infant death",
+      "unit": "per 1,000 live births",
+      "measure": "rate",
+      "topic": "maternal-child",
+      "estimateType": "administrative",
+      "decimals": 2,
+      "description": "Infant death rate per 1,000 live births for the ten leading causes of infant death, as ranked and published by the PSA (Philippine Statistical Yearbook Table 9.12).",
+      "caveat": "Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-leading-causes-infant-death"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "cause",
+        "values": []
+      }
+    },
+    {
+      "id": "leading_causes_infant_deaths",
+      "label": "Ten leading causes of infant death: deaths",
+      "short": "Leading causes of infant death (deaths)",
+      "unit": "deaths under 1 year",
+      "measure": "count",
+      "topic": "maternal-child",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Registered infant deaths for the ten leading causes, as published by the PSA (Philippine Statistical Yearbook Table 9.12).",
+      "caveat": "Registered events only: figures are counts of registrations with the civil registrar, without adjustment for under-registration, which is higher in some regions (notably BARMM).",
+      "datasets": [
+        "psa-leading-causes-infant-death"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "cause",
+        "values": []
+      }
+    },
+    {
+      "id": "maternal_mortality_ratio",
+      "label": "Maternal mortality ratio",
+      "short": "Maternal mortality ratio",
+      "unit": "per 100,000 live births",
+      "measure": "ratio",
+      "topic": "maternal-child",
+      "estimateType": "mixed",
+      "decimals": 0,
+      "sdg": "3.1.1",
+      "description": "Maternal deaths per 100,000 live births, as reported for SDG indicator 3.1.1 by the PSA.",
+      "caveat": "Maternal deaths are under-recorded in civil registration; the PSA figure and the UN modelled estimate (World Bank series) differ in method and should not be mixed.",
+      "datasets": [
+        "sdg-3-1-1"
+      ],
+      "mappable": false,
+      "conditions": [
+        "maternal-health"
+      ]
+    },
+    {
+      "id": "skilled_birth_attendance",
+      "label": "Births attended by skilled health personnel",
+      "short": "Skilled birth attendance",
+      "unit": "% of live births",
+      "measure": "percent",
+      "topic": "maternal-child",
+      "estimateType": "survey",
+      "decimals": 1,
+      "sdg": "3.1.2",
+      "description": "Share of live births attended by a doctor, nurse or midwife.",
+      "caveat": "Sample-survey estimate from the National Demographic and Health Survey (NDHS), with sampling error; regional rates refer to a longer reference period than national ones. Compare survey rounds, not single years. From 2022, Sulu is counted in Region IX rather than BARMM.",
+      "datasets": [
+        "sdg-3-1-2"
+      ],
+      "mappable": true,
+      "conditions": [
+        "maternal-health"
+      ]
+    },
+    {
+      "id": "facility_births",
+      "label": "Births delivered in a health facility",
+      "short": "Facility births",
+      "unit": "% of live births",
+      "measure": "percent",
+      "topic": "maternal-child",
+      "estimateType": "survey",
+      "decimals": 1,
+      "description": "Share of live births in the two years before the survey delivered in a public or private health facility.",
+      "caveat": "Sample-survey estimate from the National Demographic and Health Survey (NDHS), with sampling error; regional rates refer to a longer reference period than national ones. Compare survey rounds, not single years. From 2022, Sulu is counted in Region IX rather than BARMM.",
+      "datasets": [
+        "sdg-3-1-s1"
+      ],
+      "mappable": true,
+      "conditions": [
+        "maternal-health"
+      ]
+    },
+    {
+      "id": "under5_mortality_rate",
+      "label": "Under-five mortality rate",
+      "short": "Under-five mortality",
+      "unit": "per 1,000 live births",
+      "measure": "rate",
+      "topic": "maternal-child",
+      "estimateType": "survey",
+      "decimals": 0,
+      "sdg": "3.2.1",
+      "description": "Probability of dying between birth and age five, per 1,000 live births.",
+      "caveat": "Sample-survey estimate from the National Demographic and Health Survey (NDHS), with sampling error; regional rates refer to a longer reference period than national ones. Compare survey rounds, not single years. National rates cover the 5 years before each survey; regional rates the 10 years before. Figures based on 25–49 unweighted cases are flagged by the source; figures on fewer than 25 cases are suppressed.",
+      "datasets": [
+        "sdg-3-2-1"
+      ],
+      "mappable": true
+    },
+    {
+      "id": "neonatal_mortality_rate",
+      "label": "Neonatal mortality rate",
+      "short": "Neonatal mortality",
+      "unit": "per 1,000 live births",
+      "measure": "rate",
+      "topic": "maternal-child",
+      "estimateType": "survey",
+      "decimals": 0,
+      "sdg": "3.2.2",
+      "description": "Deaths within the first month of life per 1,000 live births.",
+      "caveat": "Sample-survey estimate from the National Demographic and Health Survey (NDHS), with sampling error; regional rates refer to a longer reference period than national ones. Compare survey rounds, not single years.",
+      "datasets": [
+        "sdg-3-2-2"
+      ],
+      "mappable": true
+    },
+    {
+      "id": "infant_mortality_rate",
+      "label": "Infant mortality rate",
+      "short": "Infant mortality",
+      "unit": "per 1,000 live births",
+      "measure": "rate",
+      "topic": "maternal-child",
+      "estimateType": "survey",
+      "decimals": 0,
+      "description": "Probability of dying before the first birthday, per 1,000 live births.",
+      "caveat": "Sample-survey estimate from the National Demographic and Health Survey (NDHS), with sampling error; regional rates refer to a longer reference period than national ones. Compare survey rounds, not single years.",
+      "datasets": [
+        "sdg-3-2-s1"
+      ],
+      "mappable": true
+    },
+    {
+      "id": "adolescent_birth_rate",
+      "label": "Adolescent birth rate (aged 15–19)",
+      "short": "Adolescent birth rate",
+      "unit": "per 1,000 women aged 15–19",
+      "measure": "rate",
+      "topic": "maternal-child",
+      "estimateType": "survey",
+      "decimals": 0,
+      "sdg": "3.7.2",
+      "description": "Births to women aged 15–19 per 1,000 women in that age group.",
+      "caveat": "The PSA table’s definition text describes a percentage of women who have begun childbearing, but its unit and values (e.g. 25 in 2022) match the NDHS age-specific fertility rate for ages 15–19, per 1,000 women. Sample-survey estimate from the National Demographic and Health Survey (NDHS), with sampling error; regional rates refer to a longer reference period than national ones. Compare survey rounds, not single years.",
+      "datasets": [
+        "sdg-3-7-2"
+      ],
+      "mappable": true
+    },
+    {
+      "id": "family_planning_demand_satisfied",
+      "label": "Demand for family planning satisfied with modern methods",
+      "short": "Family planning need met (modern)",
+      "unit": "% of currently married women aged 15–49",
+      "measure": "percent",
+      "topic": "maternal-child",
+      "estimateType": "survey",
+      "decimals": 1,
+      "sdg": "3.7.1",
+      "description": "Share of currently married women of reproductive age whose demand for family planning is satisfied with modern methods.",
+      "caveat": "Sample-survey estimate from the National Demographic and Health Survey (NDHS), with sampling error; regional rates refer to a longer reference period than national ones. Compare survey rounds, not single years.",
+      "datasets": [
+        "sdg-3-7-1"
+      ],
+      "mappable": true
+    },
+    {
+      "id": "notifiable_disease_cases",
+      "label": "Reported cases of selected notifiable diseases",
+      "short": "Notifiable disease cases",
+      "unit": "reported cases",
+      "measure": "count",
+      "topic": "infectious",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Cases of selected notifiable diseases reported to the Department of Health, 2014–2021, as published in the Philippine Statistical Yearbook (Table 9.15).",
+      "caveat": "Reported cases reflect testing, health-seeking and reporting as well as true incidence; reporting fell during the COVID-19 pandemic (2020–2021). Case definitions are the DOH’s (suspected and confirmed cases may both be counted). Not a complete measure of disease burden.",
+      "datasets": [
+        "psa-notifiable-diseases"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "disease",
+        "values": []
+      }
+    },
+    {
+      "id": "morbidity_leading_causes_cases",
+      "label": "Ten leading causes of morbidity: cases",
+      "short": "Leading causes of illness (cases)",
+      "unit": "cases",
+      "measure": "count",
+      "topic": "infectious",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Cases of the ten leading causes of illness seen in public primary-care facilities, from the DOH Field Health Services Information System (FHSIS), as published in the Philippine Statistical Yearbook (Table 9.13).",
+      "caveat": "FHSIS counts consultations in public health facilities (rural health units, barangay health stations), not all illness in the population; private-sector care is not covered.",
+      "datasets": [
+        "psa-leading-causes-morbidity"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "cause",
+        "values": []
+      }
+    },
+    {
+      "id": "morbidity_leading_causes_rate",
+      "label": "Ten leading causes of morbidity: rate",
+      "short": "Leading causes of illness (rate)",
+      "unit": "per 100,000 population",
+      "measure": "rate",
+      "topic": "infectious",
+      "estimateType": "administrative",
+      "decimals": 1,
+      "description": "Rate per 100,000 population of the ten leading causes of illness seen in public primary-care facilities (FHSIS), as published by the PSA.",
+      "caveat": "FHSIS counts consultations in public health facilities, not all illness in the population.",
+      "datasets": [
+        "psa-leading-causes-morbidity"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "cause",
+        "values": []
+      }
+    },
+    {
+      "id": "tb_incidence",
+      "label": "Tuberculosis incidence",
+      "short": "TB incidence",
+      "unit": "per 100,000 population",
+      "measure": "rate",
+      "topic": "infectious",
+      "estimateType": "modelled",
+      "decimals": 0,
+      "sdg": "3.3.2",
+      "description": "Estimated new and relapse tuberculosis cases per 100,000 population, as reported for SDG 3.3.2 by the DOH through the PSA.",
+      "caveat": "An estimate of all TB cases, including those never diagnosed or notified; it is not a count of reported cases.",
+      "datasets": [
+        "sdg-3-3-2"
+      ],
+      "mappable": false,
+      "conditions": [
+        "tuberculosis"
+      ]
+    },
+    {
+      "id": "hiv_new_infections",
+      "label": "New HIV infections",
+      "short": "New HIV infections",
+      "unit": "per 1,000 population",
+      "measure": "rate",
+      "topic": "infectious",
+      "estimateType": "modelled",
+      "decimals": 2,
+      "sdg": "3.3.1",
+      "description": "Estimated new HIV infections per 1,000 population, as reported for SDG 3.3.1 by the DOH through the PSA.",
+      "caveat": "Model-based (AIDS Epidemic Model–Spectrum); the source notes the series replaced HARP registry counts and remains under review by the Interagency Committee on Health and Nutrition Statistics.",
+      "datasets": [
+        "sdg-3-3-1"
+      ],
+      "mappable": false,
+      "conditions": [
+        "hiv"
+      ]
+    },
+    {
+      "id": "malaria_incidence",
+      "label": "Malaria incidence",
+      "short": "Malaria incidence",
+      "unit": "per 1,000 population at risk",
+      "measure": "rate",
+      "topic": "infectious",
+      "estimateType": "administrative",
+      "decimals": 2,
+      "sdg": "3.3.3",
+      "description": "Confirmed indigenous malaria cases per 1,000 population at risk, as reported by the DOH.",
+      "caveat": "The denominator is the population of areas with malaria transmission, not the whole population; regional figures exist for 2024 only.",
+      "datasets": [
+        "sdg-3-3-3"
+      ],
+      "mappable": true,
+      "conditions": [
+        "malaria"
+      ]
+    },
+    {
+      "id": "dengue_cases_annual",
+      "label": "Dengue cases, annual",
+      "short": "Dengue cases (annual)",
+      "unit": "cases",
+      "measure": "count",
+      "topic": "infectious",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Annual dengue case counts for the Philippines compiled by the OpenDengue project from DOH and WHO reports, historical surveillance records (Project Tycho) and published literature.",
+      "caveat": "A research compilation, not an official DOH series: case definitions (suspected, probable, confirmed) and sources change across years, and counts depend on reporting. OpenDengue’s licence is not stated in its figshare record, so these figures are shown with citation but left out of HealthWatch’s bulk downloads until it is confirmed.",
+      "datasets": [
+        "opendengue-national"
+      ],
+      "mappable": false,
+      "conditions": [
+        "dengue"
+      ]
+    },
+    {
+      "id": "dengue_cases_weekly",
+      "label": "Dengue cases, weekly",
+      "short": "Dengue cases (weekly)",
+      "unit": "cases per week",
+      "measure": "count",
+      "topic": "infectious",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Weekly dengue case counts (week start date) for the Philippines, from DOH reports compiled by OpenDengue.",
+      "caveat": "Weeks are as reported at the time; later DOH revisions are not reflected. Reporting delays make the most recent weeks of any season incomplete. See the annual series caveat on licensing.",
+      "datasets": [
+        "opendengue-national"
+      ],
+      "mappable": false,
+      "conditions": [
+        "dengue"
+      ]
+    },
+    {
+      "id": "tobacco_use_15plus",
+      "label": "Current tobacco use, aged 15 and over",
+      "short": "Tobacco use (15+)",
+      "unit": "% of persons aged 15+",
+      "measure": "percent",
+      "topic": "ncd",
+      "estimateType": "survey",
+      "decimals": 1,
+      "sdg": "3.a.1",
+      "description": "Share of persons aged 15 and over who currently smoke tobacco (daily or occasionally), by sex.",
+      "caveat": "Crude prevalence from national surveys; the source notes it is not age-standardized, so it differs from the WHO age-standardized SDG 3.a.1 estimate.",
+      "datasets": [
+        "sdg-3-a-1"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "sex",
+        "values": [
+          {
+            "id": "both",
+            "label": "Both sexes"
+          },
+          {
+            "id": "female",
+            "label": "Female"
+          },
+          {
+            "id": "male",
+            "label": "Male"
+          }
+        ],
+        "total": "both"
+      },
+      "conditions": [
+        "tobacco-use"
+      ]
+    },
+    {
+      "id": "tobacco_use_by_age",
+      "label": "Current tobacco use, adolescents and adults",
+      "short": "Tobacco use by age",
+      "unit": "% of age group",
+      "measure": "percent",
+      "topic": "ncd",
+      "estimateType": "survey",
+      "decimals": 1,
+      "description": "Share of adolescents (10–19) and adults (20 and over) who currently use tobacco (smoked or smokeless; excludes e-cigarettes), from DOST-FNRI nutrition surveys.",
+      "caveat": "Survey estimates with sampling error. Regional figures exist for selected survey rounds only.",
+      "datasets": [
+        "sdg-3-a-s1"
+      ],
+      "mappable": true,
+      "breakdown": {
+        "dimension": "age group",
+        "values": [
+          {
+            "id": "adolescents",
+            "label": "Aged 10–19"
+          },
+          {
+            "id": "adults",
+            "label": "Aged 20 and over"
+          }
+        ]
+      },
+      "conditions": [
+        "tobacco-use"
+      ]
+    },
+    {
+      "id": "fully_immunized_children",
+      "label": "Fully immunized children (basic antigens)",
+      "short": "Fully immunized children",
+      "unit": "% of children aged 12–23 months",
+      "measure": "percent",
+      "topic": "immunization",
+      "estimateType": "survey",
+      "decimals": 1,
+      "description": "Share of children aged 12–23 months who received BCG, three doses of polio, DPT-containing and hepatitis B vaccines, and one dose of measles-containing vaccine.",
+      "caveat": "Sample-survey estimate from the National Demographic and Health Survey (NDHS), with sampling error; regional rates refer to a longer reference period than national ones. Compare survey rounds, not single years. From 2022, Sulu is counted in Region IX rather than BARMM.",
+      "datasets": [
+        "sdg-3-b-s1"
+      ],
+      "mappable": true,
+      "conditions": [
+        "measles"
+      ]
+    },
+    {
+      "id": "dtp3_coverage",
+      "label": "DTP-containing vaccine, third dose",
+      "short": "DTP3 coverage",
+      "unit": "% of children aged 12–23 months",
+      "measure": "percent",
+      "topic": "immunization",
+      "estimateType": "survey",
+      "decimals": 1,
+      "sdg": "3.b.1",
+      "description": "Share of children aged 12–23 months who received three doses of diphtheria-tetanus-pertussis containing vaccine.",
+      "caveat": "Sample-survey estimate from the National Demographic and Health Survey (NDHS), with sampling error; regional rates refer to a longer reference period than national ones. Compare survey rounds, not single years.",
+      "datasets": [
+        "sdg-3-b-1-1"
+      ],
+      "mappable": true
+    },
+    {
+      "id": "mcv2_coverage",
+      "label": "Measles-containing vaccine, second dose",
+      "short": "MCV2 coverage",
+      "unit": "% of children aged 24–35 months",
+      "measure": "percent",
+      "topic": "immunization",
+      "estimateType": "survey",
+      "decimals": 1,
+      "sdg": "3.b.1",
+      "description": "Share of children aged 24–35 months who received two doses of measles-containing vaccine.",
+      "caveat": "Sample-survey estimate from the National Demographic and Health Survey (NDHS), with sampling error; regional rates refer to a longer reference period than national ones. Compare survey rounds, not single years.",
+      "datasets": [
+        "sdg-3-b-1-2"
+      ],
+      "mappable": true,
+      "conditions": [
+        "measles"
+      ]
+    },
+    {
+      "id": "pcv3_coverage",
+      "label": "Pneumococcal conjugate vaccine, third dose",
+      "short": "PCV3 coverage",
+      "unit": "% of children aged 12–23 months",
+      "measure": "percent",
+      "topic": "immunization",
+      "estimateType": "survey",
+      "decimals": 1,
+      "sdg": "3.b.1",
+      "description": "Share of children aged 12–23 months who received three doses of pneumococcal conjugate vaccine.",
+      "caveat": "Sample-survey estimate from the National Demographic and Health Survey (NDHS), with sampling error; regional rates refer to a longer reference period than national ones. Compare survey rounds, not single years.",
+      "datasets": [
+        "sdg-3-b-1-3"
+      ],
+      "mappable": true,
+      "conditions": [
+        "pneumonia"
+      ]
+    },
+    {
+      "id": "hospitals",
+      "label": "Regulated hospitals",
+      "short": "Hospitals",
+      "unit": "hospitals",
+      "measure": "count",
+      "topic": "capacity",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Hospitals regulated (licensed) by the DOH Health Facilities and Services Regulatory Bureau, by ownership and region.",
+      "caveat": "Counts of licensed hospitals; they do not show size, level of care or staffing. Regions follow the 17-region structure (NIR not separated).",
+      "datasets": [
+        "psa-hospitals"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "ownership",
+        "values": [
+          {
+            "id": "total",
+            "label": "All hospitals"
+          },
+          {
+            "id": "government",
+            "label": "Government"
+          },
+          {
+            "id": "private",
+            "label": "Private"
+          }
+        ],
+        "total": "total"
+      }
+    },
+    {
+      "id": "hospital_beds",
+      "label": "Authorized hospital bed capacity",
+      "short": "Hospital beds",
+      "unit": "beds",
+      "measure": "count",
+      "topic": "capacity",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Authorized bed capacity of regulated hospitals, by ownership and region.",
+      "caveat": "Authorized (licensed) beds, which can differ from beds actually staffed and in use. Regions follow the 17-region structure (NIR not separated).",
+      "datasets": [
+        "psa-bed-capacity"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "ownership",
+        "values": [
+          {
+            "id": "total",
+            "label": "All hospitals"
+          },
+          {
+            "id": "government",
+            "label": "Government"
+          },
+          {
+            "id": "private",
+            "label": "Private"
+          }
+        ],
+        "total": "total"
+      }
+    },
+    {
+      "id": "beds_per_10k",
+      "label": "Authorized hospital beds per 10,000 population",
+      "short": "Beds per 10,000",
+      "unit": "per 10,000 population",
+      "measure": "density",
+      "topic": "capacity",
+      "estimateType": "derived",
+      "decimals": 1,
+      "description": "Authorized hospital bed capacity per 10,000 population, in census years.",
+      "formula": "Authorized beds (DOH-HFSRB, via PSA) ÷ census population × 10,000, for 2020 (2020 census, 1 May) and 2024 (2024 census, 1 July, regrouped to the 17-region structure the bed table uses: NIR added back to Regions VI and VII).",
+      "caveat": "Computed by HealthWatch for census years only, so no population estimate is assumed between censuses. Beds serve patients from outside their region too, especially in NCR.",
+      "datasets": [
+        "psa-bed-capacity",
+        "psa-census-population"
+      ],
+      "mappable": true,
+      "breakdown": {
+        "dimension": "ownership",
+        "values": [
+          {
+            "id": "total",
+            "label": "All hospitals"
+          },
+          {
+            "id": "government",
+            "label": "Government"
+          },
+          {
+            "id": "private",
+            "label": "Private"
+          }
+        ],
+        "total": "total"
+      }
+    },
+    {
+      "id": "barangay_health_stations",
+      "label": "Barangay health stations",
+      "short": "Barangay health stations",
+      "unit": "stations",
+      "measure": "count",
+      "topic": "capacity",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Barangay health stations (the most basic public primary-care facilities) reported in the DOH Field Health Services Information System, by region.",
+      "caveat": "As reported by local health offices through FHSIS; definitions and completeness of reporting can vary by year and region.",
+      "datasets": [
+        "psa-barangay-health-stations"
+      ],
+      "mappable": false
+    },
+    {
+      "id": "gov_health_workers",
+      "label": "Government health workers",
+      "short": "Government health workers",
+      "unit": "workers",
+      "measure": "count",
+      "topic": "capacity",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Doctors, dentists, nurses and midwives employed in government health services, by region.",
+      "caveat": "Government sector only (national and local government, including deployment programmes); private-sector health workers are not counted.",
+      "datasets": [
+        "psa-gov-health-workers"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "profession",
+        "values": [
+          {
+            "id": "doctors",
+            "label": "Doctors"
+          },
+          {
+            "id": "nurses",
+            "label": "Nurses"
+          },
+          {
+            "id": "midwives",
+            "label": "Midwives"
+          },
+          {
+            "id": "dentists",
+            "label": "Dentists"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gov_health_worker_density",
+      "label": "Government health worker density",
+      "short": "Government health worker density",
+      "unit": "per 10,000 population",
+      "measure": "density",
+      "topic": "capacity",
+      "estimateType": "administrative",
+      "decimals": 2,
+      "sdg": "3.c.1",
+      "description": "Government doctors, nurses, midwives and dentists per 10,000 population.",
+      "caveat": "Government sector only. A national proxy for SDG 3.c.1, which counts all health workers.",
+      "datasets": [
+        "sdg-3-c-1"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "profession",
+        "values": [
+          {
+            "id": "doctors",
+            "label": "Doctors"
+          },
+          {
+            "id": "nurses",
+            "label": "Nurses"
+          },
+          {
+            "id": "midwives",
+            "label": "Midwives"
+          },
+          {
+            "id": "dentists",
+            "label": "Dentists"
+          }
+        ]
+      }
+    },
+    {
+      "id": "total_health_expenditure",
+      "label": "Total health expenditure",
+      "short": "Total health expenditure",
+      "unit": "billion pesos (current prices)",
+      "measure": "currency",
+      "topic": "financing",
+      "estimateType": "accounts",
+      "decimals": 1,
+      "description": "Total health expenditure in the Philippine National Health Accounts, at current prices.",
+      "caveat": "Current prices: not adjusted for inflation.",
+      "datasets": [
+        "psa-health-expenditure"
+      ],
+      "mappable": false
+    },
+    {
+      "id": "current_health_expenditure",
+      "label": "Current health expenditure",
+      "short": "Current health expenditure",
+      "unit": "billion pesos (current prices)",
+      "measure": "currency",
+      "topic": "financing",
+      "estimateType": "accounts",
+      "decimals": 1,
+      "description": "Current health expenditure (excluding capital formation) in the Philippine National Health Accounts, at current prices.",
+      "caveat": "Current prices: not adjusted for inflation.",
+      "datasets": [
+        "psa-health-expenditure"
+      ],
+      "mappable": false
+    },
+    {
+      "id": "health_expenditure_share_gdp",
+      "label": "Health expenditure as a share of GDP",
+      "short": "Health spending, % of GDP",
+      "unit": "% of GDP",
+      "measure": "percent",
+      "topic": "financing",
+      "estimateType": "accounts",
+      "decimals": 1,
+      "description": "Total and current health expenditure as a percentage of gross domestic product.",
+      "datasets": [
+        "psa-health-expenditure"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "measure",
+        "values": [
+          {
+            "id": "total",
+            "label": "Total health expenditure"
+          },
+          {
+            "id": "current",
+            "label": "Current health expenditure"
+          }
+        ]
+      }
+    },
+    {
+      "id": "health_expenditure_per_capita",
+      "label": "Health expenditure per capita",
+      "short": "Health spending per person",
+      "unit": "pesos per person (current prices)",
+      "measure": "currency",
+      "topic": "financing",
+      "estimateType": "accounts",
+      "decimals": 0,
+      "description": "Total health expenditure per person, at current prices.",
+      "caveat": "Current prices: not adjusted for inflation.",
+      "datasets": [
+        "psa-health-expenditure-per-capita"
+      ],
+      "mappable": false
+    },
+    {
+      "id": "out_of_pocket_share",
+      "label": "Out-of-pocket share of total health expenditure",
+      "short": "Out-of-pocket share",
+      "unit": "% of total health expenditure",
+      "measure": "percent",
+      "topic": "financing",
+      "estimateType": "accounts",
+      "decimals": 1,
+      "sdg": "3.8.2",
+      "description": "Household out-of-pocket health spending as a percentage of total health expenditure.",
+      "caveat": "The latest year is preliminary in the source. Out-of-pocket share is a proxy, not the SDG 3.8.2 measure of catastrophic spending.",
+      "datasets": [
+        "sdg-3-8-2"
+      ],
+      "mappable": false
+    },
+    {
+      "id": "malnutrition_under5",
+      "label": "Malnutrition among children under five",
+      "short": "Child malnutrition",
+      "unit": "% of children aged 0–59 months",
+      "measure": "percent",
+      "topic": "nutrition",
+      "estimateType": "survey",
+      "decimals": 1,
+      "description": "Prevalence of underweight, stunting, wasting and overweight among children under five, using the WHO Child Growth Standards, from DOST-FNRI national nutrition surveys.",
+      "caveat": "Survey estimates with sampling error; survey years are irregular (the 2018–2019 round spans two years).",
+      "datasets": [
+        "psa-malnutrition-under5"
+      ],
+      "mappable": false,
+      "breakdown": {
+        "dimension": "form",
+        "values": [
+          {
+            "id": "stunting",
+            "label": "Stunting"
+          },
+          {
+            "id": "underweight",
+            "label": "Underweight"
+          },
+          {
+            "id": "wasting",
+            "label": "Wasting"
+          },
+          {
+            "id": "overweight",
+            "label": "Overweight"
+          }
+        ]
+      },
+      "conditions": [
+        "malnutrition"
+      ]
+    },
+    {
+      "id": "intl_life_expectancy",
+      "label": "Life expectancy at birth",
+      "short": "Life expectancy at birth",
+      "unit": "years",
+      "measure": "years",
+      "topic": "population",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Life expectancy at birth (years), from the World Bank World Development Indicators (series SP.DYN.LE00.IN), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sp-dyn-le00-in"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_infant_mortality",
+      "label": "Infant mortality rate",
+      "short": "Infant mortality rate",
+      "unit": "per 1,000 live births",
+      "measure": "rate",
+      "topic": "maternal-child",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Infant mortality rate (per 1,000 live births), from the World Bank World Development Indicators (series SP.DYN.IMRT.IN), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sp-dyn-imrt-in"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_under5_mortality",
+      "label": "Under-five mortality rate",
+      "short": "Under-five mortality rate",
+      "unit": "per 1,000 live births",
+      "measure": "rate",
+      "topic": "maternal-child",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Under-five mortality rate (per 1,000 live births), from the World Bank World Development Indicators (series SH.DYN.MORT), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-dyn-mort"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_neonatal_mortality",
+      "label": "Neonatal mortality rate",
+      "short": "Neonatal mortality rate",
+      "unit": "per 1,000 live births",
+      "measure": "rate",
+      "topic": "maternal-child",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Neonatal mortality rate (per 1,000 live births), from the World Bank World Development Indicators (series SH.DYN.NMRT), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-dyn-nmrt"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_maternal_mortality",
+      "label": "Maternal mortality ratio (modelled)",
+      "short": "Maternal mortality ratio",
+      "unit": "per 100,000 live births",
+      "measure": "ratio",
+      "topic": "maternal-child",
+      "estimateType": "modelled",
+      "decimals": 0,
+      "description": "Maternal mortality ratio (modelled) (per 100,000 live births), from the World Bank World Development Indicators (series SH.STA.MMRT), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-sta-mmrt"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "maternal-health"
+      ]
+    },
+    {
+      "id": "intl_tb_incidence",
+      "label": "Tuberculosis incidence",
+      "short": "Tuberculosis incidence",
+      "unit": "per 100,000 people",
+      "measure": "rate",
+      "topic": "infectious",
+      "estimateType": "modelled",
+      "decimals": 0,
+      "description": "Tuberculosis incidence (per 100,000 people), from the World Bank World Development Indicators (series SH.TBS.INCD), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-tbs-incd"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "tuberculosis"
+      ]
+    },
+    {
+      "id": "intl_tb_treatment_success",
+      "label": "Tuberculosis treatment success rate",
+      "short": "Tuberculosis treatment success rate",
+      "unit": "% of new cases",
+      "measure": "percent",
+      "topic": "infectious",
+      "estimateType": "administrative",
+      "decimals": 0,
+      "description": "Tuberculosis treatment success rate (% of new cases), from the World Bank World Development Indicators (series SH.TBS.CURE.ZS), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-tbs-cure-zs"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "tuberculosis"
+      ]
+    },
+    {
+      "id": "intl_hiv_incidence",
+      "label": "HIV incidence",
+      "short": "HIV incidence",
+      "unit": "per 1,000 uninfected population",
+      "measure": "rate",
+      "topic": "infectious",
+      "estimateType": "modelled",
+      "decimals": 2,
+      "description": "HIV incidence (per 1,000 uninfected population), from the World Bank World Development Indicators (series SH.HIV.INCD.TL.P3), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-hiv-incd-tl-p3"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "hiv"
+      ]
+    },
+    {
+      "id": "intl_malaria_incidence",
+      "label": "Malaria incidence",
+      "short": "Malaria incidence",
+      "unit": "per 1,000 population at risk",
+      "measure": "rate",
+      "topic": "infectious",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Malaria incidence (per 1,000 population at risk), from the World Bank World Development Indicators (series SH.MLR.INCD.P3), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-mlr-incd-p3"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "malaria"
+      ]
+    },
+    {
+      "id": "intl_measles_immunization",
+      "label": "Measles immunization",
+      "short": "Measles immunization",
+      "unit": "% of children aged 12–23 months",
+      "measure": "percent",
+      "topic": "immunization",
+      "estimateType": "modelled",
+      "decimals": 0,
+      "description": "Measles immunization (% of children aged 12–23 months), from the World Bank World Development Indicators (series SH.IMM.MEAS), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-imm-meas"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "measles"
+      ]
+    },
+    {
+      "id": "intl_dpt_immunization",
+      "label": "DPT immunization",
+      "short": "DPT immunization",
+      "unit": "% of children aged 12–23 months",
+      "measure": "percent",
+      "topic": "immunization",
+      "estimateType": "modelled",
+      "decimals": 0,
+      "description": "DPT immunization (% of children aged 12–23 months), from the World Bank World Development Indicators (series SH.IMM.IDPT), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-imm-idpt"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_hospital_beds",
+      "label": "Hospital beds",
+      "short": "Hospital beds",
+      "unit": "per 1,000 people",
+      "measure": "density",
+      "topic": "capacity",
+      "estimateType": "administrative",
+      "decimals": 1,
+      "description": "Hospital beds (per 1,000 people), from the World Bank World Development Indicators (series SH.MED.BEDS.ZS), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-med-beds-zs"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_physicians",
+      "label": "Physicians",
+      "short": "Physicians",
+      "unit": "per 1,000 people",
+      "measure": "density",
+      "topic": "capacity",
+      "estimateType": "administrative",
+      "decimals": 2,
+      "description": "Physicians (per 1,000 people), from the World Bank World Development Indicators (series SH.MED.PHYS.ZS), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-med-phys-zs"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_nurses_midwives",
+      "label": "Nurses and midwives",
+      "short": "Nurses and midwives",
+      "unit": "per 1,000 people",
+      "measure": "density",
+      "topic": "capacity",
+      "estimateType": "administrative",
+      "decimals": 1,
+      "description": "Nurses and midwives (per 1,000 people), from the World Bank World Development Indicators (series SH.MED.NUMW.P3), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-med-numw-p3"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_health_expenditure_gdp",
+      "label": "Current health expenditure",
+      "short": "Current health expenditure",
+      "unit": "% of GDP",
+      "measure": "percent",
+      "topic": "financing",
+      "estimateType": "accounts",
+      "decimals": 1,
+      "description": "Current health expenditure (% of GDP), from the World Bank World Development Indicators (series SH.XPD.CHEX.GD.ZS), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-xpd-chex-gd-zs"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_health_expenditure_per_capita",
+      "label": "Current health expenditure per capita",
+      "short": "Current health expenditure per capita",
+      "unit": "current US$",
+      "measure": "currency",
+      "topic": "financing",
+      "estimateType": "accounts",
+      "decimals": 0,
+      "description": "Current health expenditure per capita (current US$), from the World Bank World Development Indicators (series SH.XPD.CHEX.PC.CD), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-xpd-chex-pc-cd"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_out_of_pocket",
+      "label": "Out-of-pocket expenditure",
+      "short": "Out-of-pocket expenditure",
+      "unit": "% of current health expenditure",
+      "measure": "percent",
+      "topic": "financing",
+      "estimateType": "accounts",
+      "decimals": 1,
+      "description": "Out-of-pocket expenditure (% of current health expenditure), from the World Bank World Development Indicators (series SH.XPD.OOPC.CH.ZS), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-xpd-oopc-ch-zs"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_ncd_mortality_probability",
+      "label": "Probability of dying between 30 and 70 from CVD, cancer, diabetes or chronic respiratory disease",
+      "short": "Probability of dying between 30 and 70 from CVD, cancer, diabetes or chronic respiratory disease",
+      "unit": "%",
+      "measure": "percent",
+      "topic": "ncd",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Probability of dying between 30 and 70 from CVD, cancer, diabetes or chronic respiratory disease (%), from the World Bank World Development Indicators (series SH.DYN.NCOM.ZS), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-dyn-ncom-zs"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "cardiovascular-disease",
+        "cancer",
+        "diabetes",
+        "chronic-respiratory-disease"
+      ]
+    },
+    {
+      "id": "intl_diabetes_prevalence",
+      "label": "Diabetes prevalence",
+      "short": "Diabetes prevalence",
+      "unit": "% of population aged 20–79",
+      "measure": "percent",
+      "topic": "ncd",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Diabetes prevalence (% of population aged 20–79), from the World Bank World Development Indicators (series SH.STA.DIAB.ZS), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-sta-diab-zs"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "diabetes"
+      ]
+    },
+    {
+      "id": "intl_tobacco_use",
+      "label": "Current tobacco use (age-standardized)",
+      "short": "Current tobacco use",
+      "unit": "% of adults",
+      "measure": "percent",
+      "topic": "ncd",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Current tobacco use (age-standardized) (% of adults), from the World Bank World Development Indicators (series SH.PRV.SMOK), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-prv-smok"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "tobacco-use"
+      ]
+    },
+    {
+      "id": "intl_stunting",
+      "label": "Stunting prevalence",
+      "short": "Stunting prevalence",
+      "unit": "% of children under 5",
+      "measure": "percent",
+      "topic": "nutrition",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Stunting prevalence (% of children under 5), from the World Bank World Development Indicators (series SH.STA.STNT.ZS), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-sta-stnt-zs"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "malnutrition"
+      ]
+    },
+    {
+      "id": "intl_suicide_rate",
+      "label": "Suicide mortality rate",
+      "short": "Suicide mortality rate",
+      "unit": "per 100,000 population",
+      "measure": "rate",
+      "topic": "injury",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Suicide mortality rate (per 100,000 population), from the World Bank World Development Indicators (series SH.STA.SUIC.P5), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-sta-suic-p5"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "mental-health"
+      ]
+    },
+    {
+      "id": "intl_road_traffic_mortality",
+      "label": "Road traffic mortality",
+      "short": "Road traffic mortality",
+      "unit": "per 100,000 population",
+      "measure": "rate",
+      "topic": "injury",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Road traffic mortality (per 100,000 population), from the World Bank World Development Indicators (series SH.STA.TRAF.P5), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-sta-traf-p5"
+      ],
+      "mappable": false,
+      "international": true,
+      "conditions": [
+        "road-traffic-injuries"
+      ]
+    },
+    {
+      "id": "intl_air_pollution_mortality",
+      "label": "Mortality attributed to household and ambient air pollution (age-standardized)",
+      "short": "Mortality attributed to household and ambient air pollution",
+      "unit": "per 100,000 population",
+      "measure": "rate",
+      "topic": "environment",
+      "estimateType": "modelled",
+      "decimals": 0,
+      "description": "Mortality attributed to household and ambient air pollution (age-standardized) (per 100,000 population), from the World Bank World Development Indicators (series SH.STA.AIRP.P5), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-sta-airp-p5"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_basic_water",
+      "label": "People using at least basic drinking water services",
+      "short": "People using at least basic drinking water services",
+      "unit": "% of population",
+      "measure": "percent",
+      "topic": "environment",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "People using at least basic drinking water services (% of population), from the World Bank World Development Indicators (series SH.H2O.BASW.ZS), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-h2o-basw-zs"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_basic_sanitation",
+      "label": "People using at least basic sanitation services",
+      "short": "People using at least basic sanitation services",
+      "unit": "% of population",
+      "measure": "percent",
+      "topic": "environment",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "People using at least basic sanitation services (% of population), from the World Bank World Development Indicators (series SH.STA.BASS.ZS), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sh-sta-bass-zs"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "intl_population",
+      "label": "Population (mid-year estimate)",
+      "short": "Population",
+      "unit": "persons",
+      "measure": "count",
+      "topic": "population",
+      "estimateType": "modelled",
+      "decimals": 0,
+      "description": "Population (mid-year estimate) (persons), from the World Bank World Development Indicators (series SP.POP.TOTL), for the Philippines and the other ASEAN member states.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "datasets": [
+        "wb-sp-pop-totl"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "who_life_expectancy",
+      "label": "Life expectancy at birth (WHO)",
+      "short": "Life expectancy at birth",
+      "unit": "years",
+      "measure": "years",
+      "topic": "population",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Life expectancy at birth (WHO), WHO Global Health Observatory estimate for the Philippines (indicator WHOSIS_000001), with its 95% uncertainty interval where WHO publishes one.",
+      "caveat": "A WHO model-based estimate for international comparison, which can differ from national figures. WHO data are licensed CC BY-NC-SA 3.0 IGO (non-commercial reuse with attribution).",
+      "datasets": [
+        "who-whosis-000001"
+      ],
+      "mappable": false,
+      "international": true,
+      "breakdown": {
+        "dimension": "sex",
+        "values": [
+          {
+            "id": "both",
+            "label": "Both sexes"
+          },
+          {
+            "id": "female",
+            "label": "Female"
+          },
+          {
+            "id": "male",
+            "label": "Male"
+          }
+        ],
+        "total": "both"
+      }
+    },
+    {
+      "id": "who_healthy_life_expectancy",
+      "label": "Healthy life expectancy (HALE) at birth",
+      "short": "Healthy life expectancy",
+      "unit": "years",
+      "measure": "years",
+      "topic": "population",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Healthy life expectancy (HALE) at birth, WHO Global Health Observatory estimate for the Philippines (indicator WHOSIS_000002), with its 95% uncertainty interval where WHO publishes one.",
+      "caveat": "A WHO model-based estimate for international comparison, which can differ from national figures. WHO data are licensed CC BY-NC-SA 3.0 IGO (non-commercial reuse with attribution).",
+      "datasets": [
+        "who-whosis-000002"
+      ],
+      "mappable": false,
+      "international": true,
+      "breakdown": {
+        "dimension": "sex",
+        "values": [
+          {
+            "id": "both",
+            "label": "Both sexes"
+          },
+          {
+            "id": "female",
+            "label": "Female"
+          },
+          {
+            "id": "male",
+            "label": "Male"
+          }
+        ],
+        "total": "both"
+      }
+    },
+    {
+      "id": "who_uhc_service_coverage",
+      "label": "UHC service coverage index (SDG 3.8.1)",
+      "short": "UHC service coverage index",
+      "unit": "index (0–100)",
+      "measure": "index",
+      "topic": "financing",
+      "estimateType": "modelled",
+      "decimals": 0,
+      "description": "UHC service coverage index (SDG 3.8.1), WHO Global Health Observatory estimate for the Philippines (indicator UHC_INDEX_REPORTED), with its 95% uncertainty interval where WHO publishes one.",
+      "caveat": "A WHO model-based estimate for international comparison, which can differ from national figures. WHO data are licensed CC BY-NC-SA 3.0 IGO (non-commercial reuse with attribution).",
+      "datasets": [
+        "who-uhc-index-reported"
+      ],
+      "mappable": false,
+      "international": true
+    },
+    {
+      "id": "who_obesity_adults",
+      "label": "Obesity among adults (BMI ≥ 30), age-standardized",
+      "short": "Obesity among adults",
+      "unit": "% of adults aged 18+",
+      "measure": "percent",
+      "topic": "ncd",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Obesity among adults (BMI ≥ 30), age-standardized, WHO Global Health Observatory estimate for the Philippines (indicator NCD_BMI_30A), with its 95% uncertainty interval where WHO publishes one.",
+      "caveat": "A WHO model-based estimate for international comparison, which can differ from national figures. WHO data are licensed CC BY-NC-SA 3.0 IGO (non-commercial reuse with attribution).",
+      "datasets": [
+        "who-ncd-bmi-30a"
+      ],
+      "mappable": false,
+      "international": true,
+      "breakdown": {
+        "dimension": "sex",
+        "values": [
+          {
+            "id": "both",
+            "label": "Both sexes"
+          },
+          {
+            "id": "female",
+            "label": "Female"
+          },
+          {
+            "id": "male",
+            "label": "Male"
+          }
+        ],
+        "total": "both"
+      },
+      "conditions": [
+        "obesity"
+      ]
+    },
+    {
+      "id": "who_hypertension_adults",
+      "label": "Hypertension among adults aged 30–79, age-standardized",
+      "short": "Hypertension among adults aged 30–79",
+      "unit": "% of adults aged 30–79",
+      "measure": "percent",
+      "topic": "ncd",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Hypertension among adults aged 30–79, age-standardized, WHO Global Health Observatory estimate for the Philippines (indicator NCD_HYP_PREVALENCE_A), with its 95% uncertainty interval where WHO publishes one.",
+      "caveat": "A WHO model-based estimate for international comparison, which can differ from national figures. WHO data are licensed CC BY-NC-SA 3.0 IGO (non-commercial reuse with attribution).",
+      "datasets": [
+        "who-ncd-hyp-prevalence-a"
+      ],
+      "mappable": false,
+      "international": true,
+      "breakdown": {
+        "dimension": "sex",
+        "values": [
+          {
+            "id": "both",
+            "label": "Both sexes"
+          },
+          {
+            "id": "female",
+            "label": "Female"
+          },
+          {
+            "id": "male",
+            "label": "Male"
+          }
+        ],
+        "total": "both"
+      },
+      "conditions": [
+        "hypertension"
+      ]
+    },
+    {
+      "id": "who_suicide_rate",
+      "label": "Age-standardized suicide rate",
+      "short": "Age-standardized suicide rate",
+      "unit": "per 100,000 population",
+      "measure": "rate",
+      "topic": "injury",
+      "estimateType": "modelled",
+      "decimals": 1,
+      "description": "Age-standardized suicide rate, WHO Global Health Observatory estimate for the Philippines (indicator MH_12), with its 95% uncertainty interval where WHO publishes one.",
+      "caveat": "A WHO model-based estimate for international comparison, which can differ from national figures. WHO data are licensed CC BY-NC-SA 3.0 IGO (non-commercial reuse with attribution).",
+      "datasets": [
+        "who-mh-12"
+      ],
+      "mappable": false,
+      "international": true,
+      "breakdown": {
+        "dimension": "sex",
+        "values": [
+          {
+            "id": "both",
+            "label": "Both sexes"
+          },
+          {
+            "id": "female",
+            "label": "Female"
+          },
+          {
+            "id": "male",
+            "label": "Male"
+          }
+        ],
+        "total": "both"
+      },
+      "conditions": [
+        "mental-health"
+      ]
+    }
+  ]
+}

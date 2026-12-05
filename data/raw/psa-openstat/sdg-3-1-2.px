@@ -1,0 +1,95 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20191217 09:00";
+DECIMALS=1;
+SHOWDECIMALS=1;
+MATRIX="3I3B0312";
+COPYRIGHT=NO;
+SUBJECT-CODE="3I";
+SUBJECT-AREA="Sustainable development";
+DESCRIPTION="3.1.2 Proportion of births attended by skilled health personnel (same as SDG indicator 1.4.s1.2)";
+TITLE="Proportion of births attended by skilled health personnel by Geolocation and Year";
+CONTENTS="Proportion of births attended by skilled health personnel";
+STUB="Geolocation";
+HEADING="Year";
+VALUES("Geolocation")="PHILIPPINES","..National Capital Region (NCR)","..Cordillera Administrative Region (CAR)","..Region I","..Region II","..Region III","..Region IV-A","..MIMAROPA Region","..Region V","..Region VI 1/","..Negros Island Region (NIR)","..Region VII 1/",
+"..Region VIII","..Region IX 2/","..Region X","..Region XI","..Region XII","..Region XIII","..Bangsamoro Autonomous Region in Muslim Mindanao (BARMM) 3/","Mother's age at the time of birth","..Aged <20 years","..Aged 20-34 years","..Aged 35-49 years",
+"Mother's Education","..No Education","..Grades 1-6","..Grades 7-10","..Grades 11-12","..Post-secondary","..College","Wealth Quintile","..Lowest","..Second","..Middle","..Fourth","..Highest","Residence","..Urban","..Rural";
+VALUES("Year")="2000","2001","2002","2003","2004","2005","2006","2007","2008","2009","2010","2011","2012","2013","2014","2015","2016","2017","2018","2019","2020","2021","2022","2023","2024","2025","2026";
+CODES("Geolocation")="0000000000","1300000000","1400000000","0100000000","0200000000","0300000000","0400000000","1700000000","0500000000","0600000000","1800000000","0700000000","0800000000","0900000000","1000000000","1100000000","1200000000","1600000000","1900000000","","","",
+"","","","","","","","","","","","","","","","","";
+LAST-UPDATED="20260629 09:00";
+UNITS="percentage";
+CONTACT="Demographic and Health Statistics Division#Philippine Statistics Authority#20th floor PSA Headquarters, PSA Complex, East Ave, Diliman,#Quezon City, Metro Manila#dhsd.staff@psa.gov.ph/t.orteza@psa.gov.ph";
+SOURCE="Philippine Statistics Authority (PSA)";
+NOTEX="<strong>Definition:</strong>#The number of births attended by skilled health professional as a percentage of all livebirths.##Skilled Health Personnel – accredited health professionals, such as midwives, doctors, and nurses, who have been educated and tr"
+"ained to proficiency in the skills needed to manage normal (uncomplicated) pregnancies, childbirth, and the immediate postnatal period, and in the identification, management, and referral of complications in women and newborns.##Notes: Traditional birth "
+"attendants, whether trained or not, are not considered as skilled personnel.##<strong>Method of Computation:</strong>#Number of births attended by skilled health personnel in a particular period divided by the total number of live births in the same peri"
+"od##<strong>Note/s:</strong>##1/ - The 2022 and 2025 data were based on the new group of provinces.#2/ - The 2022 and 2025 data includes the province of Sulu, excluding it from BARMM.#3/ - The 2022 and 2025 data for excludes the province of Sulu, includi"
+"ng it to Region IX.#4/-  Figure in parentheses are based on 25–49 unweighted cases. #r - Revised data#[..] - Data not available";
+CELLNOTE("..Region VI 1/","2022")=
+"r";
+CELLNOTE("..Region VII 1/","2022")=
+"r";
+CELLNOTE("..Region IX 2/","2022")=
+"r";
+CELLNOTE("..Bangsamoro Autonomous Region in Muslim Mindanao (BARMM) 3/","2022")=
+"r";
+CELLNOTE("Mother's age at the time of birth","2022")=
+"r";
+CELLNOTE("Mother's age at the time of birth","2022")=
+"r";
+CELLNOTE("Mother's age at the time of birth","2022")=
+"r";
+CELLNOTE("Mother's age at the time of birth","2022")=
+"4/";
+CELLNOTE("Mother's age at the time of birth","2025")=
+"4/";
+NEXT-UPDATE="20291231 09:00";
+PX-SERVER="OpenSTAT";
+SURVEY="National Demographic and Health Survey (NDHS)";
+UPDATE-FREQUENCY="Every three years";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+".." ".." ".." 61.7 ".." ".." ".." ".." 64.5 ".." ".." ".." ".." 78.2 ".." ".." ".." 88.4 ".." ".." ".." ".." 89.6 ".." ".." 93.6 ".." 
+".." ".." ".." 89.4 ".." ".." ".." ".." 89.3 ".." ".." ".." ".." 91.4 ".." ".." ".." 97.6 ".." ".." ".." ".." 95.9 ".." ".." 98.4 ".." 
+".." ".." ".." 57.7 ".." ".." ".." ".." 67.0 ".." ".." ".." ".." 88.3 ".." ".." ".." 94.0 ".." ".." ".." ".." 98.5 ".." ".." 99.3 ".." 
+".." ".." ".." 71.7 ".." ".." ".." ".." 85.8 ".." ".." ".." ".." 94.7 ".." ".." ".." 99.8 ".." ".." ".." ".." 97.9 ".." ".." 95.0 ".." 
+".." ".." ".." 59.7 ".." ".." ".." ".." 59.1 ".." ".." ".." ".." 69.4 ".." ".." ".." 95.8 ".." ".." ".." ".." 95.7 ".." ".." 98.9 ".." 
+".." ".." ".." 86.0 ".." ".." ".." ".." 84.1 ".." ".." ".." ".." 91.4 ".." ".." ".." 95.5 ".." ".." ".." ".." 97.8 ".." ".." 97.2 ".." 
+".." ".." ".." 77.4 ".." ".." ".." ".." 78.9 ".." ".." ".." ".." 88.8 ".." ".." ".." 92.0 ".." ".." ".." ".." 95.8 ".." ".." 99.5 ".." 
+".." ".." ".." 27.7 ".." ".." ".." ".." 39.9 ".." ".." ".." ".." 50.4 ".." ".." ".." 77.8 ".." ".." ".." ".." 79.7 ".." ".." 85.3 ".." 
+".." ".." ".." 52.7 ".." ".." ".." ".." 53.0 ".." ".." ".." ".." 76.4 ".." ".." ".." 90.0 ".." ".." ".." ".." 92.9 ".." ".." 91.7 ".." 
+".." ".." ".." 48.1 ".." ".." ".." ".." 61.9 ".." ".." ".." ".." 73.6 ".." ".." ".." 84.3 ".." ".." ".." ".." 93.0 ".." ".." 96.7 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 90.6 ".." ".." 97.8 ".." 
+".." ".." ".." 69.8 ".." ".." ".." ".." 67.5 ".." ".." ".." ".." 88.4 ".." ".." ".." 93.0 ".." ".." ".." ".." 96.1 ".." ".." 99.0 ".." 
+".." ".." ".." 39.2 ".." ".." ".." ".." 43.4 ".." ".." ".." ".." 80.4 ".." ".." ".." 90.5 ".." ".." ".." ".." 92.0 ".." ".." 95.5 ".." 
+".." ".." ".." 35.4 ".." ".." ".." ".." 38.0 ".." ".." ".." ".." 61.9 ".." ".." ".." 78.3 ".." ".." ".." ".." 67.7 ".." ".." 76.1 ".." 
+".." ".." ".." 40.2 ".." ".." ".." ".." 47.2 ".." ".." ".." ".." 66.1 ".." ".." ".." 84.6 ".." ".." ".." ".." 93.9 ".." ".." 89.5 ".." 
+".." ".." ".." 52.3 ".." ".." ".." ".." 55.5 ".." ".." ".." ".." 75.3 ".." ".." ".." 86.1 ".." ".." ".." ".." 90.6 ".." ".." 93.6 ".." 
+".." ".." ".." 37.6 ".." ".." ".." ".." 43.7 ".." ".." ".." ".." 58.1 ".." ".." ".." 76.3 ".." ".." ".." ".." 83.2 ".." ".." 87.9 ".." 
+".." ".." ".." 46.3 ".." ".." ".." ".." 47.7 ".." ".." ".." ".." 68.0 ".." ".." ".." 83.4 ".." ".." ".." ".." 92.0 ".." ".." 97.9 ".." 
+".." ".." ".." 25.9 ".." ".." ".." ".." 22.3 ".." ".." ".." ".." 22.3 ".." ".." ".." 37.5 ".." ".." ".." ".." 42.9 ".." ".." 69.3 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 83.4 ".." ".." ".." ".." 88.9 ".." ".." 90.3 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 85.2 ".." ".." ".." ".." 90.5 ".." ".." 94.8 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 81.4 ".." ".." ".." ".." 85.8 ".." ".." 91.1 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 31.1 ".." ".." ".." ".." 52.4 ".." ".." 59.2 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 61.2 ".." ".." ".." ".." 67.0 ".." ".." 80.9 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 86.7 ".." ".." ".." ".." 89.3 ".." ".." 91.9 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 93.7 ".." ".." ".." ".." 93.7 ".." ".." 97.1 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 95.3 ".." ".." ".." ".." 97.9 ".." ".." 97.9 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 97.0 ".." ".." ".." ".." 97.2 ".." ".." 98.5 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 64.5 ".." ".." ".." ".." 72.7 ".." ".." 82.9 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 83.8 ".." ".." ".." ".." 91.0 ".." ".." 94.0 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 92.8 ".." ".." ".." ".." 96.1 ".." ".." 97.9 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 97.3 ".." ".." ".." ".." 99.0 ".." ".." 99.3 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 98.7 ".." ".." ".." ".." 99.1 ".." ".." 99.2 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 91.6 ".." ".." ".." ".." 93.0 ".." ".." 95.9 ".." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 78.7 ".." ".." ".." ".." 86.1 ".." ".." 91.3 ".." 
+;

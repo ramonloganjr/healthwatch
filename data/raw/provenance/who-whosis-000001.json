@@ -1,0 +1,11 @@
+{
+  "datasetId": "who-whosis-000001",
+  "file": "who-gho/who-whosis-000001.json",
+  "url": "https://ghoapi.azureedge.net/api/WHOSIS_000001?$filter=SpatialDim%20eq%20%27PHL%27",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:21:23.715Z",
+  "sha256": "498d03c129e879282aaf0a5d6a89ddfcabcb2e267aab8c232e6cdfbde65a500a",
+  "bytes": 43226,
+  "records": 72,
+  "sourceLastUpdated": "2026-10-01T16:11:13.08+02:00"
+}

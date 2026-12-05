@@ -1,0 +1,11 @@
+{
+  "datasetId": "wb-sh-dyn-ncom-zs",
+  "file": "world-bank/wb-sh-dyn-ncom-zs.json",
+  "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SH.DYN.NCOM.ZS?format=json&per_page=20000&date=1960:2030",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:19:54.600Z",
+  "sha256": "d7583f07f66eac09f7c78f533c04b38769bf769957a5e87a590befcf1ddb188f",
+  "bytes": 186168,
+  "records": 726,
+  "sourceLastUpdated": "2026-11-11"
+}

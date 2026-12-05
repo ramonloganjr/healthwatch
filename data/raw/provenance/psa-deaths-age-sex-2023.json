@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-deaths-age-sex-2023",
+  "file": "psa-openstat/psa-deaths-age-sex-2023.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0081A2BMAS2.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:11.363Z",
+  "sha256": "654ccf9f2a35edcb0f464d6c04cbb65f15e3447d4c10821b88c41a7635229352",
+  "bytes": 8554,
+  "records": 1197,
+  "sourceLastUpdated": "20260311 08:00"
+}

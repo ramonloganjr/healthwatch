@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-leading-causes-morbidity",
+  "file": "psa-openstat/psa-leading-causes-morbidity.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0151D2BTLM0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:15.265Z",
+  "sha256": "d0db4c7b84ad4c113dc8f16d2ff1bcc913475ce7291bbe566b2742b1b426f46b",
+  "bytes": 2188,
+  "records": 66,
+  "sourceLastUpdated": "20260506 09:00"
+}

@@ -1,0 +1,11 @@
+{
+  "datasetId": "wb-sh-med-beds-zs",
+  "file": "world-bank/wb-sh-med-beds-zs.json",
+  "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SH.MED.BEDS.ZS?format=json&per_page=20000&date=1960:2030",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:19:48.554Z",
+  "sha256": "f9edbe01fb7cb269c7338742caa848c7c7be1163ce5634e333a37fe31162e67e",
+  "bytes": 155057,
+  "records": 726,
+  "sourceLastUpdated": "2026-11-11"
+}

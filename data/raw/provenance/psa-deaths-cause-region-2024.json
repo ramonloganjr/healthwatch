@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-deaths-cause-region-2024",
+  "file": "psa-openstat/psa-deaths-cause-region-2024.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A/VS/DE/0131A1BDEE7.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:09.844Z",
+  "sha256": "b3fbc196eae615645b1e73ff1abba7c28be72fcedf1951a590b8b5692991a506",
+  "bytes": 358338,
+  "records": 146160,
+  "sourceLastUpdated": "20260528 09:00"
+}

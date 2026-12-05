@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-notifiable-diseases",
+  "file": "psa-openstat/psa-notifiable-diseases.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0171D2BSND0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:16.604Z",
+  "sha256": "7259854384731bdca4eed57dd767b62594b5d6f59584db069bb7cbd797f145dd",
+  "bytes": 2538,
+  "records": 176,
+  "sourceLastUpdated": "20260311 08:00"
+}

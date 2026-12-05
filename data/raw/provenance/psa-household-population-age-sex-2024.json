@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-household-population-age-sex-2024",
+  "file": "psa-openstat/psa-household-population-age-sex-2024.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A/PO_2024/0201A6DPAG0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:24:18.736Z",
+  "sha256": "1c4e77defe0e4265efe5d56068b8204a3e6922c741922f61ba84ba4367dc06ab",
+  "bytes": 59653,
+  "records": 7809,
+  "sourceLastUpdated": "20261123 09:00"
+}

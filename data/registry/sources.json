@@ -1,0 +1,241 @@
+{
+  "$comment": "Organisations that publish Philippine health data. status: ingested = figures appear on HealthWatch; planned = on the roadmap; reference = used for context or definitions only; evaluated = reviewed and not ingested, with the reason. Edit through a pull request.",
+  "sources": [
+    {
+      "id": "psa",
+      "name": "Philippine Statistics Authority",
+      "acronym": "PSA",
+      "type": "national-government",
+      "url": "https://psa.gov.ph/",
+      "offers": "Civil registration and vital statistics (births, deaths, causes of death, maternal and infant deaths), censuses of population, the Philippine Statistical Yearbook, the Philippine National Health Accounts, the National Demographic and Health Survey (with ICF), the Philippine SDG indicators, and the Philippine Standard Geographic Code (PSGC).",
+      "access": "OpenSTAT PxWeb API (JSON, CSV, PX), no registration.",
+      "status": "ingested"
+    },
+    {
+      "id": "psa-openstat",
+      "name": "PSA OpenSTAT",
+      "acronym": "OpenSTAT",
+      "type": "national-government",
+      "url": "https://openstat.psa.gov.ph/",
+      "offers": "Machine-readable distribution of PSA and partner-agency tables, including Chapter 9 (Vital, Health and Nutrition Statistics) of the Philippine Statistical Yearbook and SDG Goal 3 indicators.",
+      "access": "PxWeb REST API: GET a table path for its metadata, POST a query for its data.",
+      "status": "ingested"
+    },
+    {
+      "id": "doh",
+      "name": "Department of Health",
+      "acronym": "DOH",
+      "type": "national-government",
+      "url": "https://doh.gov.ph/",
+      "offers": "Field Health Services Information System (FHSIS) reports, the National Health Facility Registry, government health-worker counts, disease programme data and the national health budget.",
+      "access": "Selected series reach HealthWatch through PSA OpenSTAT (Statistical Yearbook Chapter 9, SDG Goal 3). Most other DOH publications are PDF reports.",
+      "status": "ingested",
+      "via": "psa-openstat"
+    },
+    {
+      "id": "doh-eb",
+      "name": "DOH Epidemiology Bureau",
+      "acronym": "DOH-EB",
+      "type": "national-government",
+      "url": "https://doh.gov.ph/",
+      "offers": "Philippine Integrated Disease Surveillance and Response (PIDSR) weekly reports on notifiable diseases (dengue, measles, leptospirosis, typhoid, rabies…), the HIV/AIDS and ART Registry of the Philippines (HARP), and event-based surveillance.",
+      "access": "Annual reported cases of selected notifiable diseases (2014–2021) through PSA OpenSTAT. Weekly PIDSR reports and HARP reports are published as PDF documents and are not yet ingested; machine-readable access is on the roadmap.",
+      "status": "ingested",
+      "via": "psa-openstat"
+    },
+    {
+      "id": "doh-hfsrb",
+      "name": "DOH Health Facilities and Services Regulatory Bureau",
+      "acronym": "DOH-HFSRB",
+      "type": "national-government",
+      "url": "https://hfsrb.doh.gov.ph/",
+      "offers": "Licensing of hospitals and other health facilities: regulated hospitals and authorized bed capacity by ownership and region.",
+      "access": "Annual counts by region through PSA OpenSTAT (Statistical Yearbook Tables 9.17–9.18). Facility-level lists are not ingested.",
+      "status": "ingested",
+      "via": "psa-openstat"
+    },
+    {
+      "id": "dost-fnri",
+      "name": "DOST Food and Nutrition Research Institute",
+      "acronym": "DOST-FNRI",
+      "type": "national-government",
+      "url": "https://www.fnri.dost.gov.ph/",
+      "offers": "Expanded National Nutrition Survey (ENNS): child malnutrition, adult nutrition, tobacco and alcohol use, and NCD risk factors.",
+      "access": "National series through PSA OpenSTAT (Statistical Yearbook Table 9.27, SDG 3.a). Detailed regional and provincial ENNS results are in reports and online dashboards, not yet ingested.",
+      "status": "ingested",
+      "via": "psa-openstat"
+    },
+    {
+      "id": "philhealth",
+      "name": "Philippine Health Insurance Corporation",
+      "acronym": "PhilHealth",
+      "type": "national-government",
+      "url": "https://www.philhealth.gov.ph/",
+      "offers": "Membership, benefit claims and payments under the National Health Insurance Program.",
+      "access": "Annual reports and statistics in PDF. Not yet ingested.",
+      "status": "planned"
+    },
+    {
+      "id": "nnc",
+      "name": "National Nutrition Council",
+      "acronym": "NNC",
+      "type": "national-government",
+      "url": "https://www.nnc.gov.ph/",
+      "offers": "Operation Timbang Plus (local weighing of children), nutrition plans and local nutrition data.",
+      "access": "Reports and local summaries. Not yet ingested: Operation Timbang Plus coverage varies by locality and its figures are not comparable to survey prevalence.",
+      "status": "evaluated"
+    },
+    {
+      "id": "dost-pchrd",
+      "name": "Philippine Council for Health Research and Development",
+      "acronym": "DOST-PCHRD",
+      "type": "national-government",
+      "url": "https://www.pchrd.dost.gov.ph/",
+      "offers": "National health research agenda, funded research and the Health Research and Development Information Network (HERDIN).",
+      "access": "Research publications. Used as a reference for research, not as a statistical source.",
+      "status": "reference"
+    },
+    {
+      "id": "ritm",
+      "name": "Research Institute for Tropical Medicine",
+      "acronym": "RITM",
+      "type": "national-government",
+      "url": "https://ritm.gov.ph/",
+      "offers": "National reference laboratory for infectious diseases; antimicrobial resistance surveillance.",
+      "access": "Reports and publications. Not yet ingested.",
+      "status": "reference"
+    },
+    {
+      "id": "fda-ph",
+      "name": "Food and Drug Administration Philippines",
+      "acronym": "FDA",
+      "type": "national-government",
+      "url": "https://www.fda.gov.ph/",
+      "offers": "Registration of drugs, devices and establishments; advisories.",
+      "access": "Licensed drug and food establishment counts reach PSA OpenSTAT (Statistical Yearbook Tables 9.20–9.21). Evaluated and not ingested: they describe regulation, not health.",
+      "status": "evaluated"
+    },
+    {
+      "id": "upm-nih",
+      "name": "National Institutes of Health, University of the Philippines Manila",
+      "acronym": "UPM-NIH",
+      "type": "academic",
+      "url": "https://nih.upm.edu.ph/",
+      "offers": "Health research institutes and published studies.",
+      "access": "Peer-reviewed publications. Used as a reference.",
+      "status": "reference"
+    },
+    {
+      "id": "world-bank",
+      "name": "World Bank",
+      "acronym": "WB",
+      "type": "international",
+      "url": "https://data.worldbank.org/",
+      "offers": "World Development Indicators: harmonized health, nutrition, financing and population series for every country, compiled from UN agencies, WHO and national sources.",
+      "access": "Indicators API (JSON), no registration. Licence CC BY 4.0.",
+      "status": "ingested"
+    },
+    {
+      "id": "who",
+      "name": "World Health Organization",
+      "acronym": "WHO",
+      "type": "international",
+      "url": "https://www.who.int/data/gho",
+      "offers": "Global Health Observatory: life expectancy, healthy life expectancy, UHC service coverage, NCD risk-factor estimates and more, with uncertainty intervals.",
+      "access": "GHO OData API (JSON), no registration. Licence CC BY-NC-SA 3.0 IGO (non-commercial).",
+      "status": "ingested"
+    },
+    {
+      "id": "who-wpro",
+      "name": "WHO Regional Office for the Western Pacific",
+      "acronym": "WHO WPRO",
+      "type": "international",
+      "url": "https://www.who.int/westernpacific",
+      "offers": "Regional situation reports (dengue, COVID-19, measles) and country profiles.",
+      "access": "Reports. Dengue updates reach HealthWatch through OpenDengue.",
+      "status": "reference"
+    },
+    {
+      "id": "unicef",
+      "name": "UNICEF",
+      "acronym": "UNICEF",
+      "type": "international",
+      "url": "https://data.unicef.org/",
+      "offers": "Child health, nutrition and immunization estimates (WHO/UNICEF Estimates of National Immunization Coverage).",
+      "access": "Data warehouse API. Immunization series reach HealthWatch through the World Bank; direct ingestion is planned.",
+      "status": "planned"
+    },
+    {
+      "id": "unaids",
+      "name": "UNAIDS",
+      "acronym": "UNAIDS",
+      "type": "international",
+      "url": "https://aidsinfo.unaids.org/",
+      "offers": "HIV estimates (new infections, people living with HIV, treatment coverage).",
+      "access": "HIV incidence reaches HealthWatch through the World Bank.",
+      "status": "reference"
+    },
+    {
+      "id": "ihme",
+      "name": "Institute for Health Metrics and Evaluation",
+      "acronym": "IHME",
+      "type": "academic",
+      "url": "https://www.healthdata.org/",
+      "offers": "Global Burden of Disease estimates (DALYs, causes of death and risk factors, modelled).",
+      "access": "Evaluated and not ingested: its terms restrict redistribution of the data, which HealthWatch requires for open downloads. Linked as a reference.",
+      "status": "evaluated"
+    },
+    {
+      "id": "iarc",
+      "name": "International Agency for Research on Cancer",
+      "acronym": "IARC",
+      "type": "international",
+      "url": "https://gco.iarc.who.int/",
+      "offers": "GLOBOCAN cancer incidence and mortality estimates.",
+      "access": "Evaluated and not ingested: its terms restrict redistribution. Linked as a reference.",
+      "status": "evaluated"
+    },
+    {
+      "id": "opendengue",
+      "name": "OpenDengue",
+      "acronym": "OpenDengue",
+      "type": "academic",
+      "url": "https://opendengue.org/",
+      "offers": "A global database of dengue case counts compiled from ministries of health, WHO, Project Tycho and the literature (London School of Hygiene & Tropical Medicine).",
+      "access": "Versioned CSV extracts on GitHub and figshare. Ingested with citation; its licence is not stated in the figshare record, so OpenDengue rows are excluded from HealthWatch bulk downloads until confirmed.",
+      "status": "ingested"
+    },
+    {
+      "id": "ocha-cod-ab",
+      "name": "UN OCHA Common Operational Datasets (administrative boundaries)",
+      "acronym": "OCHA COD-AB",
+      "type": "international",
+      "url": "https://data.humdata.org/dataset/cod-ab-phl",
+      "offers": "Administrative boundaries from NAMRIA and the PSA, distributed by UN OCHA.",
+      "access": "Regional boundaries through the faeldon/philippines-json-maps TopoJSON build (2023 4th quarter). Licence CC BY-IGO.",
+      "status": "ingested"
+    },
+    {
+      "id": "namria",
+      "name": "National Mapping and Resource Information Authority",
+      "acronym": "NAMRIA",
+      "type": "national-government",
+      "url": "https://www.namria.gov.ph/",
+      "offers": "Official maps and administrative boundaries.",
+      "access": "Through OCHA COD-AB.",
+      "status": "ingested",
+      "via": "ocha-cod-ab"
+    },
+    {
+      "id": "dhs-program",
+      "name": "The DHS Program (ICF)",
+      "acronym": "DHS",
+      "type": "international",
+      "url": "https://dhsprogram.com/",
+      "offers": "Technical partner of the PSA for the National Demographic and Health Survey; survey reports and indicator data.",
+      "access": "NDHS indicators reach HealthWatch through the PSA (SDG Goal 3 tables).",
+      "status": "reference",
+      "via": "psa-openstat"
+    }
+  ]
+}

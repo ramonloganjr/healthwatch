@@ -1,0 +1,11 @@
+{
+  "datasetId": "wb-sh-sta-suic-p5",
+  "file": "world-bank/wb-sh-sta-suic-p5.json",
+  "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SH.STA.SUIC.P5?format=json&per_page=20000&date=1960:2030",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:21:16.566Z",
+  "sha256": "c4d8c7111a2d45b7ab37b992f765e04b8ee9eae4671ede3feef640ecf1da355b",
+  "bytes": 165156,
+  "records": 726,
+  "sourceLastUpdated": "2026-11-11"
+}

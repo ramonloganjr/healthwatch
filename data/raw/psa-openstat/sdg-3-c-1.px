@@ -1,0 +1,40 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20241206 09:00";
+DECIMALS=2;
+SHOWDECIMALS=2;
+MATRIX="3I3B3C11";
+COPYRIGHT=NO;
+SUBJECT-CODE="3I";
+SUBJECT-AREA="Sustainable development";
+DESCRIPTION="3.c.1.p1 Government health worker density (per 10,000 population)";
+TITLE="Government health worker density (per 10,000 population) by Geolocation, Sub-indicators and Year";
+CONTENTS="Government health worker density (per 10,000 population)";
+STUB="Geolocation","Sub-indicators";
+HEADING="Year";
+VALUES("Geolocation")="Philippines 1/";
+VALUES("Sub-indicators")="3.c.1.p1.1 Government medical doctors' density (per 10,000 population)","3.c.1.p1.2 Government nursery density (per 10,000 population)","3.c.1.p1.3 Government midwifery density (per 10,000 population)",
+"3.c.1.p1.4 Government dentists' density (per 10,000 population)";
+VALUES("Year")="2000","2001","2002","2003","2004","2005","2006","2007","2008","2009","2010","2011","2012","2013","2014","2015","2016","2017","2018","2019","2020","2021","2022","2023","2024","2025","2026";
+LAST-UPDATED="20260721 09:00";
+UNITS="per 10,000 population";
+CONTACT="Demographic and Health Statistics Division#Philippine Statistics Authority#20th floor PSA Headquarters, PSA Complex, East Ave, Diliman,#Quezon City, Metro Manila#dhsd.staff@psa.gov.ph/t.orteza@psa.gov.ph";
+SOURCE="DOH, PSA";
+NOTEX="<strong>Definition:</strong>#Government health worker density is the ratio of public health worker to population. A health professional, such as a licensed doctor, nurse, midwife, or allied medical professional, who received salary/compensation from the "
+"government whether on a permanent, contractual or job order status, and has the competency to either directly deliver basic health services or navigate patients to obtain health services from other health professionals.##This includes health personnel hi"
+"red by the LGU or hired through the Human Resource for Health (HRH) Deployment Program, either as permanent, job order, casual, contractual with at least one (1) year in service: Doctors, Dentists, Nurses, Midwives, Medical Technologists, Sanitation Engi"
+"neers, Sanitation Inspectors, Nutritionists/Dietitians.##<strong>Method of Computation:</strong>#The ratio of existing health personnel to the total population in a given area. This is the total number of health personnel divided by the total population."
+"##<strong>Note/s:</strong>##1/ - Government health worker density distribution does not include technical and dental aids.#[...] - Data not yet available";
+NEXT-UPDATE="20271231 09:00";
+PX-SERVER="OpenSTAT";
+SURVEY="Field Health Services Information System (FHSIS), Population Projetion";
+UPDATE-FREQUENCY="Annual";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+0.39 0.38 0.38 0.38 0.36 0.35 0.34 0.34 0.31 0.32 0.29 0.30 0.31 0.30 0.30 0.31 0.31 0.30 0.29 0.28 0.31 0.37 0.38 0.40 0.46 "..." "..." 
+0.62 0.62 0.59 0.58 0.54 0.54 0.51 0.52 0.51 0.52 0.49 0.54 0.58 0.57 0.61 0.64 0.58 0.59 0.56 1.40 1.93 2.06 2.04 1.71 1.85 "..." "..." 
+2.15 2.13 2.08 2.12 2.05 2.05 1.96 1.90 1.93 1.83 1.83 1.72 1.76 1.72 1.72 1.73 1.66 1.65 1.61 1.66 1.89 1.95 1.97 2.01 2.23 "..." "..." 
+0.25 0.25 0.24 0.24 0.23 0.23 0.22 0.21 0.21 0.22 0.19 0.19 0.21 0.19 0.18 0.19 0.19 0.19 0.18 0.16 0.18 0.18 0.17 0.17 0.18 "..." "..." 
+;

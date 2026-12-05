@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-health-expenditure",
+  "file": "psa-openstat/psa-health-expenditure.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0252B2BTHE0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:19.413Z",
+  "sha256": "d9753e46d160e62c7c76205db1cc808646cbd5685a94f9e1b8fca6a55224da27",
+  "bytes": 3150,
+  "records": 40,
+  "sourceLastUpdated": "20260312 08:00"
+}

@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-health-expenditure-per-capita",
+  "file": "psa-openstat/psa-health-expenditure-per-capita.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0262B2BHEP0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:20.066Z",
+  "sha256": "9f4b087916db4893fc80720c6a3df617cbfa50012b4912cc4615f3130b9e316c",
+  "bytes": 2513,
+  "records": 32,
+  "sourceLastUpdated": "20260506 09:00"
+}

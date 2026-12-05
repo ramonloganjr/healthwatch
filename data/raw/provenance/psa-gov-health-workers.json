@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-gov-health-workers",
+  "file": "psa-openstat/psa-gov-health-workers.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0161D2BDGMP1.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:15.999Z",
+  "sha256": "e69b389214b9c5066ce391ac52551a39633c829f91ae2a39e6ee5173966b6b37",
+  "bytes": 5434,
+  "records": 864,
+  "sourceLastUpdated": "20240607 09:00"
+}

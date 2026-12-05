@@ -1,0 +1,40 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20260311 08:00";
+DECIMALS=15;
+SHOWDECIMALS=2;
+MATRIX="2B2BHEP0";
+COPYRIGHT=NO;
+SUBJECT-CODE="2B";
+SUBJECT-AREA="Economic Accounts";
+DESCRIPTION="TABLE 9.24 Per Capita Health Expenditure Per Capita and Growth Rate: 2016 to 2023";
+TITLE="TABLE 9.24 Per Capita Health Expenditure Per Capita and Growth Rate: 2016 to 2023 by Amount and Growth Rate, Indicator and Year";
+CONTENTS="TABLE 9.24 Per Capita Health Expenditure Per Capita and Growth Rate: 2016 to 2023";
+STUB="Amount and Growth Rate";
+HEADING="Indicator","Year";
+VALUES("Amount and Growth Rate")="Amount (in pesos, at current prices)","Growth Rate";
+VALUES("Indicator")="Per Capita Health Expenditure";
+VALUES("Year")="2016","2017","2018","2019","2020","2021","2022","2023","2015-16","2016-17","2017-18","2018-19","2019-20","2020-21","2021-22","2022-23";
+LAST-UPDATED="20260506 09:00";
+UNITS="Amount in pesos, at current prices, Growth Rate in Percent";
+CONTACT="Knowledge Management Division (KMD)#Philippine Statistics Authority#9/F PSA Headquarters, PSA Complex#East Avenue, Diliman, Quezon City#info@psa.gov.ph";
+SOURCE="Philippine Statistics Authority (PSA), Satellite Accounts Division/Philippine National Health Accounts";
+NOTEX="<strong>Definition:</strong>##Health Expenditure per capita refers to the estimated Current Health Expenditure (CHE) of a country divided by the country's total population.##<strong>Note/s:</strong>##1. Population data for 2015 to 2019 are based on the 2"
+"015-based population projections.#2. Actual population counts from 2020 Census of Population and Housing (CPH) were used in 2020.#3. Population data for 2021 to 2023 are based on the updated 2020-based population projection results.#4. [..] - Not Applica"
+"ble";
+VALUENOTE("Year","2021")="r";
+VALUENOTE("Year","2022")="r";
+VALUENOTE("Year","2020-21")="r";
+VALUENOTE("Year","2021-22")="r";
+NEXT-UPDATE="20270311 08:00";
+PX-SERVER="OpenSTAT";
+SURVEY="N/A";
+TABLEID="2B2BHEP0";
+UPDATE-FREQUENCY="Annually";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+5836.933899410980000 6294.701417293300000 6828.720534082910000 7579.625613011920000 8485.919700066350000 10535.680787115500000 10237.550622106000000 11082.680179255400000 ".." ".." ".." ".." ".." ".." ".." ".." 
+".." ".." ".." ".." ".." ".." ".." ".." 0.082740262084312 0.078426023965855 0.084836290300047 0.109962777826557 0.124003327154060 0.241548489677387 -0.028297190379395 0.082551929494204 
+;

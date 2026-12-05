@@ -1,0 +1,45 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20260312 08:00";
+DECIMALS=14;
+SHOWDECIMALS=1;
+MATRIX="2B2BTHE0";
+COPYRIGHT=NO;
+SUBJECT-CODE="2B";
+SUBJECT-AREA="Economic Accounts";
+DESCRIPTION="TABLE 9.23 Total Health Expenditure and Gross Domestic Product: 2016 to 2023";
+TITLE="TABLE 9.23 Total Health Expenditure and Gross Domestic Product: 2016 to 2023 by Indicator and Year";
+CONTENTS="TABLE 9.23 Total Health Expenditure and Gross Domestic Product: 2016 to 2023";
+STUB="Indicator";
+HEADING="Year";
+VALUES("Indicator")="Total Health Expenditure (in billion pesos, at current prices)","Current Health Expenditure (in billion pesos, at current prices)","Gross Domestic Product (GDP, in billion pesos, at current prices)","Total Health Expenditure as % of GDP",
+"Current Health Expenditure as % of GDP";
+VALUES("Year")="2016","2017","2018","2019","2020","2021","2022","2023";
+TIMEVAL("Year")=TLIST(A1),"2016","2017","2018","2019","2020","2021","2022","2023";
+LAST-UPDATED="20260312 08:00";
+UNITS="in billion pesos";
+CONTACT="Knowledge Management Division (KMD)#Philippine Statistics Authority#9/F PSA Headquarters, PSA Complex#East Avenue, Diliman, Quezon City#info@psa.gov.ph";
+SOURCE="Philippine Statistics Authority, Satellite Accounts Division";
+NOTEX="<strong>Definition:</strong>##Total Health Expenditure refers to the sum of the Current Health Expenditure (CHE) and Health Capital Formation (HK)##Gross Domestic Product refers to the monetary value fo finished goods and services within a country's boar"
+"ders within specific time.##<strong>Note/s:</strong>##1. a - Philippine National Health Accounts;#2. b - Annual National Accounts of the Philippines April 2022";
+VALUENOTE("Indicator","Total Health Expenditure (in billion pesos, at current prices)")="a";
+VALUENOTE("Indicator","Current Health Expenditure (in billion pesos, at current prices)")="a";
+VALUENOTE("Indicator","Gross Domestic Product (GDP, in billion pesos, at current prices)")="b";
+VALUENOTE("Indicator","Total Health Expenditure as % of GDP")="a";
+VALUENOTE("Indicator","Current Health Expenditure as % of GDP")="a";
+VALUENOTE("Year","2021")="[r] - Revised";
+VALUENOTE("Year","2022")="[r] - Revised";
+NEXT-UPDATE="20270506 09:00";
+PX-SERVER="OpenSTAT";
+SURVEY="N/A";
+UPDATE-FREQUENCY="Annually";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+672.10770025310000 740.12538111294800 848.68173375728200 897.59361766884800 1015.22725314640000 1238.61250698189000 1228.03338373623000 1437.35684555832000 
+598.46197674565200 655.71419971935100 722.17256925163400 813.20400971266400 926.68552143474900 1159.78580973822000 1135.75232014629000 1240.28974735207000 
+15132.38147017330000 16556.65108322590000 18265.19025816180000 19517.86317168200000 17951.57357001270000 19410.61448618320000 22028.27633765630000 24318.61139906890000 
+4.44151967473102 4.47026018361162 4.64644343563873 4.59883138729625 5.65536636210150 6.38110920117214 5.57480469607585 5.91052187138181 
+3.95484331349464 3.96042772432210 3.95381903524894 4.16646024495408 5.16214089990827 5.97500821297429 5.15588375021779 5.10016681050940 
+;

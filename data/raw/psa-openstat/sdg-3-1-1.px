@@ -1,0 +1,36 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20260629 09:00";
+DECIMALS=0;
+SHOWDECIMALS=0;
+MATRIX="3I1A0311";
+COPYRIGHT=NO;
+SUBJECT-CODE="3I";
+SUBJECT-AREA="Sustainable development";
+DESCRIPTION="3.1.1 Maternal mortality ratio";
+TITLE="Maternal mortality ratio by Geolocation and Year";
+CONTENTS="Maternal mortality ratio";
+STUB="Geolocation";
+HEADING="Year";
+VALUES("Geolocation")="PHILIPPINES";
+VALUES("Year")="2000","2001","2002","2003","2004","2005","2006","2007","2008","2009","2010","2011","2012","2013","2014","2015","2016","2017","2018","2019","2020","2021","2022","2023","2024","2025","2026";
+LAST-UPDATED="20260629 09:00";
+UNITS="per 100,000 live births";
+CONTACT="Vital Statistics Division#Philippine Statistics Authority#8th floor CRS Building, PSA Complex, East Ave, Diliman,#Quezon City, Metro Manila#vsd.staff@psa.gov.ph/m.villaver@psa.gov.ph";
+SOURCE="Philippine Statistics Authority (PSA)";
+NOTEX="<strong>Definition:</strong>#The maternal mortality ratio (MMR) is defined as the number of maternal deaths during a given time period per 100,000 live births during the same time period. It depicts the risk of maternal death relative to the number of li"
+"ve births and essentially captures the risk of death in a single pregnancy (proxied by a single live birth).##<strong>Method of Computation:</strong>#The maternal mortality ratio (MMR) can be calculated by dividing recorded (or estimated) maternal deaths"
+" by total recorded (or estimated) live births in the same period and multiplying by 100 000. Measurement requires information on pregnancy status, timing of death (during pregnancy, childbirth, or within 42 days of termination of pregnancy), and cause of"
+" death.## The MMR can be calculated directly from data collected through vital registration systems, household surveys or other sources. There are often data quality problems, particularly related to the underreporting and misclassification of maternal d"
+"eaths. Therefore, data are often adjusted in order to take these data quality issues into account. Some countries undertake these adjustments or corrections as part of specialized/confidential enquiries or administrative efforts embedded within maternal "
+"mortality monitoring programmes.##<strong>Note/s:</strong>##[..] - Data not available#[...] - Data not yet available";
+NEXT-UPDATE="20261231 09:00";
+PX-SERVER="OpenSTAT";
+SURVEY="Vital Statistics";
+UPDATE-FREQUENCY="Annual";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." 151 153 132 120 "..." "..." "..." 
+;

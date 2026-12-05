@@ -1,0 +1,55 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20260311 08:00";
+DECIMALS=0;
+SHOWDECIMALS=0;
+MATRIX="1D2BSND0";
+COPYRIGHT=NO;
+SUBJECT-CODE="1D";
+SUBJECT-AREA="Health";
+DESCRIPTION="TABLE 9.15 Selected Notifiable Diseases Reported Cases by Cause: 2014 to 2021";
+TITLE="TABLE 9.15 Selected Notifiable Diseases Reported Cases by Cause: 2014 to 2021 by Notifiable Diseases and Year";
+CONTENTS="TABLE 9.15 Selected Notifiable Diseases Reported Cases by Cause: 2014 to 2021";
+STUB="Notifiable Diseases";
+HEADING="Year";
+VALUES("Notifiable Diseases")="Cholera","Typhoid & Paratyphoid Fever","Diarrhea (Acute watery and bloody)","Leprosy","Diptheria","Whooping Cough","Non-Neonatal Tetanus","Measles","Acute Hemorrhagic Fever","Viral Hepatitis","Malaria","Schistosomiasis","Filariasis",
+"Acute Lower Respiratory Tract Infection and Pneumonia","Neonatal Tetanus","Viral Meningitis and Encephalitis","Leptospirosis","Meningococcal Infection","Rabies","Red tide","Acute Flaccid Paralysis","Acute Febrile Illness";
+VALUES("Year")="2014","2015","2016","2017","2018","2019","2020","2021";
+TIMEVAL("Year")=TLIST(A1),"2014","2015","2016","2017","2018","2019","2020","2021";
+LAST-UPDATED="20260311 08:00";
+UNITS="Counts";
+CONTACT="Knowledge Management Division (KMD)#Philippine Statistics Authority#9/F PSA Headquarters, PSA Complex#East Avenue, Diliman, Quezon City#info@psa.gov.ph";
+SOURCE="Department of Health, Philippine Health Statistics";
+NOTEX="<strong>Note/s:</strong>##1. [...] - Data Not Available";
+NEXT-UPDATE="20270311 08:00";
+PX-SERVER="OpenSTAT";
+SURVEY="N/A";
+TABLEID="1D2BSND0";
+UPDATE-FREQUENCY="Annually";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+99 86 136 44 25 60 324 275 
+8106 11369 13056 8956 7550 3746 2043 1821 
+108327 166501 174418 152093 164446 203799 60591 60041 
+93 225 169 213 304 66 177 511 
+5 1 29 36 97 86 189 113 
+1308 688 178 96 4383 4372 3862 3171 
+219 404 343 236 239 722 150 277 
+14118 2526 1952 2175 10024 13460 6473 639 
+3813 13330 40158 13344 65090 38439 17944 7616 
+1571 1551 1956 1348 1292 1047 3941 1317 
+215 5208 314 1589 1665 97 266 146 
+2348 1852 1528 1821 1240 1218 925 2019 
+2 271 84 74 195 3 328 93 
+488415 540987 786085 495219 504128 312436 185044 150924 
+51 34 71 46 24 8 8 25 
+278 947 570 426 210 433 1395 606 
+388 398 676 648 1348 790 182 213 
+5 11 161 10 36 84 50 5 
+207 176 165 82 150 8 64 130 
+0 271 "..." 0 7 "..." "..." "..." 
+51 135 139 107 93 300 1319 557 
+16453 55806 46103 55652 50202 45837 39740 28967 
+;

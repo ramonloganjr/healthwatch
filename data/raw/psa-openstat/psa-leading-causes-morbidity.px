@@ -1,0 +1,45 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20260311 08:00";
+DECIMALS=2;
+SHOWDECIMALS=1;
+MATRIX="1D2BTLM0";
+COPYRIGHT=NO;
+SUBJECT-CODE="1D";
+SUBJECT-AREA="Health";
+DESCRIPTION="TABLE 9.13 Ten Leading Causes of Morbidity, Number and Rates: 2021 to 2023 (Rate per 100,000 population)";
+TITLE="TABLE 9.13 Ten Leading Causes of Morbidity, Number and Rates: 2021 to 2023 (Rate per 100,000 population) by Cause of Morbidity, Cases & Rate and Year";
+CONTENTS="TABLE 9.13 Ten Leading Causes of Morbidity, Number and Rates: 2021 to 2023 (Rate per 100,000 population)";
+STUB="Cause of Morbidity";
+HEADING="Cases & Rate","Year";
+VALUES("Cause of Morbidity")="1. Acute upper respiratory infection","2. Hypertension","3. Animal bites","4. Urinary tract infection","5. Skin disease","6. Pneumonia","7. Acute Lower Respiratory Tract Infection","8. TB all forms","9. Fever of unknown origin","10. Diseases of the Heart",
+"11. Bronchitis";
+VALUES("Cases & Rate")="Number of Cases","Rate";
+VALUES("Year")="2021","2022","2023";
+TIMEVAL("Year")=TLIST(A1),"2021","2022","2023";
+LAST-UPDATED="20260506 09:00";
+UNITS="Number of Cases, Rate";
+CONTACT="Knowledge Management Division (KMD)#Philippine Statistics Authority#9/F PSA Headquarters, PSA Complex#East Avenue, Diliman, Quezon City#info@psa.gov.ph";
+SOURCE="Department of Health - Field Health Services Information System";
+NOTEX="<strong>Note/s:</strong>##[..] - Not Applicable";
+NEXT-UPDATE="20270311 08:00";
+PX-SERVER="OpenSTAT";
+SURVEY="N/A";
+TABLEID="1D2BTLM0";
+UPDATE-FREQUENCY="Annually";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+598591.00 3080648.00 1897902.00 543.19 2761.12 1700.04 
+376033.00 668871.00 861049.00 341.23 599.50 771.28 
+269010.00 503167.00 607031.00 244.11 450.98 543.75 
+139081.00 347855.00 392413.00 126.21 311.78 351.50 
+101948.00 211724.00 256897.00 92.51 189.76 230.11 
+75645.00 201798.00 304912.00 68.64 180.87 273.12 
+74918.00 282092.00 243236.00 67.98 252.83 217.88 
+70791.00 119558.00 145412.00 64.24 107.16 130.25 
+46534.00 95257.00 86503.00 42.23 85.38 77.48 
+46153.00 155147.00 ".." 41.88 139.06 ".." 
+".." ".." 90165.00 ".." ".." 80.77 
+;

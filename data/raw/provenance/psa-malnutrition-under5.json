@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-malnutrition-under5",
+  "file": "psa-openstat/psa-malnutrition-under5.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0293I2BPMA0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:20.687Z",
+  "sha256": "242fb0c7b240760db3c59a3cbcd58d723f2d530511374f66826c81575e3fa7c4",
+  "bytes": 2140,
+  "records": 44,
+  "sourceLastUpdated": "20260317 08:00"
+}

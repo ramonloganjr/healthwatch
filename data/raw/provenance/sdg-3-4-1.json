@@ -1,0 +1,17 @@
+{
+  "datasetId": "sdg-3-4-1",
+  "file": "psa-openstat/sdg-3-4-1.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3I/G03/0103I1A0341.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:28.551Z",
+  "sha256": "6cf90215586a9f89cc833531b1cda70fa31b5d2e39b178b10379d01b08512626",
+  "bytes": 38452,
+  "records": 7695,
+  "sourceLastUpdated": "20260707 09:00"
+}

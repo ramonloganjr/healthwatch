@@ -1,0 +1,192 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20260618 09:00";
+DECIMALS=0;
+SHOWDECIMALS=0;
+MATRIX="1A1BDED5";
+COPYRIGHT=NO;
+SUBJECT-CODE="1A";
+SUBJECT-AREA="Population and Migration";
+DESCRIPTION="Number of Registered Deaths by Usual Residence and Sex: 2024";
+TITLE="Number of Registered Deaths by Usual Residence and Sex by Geolocation, Year and Sex";
+CONTENTS="Number of Registered Deaths by Usual Residence and Sex";
+STUB="Geolocation";
+HEADING="Year","Sex";
+VALUES("Geolocation")="PHILIPPINES","..NATIONAL CAPITAL REGION (NCR)","......City of Caloocan","......City of Las Piñas","......City of Makati","......City of Malabon","......City of Mandaluyong","......City of Manila","......City of Marikina","......City of Muntinlupa",
+"......City of Navotas","......City of Parañaque","......Pasay City","......City of Pasig","......Quezon City","......City of San Juan","......City of Taguig","......City of Valenzuela","......Pateros","..CORDILLERA ADMINISTRATIVE REGION (CAR)","....Abra",
+"....Apayao","....Benguet","....Ifugao","....Kalinga","....Mountain Province","......City of Baguio","..REGION I (ILOCOS REGION)","....Ilocos Norte","....Ilocos Sur","....La Union","....Pangasinan","..REGION II (CAGAYAN VALLEY)","....Batanes","....Cagayan",
+"....Isabela","....Nueva Vizcaya","....Quirino","..REGION III (CENTRAL LUZON)","....Aurora","....Bataan","....Bulacan","....Nueva Ecija","....Pampanga","....Tarlac","....Zambales","......City of Angeles","......City of Olongapo",
+"..REGION IV-A (CALABARZON)","....Batangas","....Cavite","....Laguna","....Quezon","....Rizal","......City of Lucena","..MIMAROPA REGION","....Marinduque","....Occidental Mindoro","....Oriental Mindoro","....Palawan","....Romblon",
+"......City of Puerto Princesa","..REGION V (BICOL REGION)","....Albay","....Camarines Norte","....Camarines Sur","....Catanduanes","....Masbate","....Sorsogon","..REGION VI (WESTERN VISAYAS)","....Aklan","....Antique","....Capiz","....Guimaras",
+"....Iloilo","......City of Iloilo","NEGROS ISLAND REGION (NIR)","....Negros Occidental","....Negros Oriental","....Siquijor","......City of Bacolod","..REGION VII (CENTRAL VISAYAS)","....Bohol","....Cebu","......City of Cebu","......City of Lapu-Lapu",
+"......City of Mandaue","..REGION VIII (EASTERN VISAYAS)","....Biliran","....Eastern Samar","....Leyte","....Northern Samar","....Samar","....Southern Leyte","......City of Tacloban","REGION IX (ZAMBOANGA PENINSULA)","....Sulu","....Zamboanga Del Norte",
+"....Zamboanga Del Sur","....Zamboanga Sibugay","......City of Isabela","......City of Zamboanga","..REGION X (NORTHERN MINDANAO)","....Bukidnon","....Camiguin","....Lanao Del Norte","....Misamis Occidental","....Misamis Oriental",
+"......City of Cagayan De Oro","......City of Iligan","..REGION XI (DAVAO REGION)","....Davao De Oro","....Davao Del Norte","....Davao Del Sur","....Davao Occidental","....Davao Oriental","......City of Davao","..REGION XII (SOCCSKSARGEN)","....Cotabato",
+"....Sarangani","....South Cotabato","....Sultan Kudarat","......City of General Santos","..REGION XIII (Caraga)","....Agusan Del Norte","....Agusan Del Sur","....Dinagat Islands","....Surigao Del Norte","....Surigao Del Sur","......City of Butuan",
+"..BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM)","....Basilan","....Lanao Del Sur","....Maguindanao Del Norte","....Maguindanao Del Sur","....Tawi-Tawi","FOREIGN COUNTRY";
+VALUES("Year")="2024";
+VALUES("Sex")="Both Sexes","Male","Female";
+CODES("Geolocation")="608","1300000000","1380100000","1380200000","1380300000","1380400000","1380500000","1380600000","1380700000","1380800000","1380900000","1381000000","1381100000","1381200000","1381300000","1381400000","1381500000","1381600000","1381701000","1400000000",
+"1400100000","1408100000","1401100000","1402700000","1403200000","1404400000","1430300000","0100000000","0102800000","0102900000","0103300000","0105500000","0200000000","0200900000","0201500000","0203100000","0205000000","0205700000","0300000000",
+"0307700000","0300800000","0301400000","0304900000","0305400000","0306900000","0307100000","0330100000","0331400000","0400000000","0401000000","0402100000","0403400000","0405600000","0405800000","0431200000","1700000000","1704000000","1705100000",
+"1705200000","1705300000","1705900000","1731500000","0500000000","0500500000","0501600000","0501700000","0502000000","0504100000","0506200000","0600000000","0600400000","0600600000","0601900000","0607900000","0603000000","0631000000","1800000000",
+"1804500000","1804600000","1806100000","1830200000","0700000000","0701200000","0702200000","0730600000","0731100000","0731300000","0800000000","0807800000","0802600000","0803700000","0804800000","0806000000","0806400000","0831600000","0900000000",
+"0906600000","0907200000","0907300000","0908300000","0990101000","0931700000","1000000000","1001300000","1001800000","1003500000","1004200000","1004300000","1030500000","1030900000","1100000000","1108200000","1102300000","1102400000","1108600000",
+"1102500000","1130700000","1200000000","1204700000","1208000000","1206300000","1206500000","1230800000","1600000000","1600200000","1600300000","1608500000","1606700000","1606800000","1630400000","1900000000","1900700000","1903600000","1908700000",
+"1908800000","1907000000","9999999999";
+LAST-UPDATED="20260618 09:00";
+UNITS="Counts";
+CONTACT="Vital Statistics Division#Civil Registration Service#Philippine Statistics Authority#8th Floor CRS Building, PSA Complex, East Avenue, Quezon City#Tel:8461-0500 loc 820#Email: vsd.staff@psa.gov.ph";
+SOURCE="Philippine Statistics Authority (PSA)";
+NOTEX="<strong>Definition:</strong>##Civil Registration is defined as the continuous, permanent and compulsory recording of the occurrences and characteristics of vital events, primarily for their value as legal documents and secondary for their usefulness as a"
+" source of statistics.##Death refers to the permanent disappearance of all evidence of life at any time after live birth has taken place (postnatal cessation of vital functions without capability of resuscitation).##Death Registration is the permanent an"
+"d official recording of a person's death.##Municipal Form No. 103 (Certification of Death) is the prescribed form being used for the declaration of facts and circumstances surrounding the death of a person for purposes of registration.##<strong>Method of"
+" Computation:</strong>##Sum of total registered death by Usual Residence and by Sex##<strong>Source of Basic Data:</strong>Death Certificate or Municipal Form No. 103##<strong>Level of Dissaggregation:</strong> National, Regional, Provincial##<strong>Not"
+"e/s:</strong>##1. Figures are results of actual registration without any adjustment for under registration.#2. Philippine Statistics Authority (Data on deaths are based on registration at the Office of the City/Municipal Civil Registrars nationwide, and "
+"submitted to the Office of the Civil Registrar General; derived from Certificate of Death-Municipal Form 103)";
+NEXT-UPDATE="20270228 09:00";
+PX-SERVER="OpenSTAT";
+SURVEY="Administrative Records";
+UPDATE-FREQUENCY="Annual";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+701884 395953 305931 
+84035 46590 37445 
+10231 5767 4464 
+4089 2235 1854 
+1889 1039 850 
+2691 1494 1197 
+2355 1278 1077 
+12796 7176 5620 
+3668 2041 1627 
+3223 1826 1397 
+1854 1064 790 
+4091 2258 1833 
+2420 1379 1041 
+4825 2671 2154 
+18393 10007 8386 
+861 445 416 
+5986 3347 2639 
+4225 2321 1904 
+438 242 196 
+10323 5918 4405 
+1916 1059 857 
+763 451 312 
+2371 1376 995 
+1008 570 438 
+1321 789 532 
+976 560 416 
+1968 1113 855 
+40946 22573 18373 
+5094 2820 2274 
+5479 3052 2427 
+6062 3373 2689 
+24311 13328 10983 
+24616 14270 10346 
+123 66 57 
+8959 5142 3817 
+11244 6553 4691 
+3053 1743 1310 
+1237 766 471 
+86131 48603 37528 
+1523 904 619 
+5976 3409 2567 
+25130 14078 11052 
+16611 9272 7339 
+15745 8916 6829 
+11373 6495 4878 
+4786 2706 2080 
+3104 1797 1307 
+1883 1026 857 
+105239 59170 46069 
+19493 11101 8392 
+26867 14902 11965 
+22168 12478 9690 
+13295 7492 5803 
+20986 11844 9142 
+2430 1353 1077 
+19395 11214 8181 
+1781 993 788 
+3178 1799 1379 
+5895 3374 2521 
+4507 2687 1820 
+2323 1305 1018 
+1711 1056 655 
+42874 24575 18299 
+9943 5663 4280 
+4548 2656 1892 
+14487 8351 6136 
+1918 1071 847 
+5873 3288 2585 
+6105 3546 2559 
+35180 19582 15598 
+4413 2472 1941 
+4542 2565 1977 
+5845 3261 2584 
+1275 735 540 
+15416 8568 6848 
+3689 1981 1708 
+35628 20055 15573 
+19327 10929 8398 
+10552 5949 4603 
+938 503 435 
+4811 2674 2137 
+44455 24547 19908 
+10196 5651 4545 
+22128 12197 9931 
+7351 4043 3308 
+2694 1466 1228 
+2086 1190 896 
+30263 16697 13566 
+1294 702 592 
+3270 1797 1473 
+12175 6737 5438 
+3916 2139 1777 
+4864 2730 2134 
+3308 1790 1518 
+1436 802 634 
+24331 13749 10582 
+741 396 345 
+6515 3639 2876 
+6072 3400 2672 
+3529 2075 1454 
+533 322 211 
+6941 3917 3024 
+32038 18392 13646 
+9453 5626 3827 
+700 419 281 
+2903 1640 1263 
+5006 2828 2178 
+6542 3700 2842 
+4831 2757 2074 
+2603 1422 1181 
+35377 20359 15018 
+5238 3069 2169 
+7629 4426 3203 
+4935 2826 2109 
+1680 968 712 
+4145 2378 1767 
+11750 6692 5058 
+26883 15791 11092 
+9010 5341 3669 
+3021 1767 1254 
+6803 3958 2845 
+4122 2435 1687 
+3927 2290 1637 
+18014 10199 7815 
+2519 1430 1089 
+4089 2403 1686 
+841 444 397 
+3601 1988 1613 
+4541 2607 1934 
+2423 1327 1096 
+5552 3200 2352 
+678 381 297 
+1105 621 484 
+2650 1490 1160 
+770 509 261 
+349 199 150 
+604 469 135 
+;

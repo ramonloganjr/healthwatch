@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-census-population",
+  "file": "psa-openstat/psa-census-population.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A/PO_2024/0211A6DAPG0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:21.900Z",
+  "sha256": "8ef74341f15aeb61b1d3264b2b82cdfe3a84d9b7317d7a9806da1b385367f9b4",
+  "bytes": 330652,
+  "records": 13952,
+  "sourceLastUpdated": "20260807 09:00"
+}

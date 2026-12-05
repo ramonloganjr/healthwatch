@@ -1,0 +1,45 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20260317 08:00";
+DECIMALS=6;
+SHOWDECIMALS=1;
+MATRIX="3I2BPMA0";
+COPYRIGHT=NO;
+SUBJECT-CODE="3I";
+SUBJECT-AREA="Sustainable Development";
+DESCRIPTION="TABLE 9.27 Prevalence of Malnutrition Among Children less than 5 years old (0-59 months): 1996 to 2021";
+TITLE="TABLE 9.27 Prevalence of Malnutrition Among Children less than 5 years old (0-59 months): 1996 to 2021 by Year and Form of Malnutrition Using WHO-CGS";
+CONTENTS="TABLE 9.27 Prevalence of Malnutrition Among Children less than 5 years old (0-59 months): 1996 to 2021";
+STUB="Year";
+HEADING="Form of Malnutrition Using WHO-CGS";
+VALUES("Year")="1996","1998","2001","2003","2005","2008","2011","2013","2015","2018-2019","2021";
+VALUES("Form of Malnutrition Using WHO-CGS")="Underweight","Stunting","Wasting","Overweight";
+LAST-UPDATED="20260317 08:00";
+UNITS="in percent";
+CONTACT="Knowledge Management Division (KMD)#Philippine Statistics Authority#9/F PSA Headquarters, PSA Complex#East Avenue, Diliman, Quezon City#info@psa.gov.ph";
+SOURCE="Department of Science and Technology-Food and Nutrition Research Institute (DOST-FNRI)";
+NOTEX="<strong>Note/s:</strong>##1. WHO-CGS - World Health Organization-Child Growth Standards#2. a - based on weight-for-height standards";
+VALUENOTE("Year","2018-2019")="[r] - Revised";
+VALUENOTE("Year","2021")="[r] - Revised";
+VALUENOTE("Form of Malnutrition Using WHO-CGS","Wasting")="a";
+VALUENOTE("Form of Malnutrition Using WHO-CGS","Overweight")="a";
+NEXT-UPDATE="20270506 09:00";
+PX-SERVER="OpenSTAT";
+SURVEY="N/A";
+UPDATE-FREQUENCY="Annually";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+23.600000 40.000000 6.200000 1.700000 
+25.600000 38.900000 6.800000 1.700000 
+23.000000 35.900000 6.800000 2.300000 
+20.700000 33.800000 6.100000 1.900000 
+20.000000 32.900000 5.800000 2.900000 
+20.000000 32.200000 6.000000 3.500000 
+20.200000 33.700000 7.300000 4.300000 
+20.000000 30.300000 8.000000 5.100000 
+21.500000 33.400000 7.100000 3.900000 
+19.045905 29.549180 5.703225 3.457195 
+16.831210 26.714370 5.528400 3.894390 
+;

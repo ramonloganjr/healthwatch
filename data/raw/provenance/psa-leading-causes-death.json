@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-leading-causes-death",
+  "file": "psa-openstat/psa-leading-causes-death.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0093E9DMLN0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:12.110Z",
+  "sha256": "1555f3f648613f3dc41ef7a6ee31cbeee70023a566a1d9f331123e210548256c",
+  "bytes": 4737,
+  "records": 144,
+  "sourceLastUpdated": "20260506 09:00"
+}

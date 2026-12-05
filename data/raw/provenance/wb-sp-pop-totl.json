@@ -1,0 +1,11 @@
+{
+  "datasetId": "wb-sp-pop-totl",
+  "file": "world-bank/wb-sp-pop-totl.json",
+  "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SP.POP.TOTL?format=json&per_page=20000&date=1960:2030",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:21:21.900Z",
+  "sha256": "d38aa6384d293559033036f3ee338cfbd4f0adc6a52c8ff156107784131e34b1",
+  "bytes": 143760,
+  "records": 726,
+  "sourceLastUpdated": "2026-11-11"
+}

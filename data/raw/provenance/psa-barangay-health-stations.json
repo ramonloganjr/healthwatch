@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-barangay-health-stations",
+  "file": "psa-openstat/psa-barangay-health-stations.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0213E2BBHS0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:18.695Z",
+  "sha256": "970151ee36467aa4ca6cefecd9c2c0da818999dc3d23a4b72f9beb67abf29547",
+  "bytes": 3037,
+  "records": 324,
+  "sourceLastUpdated": "20260506 09:00"
+}

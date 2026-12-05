@@ -1,0 +1,11 @@
+{
+  "datasetId": "wb-sh-imm-idpt",
+  "file": "world-bank/wb-sh-imm-idpt.json",
+  "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SH.IMM.IDPT?format=json&per_page=20000&date=1960:2030",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:19:47.727Z",
+  "sha256": "5299a47b607652749fd2f820deb1ac1d1d5935d971e323f896bcf73dbf085daf",
+  "bytes": 164945,
+  "records": 726,
+  "sourceLastUpdated": "2026-11-11"
+}

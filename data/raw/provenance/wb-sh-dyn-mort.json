@@ -1,0 +1,11 @@
+{
+  "datasetId": "wb-sh-dyn-mort",
+  "file": "world-bank/wb-sh-dyn-mort.json",
+  "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SH.DYN.MORT?format=json&per_page=20000&date=1960:2030",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:19:40.209Z",
+  "sha256": "772abcf849ba7e2679a2126876d5376b102ef9891f72e9aa93a7a39b4979b996",
+  "bytes": 162917,
+  "records": 726,
+  "sourceLastUpdated": "2026-11-11"
+}

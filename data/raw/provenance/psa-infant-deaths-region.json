@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-infant-deaths-region",
+  "file": "psa-openstat/psa-infant-deaths-region.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0101A2BRID0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:12.738Z",
+  "sha256": "38ce5d5b8a1e6361c6e8bc88cb00b0485c9a12789fe4a638148a858553608698",
+  "bytes": 5214,
+  "records": 608,
+  "sourceLastUpdated": "20260311 08:00"
+}

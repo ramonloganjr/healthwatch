@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-leading-causes-infant-death",
+  "file": "psa-openstat/psa-leading-causes-infant-death.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0141A2BCID0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:14.667Z",
+  "sha256": "9e5c12bb05361822ad8a1f0bc07902449dbb38178bef1c459348457683118172",
+  "bytes": 3408,
+  "records": 60,
+  "sourceLastUpdated": "20260311 08:00"
+}

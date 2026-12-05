@@ -1,0 +1,11 @@
+{
+  "datasetId": "opendengue-national",
+  "file": "files/opendengue-national.zip",
+  "url": "https://raw.githubusercontent.com/OpenDengue/master-repo/main/data/releases/V1.3.1/National_extract_V1_3_1.zip",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:21:32.620Z",
+  "sha256": "c588335f25f2202e4f87d271381f385c76ffd4dcb68348f40c2a6fcab8889d4e",
+  "bytes": 330958,
+  "records": 29541,
+  "sourceLastUpdated": null
+}

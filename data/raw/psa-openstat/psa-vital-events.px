@@ -1,0 +1,43 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20260311 08:00";
+DECIMALS=0;
+SHOWDECIMALS=0;
+MATRIX="1A2BRBD0";
+COPYRIGHT=NO;
+SUBJECT-CODE="1A";
+SUBJECT-AREA="Population and Migration";
+DESCRIPTION="TABLE 9.3 Registered Live Births, Deaths, Deaths Under One Year, Maternal Deaths, and Fetal Deaths: 1992 to 2023";
+TITLE="TABLE 9.3 Registered Live Births, Deaths, Deaths Under One Year, Maternal Deaths, and Fetal Deaths: 1992 to 2023 by Births and Deaths and Year";
+CONTENTS="TABLE 9.3 Registered Live Births, Deaths, Deaths Under One Year, Maternal Deaths, and Fetal Deaths: 1992 to 2023";
+STUB="Births and Deaths";
+HEADING="Year";
+VALUES("Births and Deaths")="Live Births","Total Deaths","Deaths under 1 year","Maternal Deaths","Fetal Deaths";
+VALUES("Year")="1992","1993","1994","1995","1996","1997","1998","1999","2000","2001","2002","2003","2004","2005","2006","2007","2008","2009","2010","2011","2012","2013","2014","2015","2016","2017","2018","2019","2020","2021","2022","2023";
+TIMEVAL("Year")=TLIST(A1),"1992","1993","1994","1995","1996","1997","1998","1999","2000","2001","2002","2003","2004","2005","2006","2007","2008","2009","2010","2011","2012","2013","2014","2015","2016","2017","2018","2019","2020","2021","2022","2023";
+LAST-UPDATED="20260506 09:00";
+UNITS="Counts";
+CONTACT="Knowledge Management Division (KMD)#Philippine Statistics Authority#9/F PSA Headquarters, PSA Complex#East Avenue, Diliman, Quezon City#info@psa.gov.ph";
+SOURCE="Philippine Statistics Authority (PSA)";
+NOTEX="<strong>Definition:</strong>##Live Birth is a complete expulsion or extraction from its mother of a product of conception, irrespective of the duration of the pregnancy, which after such separation, breathes or shows any other evidence of life, such as b"
+"eating of the heart, pulsation of the umbilical cord, or definite movement of voluntary muscles, whether or not the umbilical cord has been cut or the placenta is attached; each product of such birth is considered live born.##Death refers to the permanen"
+"t disappearance of all evidence of life at any time after live birth has taken place (postnatal cessation of vital functions without capability of resuscitation).##Infant Mortality refers to deaths of infants under one year of age##Maternal Mortality ref"
+"ers to the death of a woman while pregnant or within 42 days of termination of pregnancy, irrespective of the duration and the site of the pregnancy, from any cause related to or aggravated by the pregnancy or its management, but not from accidental or i"
+"ncidental causes.##Fetal Death refers to death prior to the complete expulsion or extraction of a product of conception from its mother, irrespective of the duration of pregnancy; the death is indicated by the fact that after such separation, the fetus d"
+"oes not breathe or show any other evidence of life, such as beating of the heart, pulsation of the umbilical cord, and definite movement of voluntary muscles.##<strong>Note/s:</strong>##1. Figures are results of actual registration without any adjustment"
+" of under-registration.#2. Total includes deaths of decedents whose usual residence is abroad.#";
+NEXT-UPDATE="20270506 09:00";
+PX-SERVER="OpenSTAT";
+SURVEY="N/A";
+TABLEID="1A2BRBD0";
+UPDATE-FREQUENCY="Annually";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+1684395 1680896 1645011 1645043 1608468 1653236 1632859 1613335 1766440 1714093 1666773 1669442 1710994 1688918 1663029 1749878 1784316 1745584 1782981 1746684 1790367 1761602 1748857 1744767 1731289 1700618 1668120 1673923 1528684 1364739 1455393 1448522 
+319579 318546 321440 324737 344363 339400 352992 347989 366931 381834 396297 396331 403191 426054 441036 441956 461581 480820 488265 498486 514745 531280 536999 560605 582183 579237 590709 620414 613936 879429 679766 694821 
+36814 34673 31073 30631 30550 28061 28196 25168 27714 26129 23778 22844 22557 21674 21764 21720 22351 21659 22476 22283 22254 21992 21108 20750 21874 20311 21019 21723 16885 18607 20072 21593 
+1394 1548 1791 1488 1557 1513 1579 1348 1698 1768 1801 1798 1833 1732 1721 1672 1731 1599 1719 1469 1447 1522 1570 1721 1483 1484 1616 1458 1975 2478 2008 1868 
+8631 9338 9291 9731 9693 9706 6232 9841 10360 9625 9341 8986 8935 10351 8458 8191 8306 8043 8095 8173 7862 7474 7664 7676 8020 7709 8594 9083 9269 9524 8493 7389 
+;

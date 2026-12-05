@@ -1,0 +1,32 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20191217 09:00";
+DECIMALS=1;
+SHOWDECIMALS=0;
+MATRIX="3I3B0332";
+COPYRIGHT=NO;
+SUBJECT-CODE="3I";
+SUBJECT-AREA="Sustainable development";
+DESCRIPTION="3.3.2 Tuberculosis incidence per 100,000 population";
+TITLE="Tuberculosis incidence per 100,000 population by Geolocation and Year";
+CONTENTS="Tuberculosis incidence per 100,000 population";
+STUB="Geolocation";
+HEADING="Year";
+VALUES("Geolocation")="PHILIPPINES";
+VALUES("Year")="2000","2001","2002","2003","2004","2005","2006","2007","2008","2009","2010","2011","2012","2013","2014","2015","2016","2017","2018","2019","2020","2021","2022","2023","2024","2025","2026";
+LAST-UPDATED="20260702 09:00";
+UNITS="per 100,000 population";
+CONTACT="Demographic and Health Statistics Division#Philippine Statistics Authority#20th floor PSA Headquarters, PSA Complex, East Ave, Diliman,#Quezon City, Metro Manila#dhsd.staff@psa.gov.ph/t.orteza@psa.gov.ph";
+SOURCE="Department of Health (DOH)";
+NOTEX="<strong>Definition:</strong>#The number of cases of tuberculosis per 100,000 population##<strong>Method of Computation:</strong>#Number of new elapse TB cases arising in a specific period divided by the total estimated population multiplied by 100,000##<"
+"strong>Note/s:</strong>##[...] - Data not yet available";
+NEXT-UPDATE="20271231 09:00";
+PX-SERVER="OpenSTAT";
+SURVEY="National Tuberculosis Prevalence Survey (NTPS)";
+UPDATE-FREQUENCY="Annual";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+590.0 579.0 569.0 559.0 549.0 539.0 530.0 520.0 524.0 528.0 531.0 535.0 539.0 543.0 546.0 550.0 554.0 554.0 554.0 554.0 535.0 583.0 627.0 643.0 624.9 "..." "..." 
+;

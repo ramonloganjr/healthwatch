@@ -1,0 +1,122 @@
+CHARSET="ANSI";
+AXIS-VERSION="2010";
+CODEPAGE="iso-8859-15";
+LANGUAGE="en";
+CREATION-DATE="20191217 09:00";
+DECIMALS=1;
+SHOWDECIMALS=1;
+MATRIX="3I1A0361";
+COPYRIGHT=NO;
+SUBJECT-CODE="3I";
+SUBJECT-AREA="Sustainable development";
+DESCRIPTION="3.6.1 Death rate due to road traffic injuries per 100,000 population";
+TITLE="Death rate due to road traffic injuries per 100,000 population by Geolocation, Sex and Year";
+CONTENTS="Death rate due to road traffic injuries per 100,000 population";
+STUB="Geolocation","Sex";
+HEADING="Year";
+VALUES("Geolocation")="PHILIPPINES","..National Capital Region (NCR)","..Cordillera Administrative Region (CAR)","..Region I","..Region II","..Region III","..Region IV-A","..MIMAROPA Region","..Region V","..Region VI","..Negros Island Region (NIR)","..Region VII",
+"..Region VIII","..Region IX","..Region X","..Region XI","..Region XII 1/","..Region XIII","..Bangsamoro Autonomous Region in Muslim Mindanao (BARMM) 2/";
+VALUES("Sex")="Both Sexes","Female","Male";
+VALUES("Year")="2000","2001","2002","2003","2004","2005","2006","2007","2008","2009","2010","2011","2012","2013","2014","2015","2016","2017","2018","2019","2020","2021","2022","2023","2024","2025","2026";
+CODES("Geolocation")="0000000000","1300000000","1400000000","0100000000","0200000000","0300000000","0400000000","1700000000","0500000000","0600000000","1800000000","0700000000","0800000000","0900000000","1000000000","1100000000","1200000000","1600000000","1900000000";
+LAST-UPDATED="20260707 09:00";
+UNITS="percentage";
+CONTACT="Vital Statistics Division#Philippine Statistics Authority#8th floor CRS Building, PSA Complex, East Ave, Diliman,#Quezon City, Metro Manila#vsd.staff@psa.gov.ph/m.villaver@psa.gov.ph";
+SOURCE="Philippine Statistics Authority (PSA)";
+NOTEX="<strong>Definition:</strong>#The number of deaths caused by land transport accidents [ICD-10 codes V01-V04, V09-V80, V87, V89, V99] per 100,000 population## Transport accident – any accident involving a device designed for, or being used at the time prim"
+"arily for, conveying persons or goods from one place to another.## Public Highway (trafficway) or street - the entire width between property lines (or other boundary lines) of land open to the public as a matter of right or custom for purposes of moving "
+"persons or property from one place to another. A roadway is that part of the public highway designed, improved and customarily used for vehicular traffic## Nontraffic accident - any vehicle accident that occurs entirely in any place other than a public h"
+"ighway## The following are the codes referred:# V01-V09 – pedestrian injured in transport accident# V10-V19 – pedal cyclist injured in transport accident# V20-V29 – motorcycle rider injured in transport accident# V30-V39 – occupant of three-wheeled motor"
+" vehicle injured in transport accident# V40-V49 – car occupant injured in transport accident# V50-V59 – occupant of pick-up truck or van injured in transport accident# V60-V69 – occupant of heavy transport vehicle injured in transport accident# V70-V79 –"
+" bus occupant injured in transport accident# V80-V89 – Other land transport accidents# V99 – Unspecified transport accident## Excluded codes for death caused by land transport accidents:# V05 – pedestrian injured in collision with railway train or railwa"
+"y vehicle# V06 – pedestrian injured in collision with other nonmotor vehicle (animal-drawn vehicle, animal being# ridden, street car)# V81 – occupant of railway train or railway vehicle injured in transport accident (includes person on outside the train)"
+"# V82 – occupant of streetcar injured in transport accident (includes person on outside of streetcar)# V83 – occupant of special vehicle mainly used on industrial premises injured in transport accident# V84 – occupant of special vehicle mainly used in ag"
+"riculture injured in transport accident# V85 – occupant of special construction vehicle injured in transport accident# V86 – occupant of special all-terrain or other motor vehicle designed primarily for off-road use, injured in transport accident# V88 – "
+"nontraffic accident of specified type but victim’s mode of transport unknown##<strong>Method of Computation:</strong>#Number of deaths caused by land transport accidents divided by the total population multiplied by 100,000##<strong>Note/s:</strong>##1/ "
+"- Starting 2021, the City of  Cotabato was excluded in Region XII and included in BARMM.#2/ - Starting 2021, the City of  Cotabato was included in BARMM and excluded in Region XII.#[..] - Data not available#[...] - Data not yet available";
+CELLNOTE("..Region XII 1/","Both Sexes","2021")=
+"r";
+CELLNOTE("..Region XII 1/","Both Sexes","2022")=
+"r";
+CELLNOTE("..Region XII 1/","Female","2021")=
+"r";
+CELLNOTE("..Region XII 1/","Female","2022")=
+"r";
+CELLNOTE("..Region XII 1/","Male","2021")=
+"r";
+CELLNOTE("..Region XII 1/","Male","2022")=
+"r";
+CELLNOTE("..Bangsamoro Autonomous Region in Muslim Mindanao (BARMM) 2/","Both Sexes","2021")=
+"r";
+CELLNOTE("..Bangsamoro Autonomous Region in Muslim Mindanao (BARMM) 2/","Both Sexes","2022")=
+"r";
+CELLNOTE("..Bangsamoro Autonomous Region in Muslim Mindanao (BARMM) 2/","Female","2022")=
+"r";
+CELLNOTE("..Bangsamoro Autonomous Region in Muslim Mindanao (BARMM) 2/","Male","2021")=
+"r";
+CELLNOTE("..Bangsamoro Autonomous Region in Muslim Mindanao (BARMM) 2/","Male","2022")=
+"r";
+NEXT-UPDATE="20271231 09:00";
+PX-SERVER="OpenSTAT";
+SURVEY="Vital Statistics Report";
+UPDATE-FREQUENCY="Annual";
+DESCRIPTIONDEFAULT=YES;
+DATA=
+".." ".." ".." ".." ".." ".." 7.8 8.2 7.7 8.4 9.0 8.4 8.6 8.9 9.0 9.9 10.9 10.9 11.8 11.9 8.0 10.0 10.9 11.6 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 3.4 3.7 3.3 3.5 3.7 3.2 3.4 3.4 3.6 3.8 4.1 3.7 4.1 4.2 2.4 3.2 3.9 4.0 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 12.2 12.7 12.1 13.1 14.3 13.5 13.7 14.3 14.3 15.8 17.6 17.9 19.3 19.4 13.6 16.7 17.8 19.1 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 4.2 4.0 3.5 3.8 4.2 3.6 3.5 3.3 3.2 3.0 2.8 3.1 3.4 3.3 2.7 3.6 3.6 3.6 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 2.1 1.9 1.7 1.6 1.7 1.6 1.4 1.6 1.4 1.1 1.4 1.2 1.4 1.4 0.8 1.4 1.6 1.2 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 6.4 6.1 5.5 6.1 6.8 5.7 5.7 5.0 5.1 4.9 4.3 5.1 5.4 5.2 4.7 5.9 5.7 6.1 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 5.8 7.7 5.5 5.2 7.7 6.5 9.4 9.0 9.8 8.4 10.5 9.6 11.4 12.8 7.9 10.5 11.4 11.2 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 2.9 4.7 2.7 3.4 4.9 3.9 4.9 4.5 4.8 3.1 5.2 2.8 5.4 4.5 2.3 3.3 4.3 3.8 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 8.5 10.6 8.2 6.9 10.3 9.1 13.8 13.4 14.5 13.4 15.7 16.2 17.2 20.7 13.3 17.4 18.2 18.3 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 11.7 12.7 12.3 14.1 16.6 14.9 12.0 14.1 13.6 15.4 16.9 17.6 17.6 19.5 11.1 13.1 16.1 18.7 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 4.3 4.6 4.6 4.8 6.0 4.2 4.3 3.8 4.7 4.7 4.9 5.1 4.6 5.6 2.2 2.8 5.1 5.5 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 19.1 20.7 19.9 23.2 26.9 25.4 19.6 24.2 22.4 25.8 28.7 29.9 30.4 33.2 19.9 23.1 26.9 31.6 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 11.4 14.2 13.4 14.7 17.7 15.8 19.9 20.6 20.9 20.4 21.6 21.6 23.6 21.1 14.2 19.1 22.1 24.4 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 3.7 5.8 4.7 6.1 5.8 3.9 6.1 5.8 6.5 6.6 6.4 6.2 5.9 5.4 2.9 4.6 6.4 6.4 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 18.8 22.3 21.7 22.9 29.1 27.2 33.1 34.8 34.7 33.6 36.2 36.4 40.7 36.3 25.2 33.2 37.2 41.8 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 9.9 10.3 9.7 10.0 11.0 10.3 11.0 10.7 10.4 10.6 11.6 11.3 11.2 11.8 8.0 10.2 11.1 11.6 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 3.5 4.1 3.4 3.3 3.7 3.4 3.8 3.2 3.4 3.1 3.6 3.2 3.2 3.6 1.8 3.2 3.6 3.3 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 16.2 16.4 15.8 16.6 18.1 17.1 18.0 18.1 17.1 18.0 19.4 19.3 19.1 19.8 14.0 17.0 18.5 19.7 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 7.6 7.3 7.3 7.3 7.5 6.8 6.8 7.2 6.4 6.6 6.9 7.4 8.2 8.5 6.0 7.7 7.8 8.4 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 3.1 3.4 3.2 3.1 2.7 2.3 2.5 2.8 2.6 2.6 2.7 2.8 3.1 2.9 1.8 2.3 2.8 2.9 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 12.0 11.3 11.4 11.5 12.2 11.4 11.2 11.5 10.2 10.7 11.1 12.0 13.3 14.0 10.1 13.1 12.9 13.9 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 6.1 5.6 6.4 7.0 8.3 8.2 8.7 9.5 9.0 11.8 12.5 13.0 14.3 13.6 10.7 11.1 13.5 13.8 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 2.9 3.2 2.7 3.3 3.4 2.8 4.2 3.4 3.1 4.4 4.4 4.2 5.5 3.7 3.4 3.3 4.6 4.1 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 9.1 7.9 9.9 10.5 12.9 13.4 13.0 15.2 14.6 18.8 20.2 21.4 22.8 23.0 17.6 18.5 22.0 23.2 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 7.1 9.3 8.2 9.9 8.8 8.2 7.4 8.6 9.4 10.7 11.7 12.7 12.5 12.5 8.2 11.5 12.3 13.2 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 3.0 4.4 3.4 4.7 3.5 3.9 3.6 3.5 4.5 4.6 5.2 5.3 4.7 4.9 2.2 3.9 4.7 5.0 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 11.1 14.0 12.9 14.8 13.8 12.4 11.1 13.6 14.1 16.6 17.9 19.9 20.0 19.9 14.0 18.9 19.6 21.1 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 8.3 8.1 7.8 8.9 8.7 8.4 9.1 9.4 10.4 11.6 13.3 13.9 14.6 13.7 10.4 12.4 13.2 13.7 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 4.8 3.6 3.6 4.1 3.3 2.9 3.4 3.8 3.9 4.5 4.9 4.3 4.6 4.3 3.3 3.5 4.2 4.1 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 11.8 12.5 11.9 13.5 14.0 13.8 14.7 14.8 16.7 18.5 21.4 23.1 24.3 22.8 17.3 21.0 21.9 23.0 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." "..." "..." "..." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." "..." "..." "..." 
+".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." ".." "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 7.6 8.1 6.7 6.4 6.7 6.4 5.6 7.2 7.9 10.9 11.8 12.2 11.5 11.7 7.3 8.6 10.3 11.0 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 3.7 3.8 3.3 2.4 3.3 2.9 2.6 3.3 4.0 4.6 5.0 5.3 4.5 4.3 2.6 3.4 3.6 4.7 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 11.4 12.4 10.0 10.2 10.1 9.8 8.5 10.9 11.8 17.0 18.5 18.9 18.3 18.9 11.9 13.7 17.0 17.1 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 7.0 8.4 7.0 8.6 9.6 8.5 7.2 7.9 9.1 10.4 12.6 9.6 12.6 13.4 7.5 10.5 11.9 13.3 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 3.9 3.5 3.7 4.5 5.1 4.6 4.2 4.0 4.7 4.8 6.0 3.4 4.9 6.3 3.3 4.6 4.9 7.0 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 10.1 13.0 10.0 12.5 13.8 12.2 10.1 11.5 13.3 15.7 18.9 15.5 19.7 20.1 11.4 16.0 18.6 19.2 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 7.1 7.3 7.8 7.4 8.8 8.2 8.1 8.3 8.6 9.8 10.5 9.8 11.4 12.7 8.4 11.1 11.6 12.9 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 2.7 3.4 4.3 3.8 4.7 3.6 3.7 4.7 3.8 4.8 5.9 3.8 5.5 5.3 3.1 4.0 4.9 5.0 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 11.4 11.1 11.2 10.8 12.6 12.7 12.4 11.7 13.1 14.7 14.9 15.6 17.1 19.8 13.5 18.0 18.0 20.5 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 10.2 10.2 11.1 10.8 11.6 10.4 12.2 11.3 11.6 14.4 16.4 15.0 17.6 18.6 12.3 14.8 15.3 17.1 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 4.2 5.5 4.5 4.2 5.1 5.2 5.3 4.1 5.1 5.7 5.6 5.0 5.7 7.6 4.1 4.9 6.0 5.6 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 16.0 14.7 17.4 17.2 17.8 15.3 18.8 18.1 17.9 22.7 26.8 24.6 28.9 29.2 20.3 24.3 24.3 28.2 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 11.2 11.5 10.8 13.5 15.0 15.9 15.6 14.5 15.0 15.4 18.3 17.9 20.2 19.2 13.5 15.4 16.8 16.4 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 4.4 4.6 4.5 6.2 6.5 6.2 6.1 6.4 5.3 6.5 6.5 6.8 7.1 7.6 4.1 5.4 6.2 5.8 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 17.6 18.0 16.9 20.5 23.2 25.0 24.7 22.3 24.1 23.8 29.4 28.4 32.6 30.2 22.4 25.0 26.9 26.7 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 9.2 10.2 8.0 8.6 9.8 9.0 10.1 11.2 11.4 11.4 13.9 13.8 15.7 15.5 10.9 13.7 14.0 14.3 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 4.5 4.6 3.8 3.9 3.7 3.3 3.7 4.3 4.6 4.7 5.3 4.3 5.6 5.6 3.4 4.5 4.9 4.6 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 13.7 15.7 12.1 13.2 15.6 14.4 16.2 17.8 17.9 17.8 22.2 23.0 25.4 25.1 18.1 22.5 22.7 23.7 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 7.7 7.4 8.5 10.4 9.8 10.1 11.0 10.4 10.1 12.0 14.7 13.9 18.2 18.2 12.2 16.5 16.9 16.6 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 4.2 3.3 4.5 6.1 5.4 5.9 4.3 4.4 4.9 5.9 6.5 4.5 7.7 7.3 4.2 6.6 6.1 7.4 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 11.0 11.3 12.2 14.4 14.0 14.0 17.3 16.1 15.1 17.8 22.5 22.7 28.0 28.5 19.8 25.8 27.2 25.3 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 2.0 1.4 0.8 0.8 0.9 0.6 1.0 1.4 1.6 2.1 1.8 1.6 2.0 1.6 1.1 1.9 2.0 2.7 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 0.8 0.8 0.4 0.3 0.6 0.2 0.6 0.9 0.7 1.0 0.8 0.6 0.7 0.8 0.4 0.7 1.0 1.1 "..." "..." "..." 
+".." ".." ".." ".." ".." ".." 3.2 2.1 1.2 1.2 1.2 1.0 1.5 1.9 2.4 3.1 2.8 2.6 3.2 2.4 1.7 3.1 2.9 4.3 "..." "..." "..." 
+;

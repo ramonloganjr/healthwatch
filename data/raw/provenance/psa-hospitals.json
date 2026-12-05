@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-hospitals",
+  "file": "psa-openstat/psa-hospitals.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0203E2BNRH0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:17.876Z",
+  "sha256": "3e6258687ea3c7397cac04627ace4b83d7f8d249384aa516c31a1c381b15b00c",
+  "bytes": 2952,
+  "records": 270,
+  "sourceLastUpdated": "20260311 08:00"
+}

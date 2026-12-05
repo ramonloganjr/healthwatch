@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-life-expectancy-projected",
+  "file": "psa-openstat/psa-life-expectancy-projected.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0131E2BPLE0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:13.979Z",
+  "sha256": "90bc5c0633f9f580c90b7d034d76f5719e77ef941bfce1937f2742ec76e3e3ac",
+  "bytes": 3334,
+  "records": 288,
+  "sourceLastUpdated": "20260311 08:00"
+}

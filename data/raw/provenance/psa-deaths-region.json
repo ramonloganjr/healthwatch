@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-deaths-region",
+  "file": "psa-openstat/psa-deaths-region.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C9/0051A2BRDR0.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:07.316Z",
+  "sha256": "1d7528bdb7eb2ade2b016492f7d390d8fd08b5ac3f9ec540dc16920f9d909f73",
+  "bytes": 25400,
+  "records": 1216,
+  "sourceLastUpdated": "20260506 09:00"
+}

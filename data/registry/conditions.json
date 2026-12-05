@@ -1,0 +1,742 @@
+{
+  "$comment": "Disease and condition profiles. ICD-10 codes are those used by the source tables; ICD-11 codes are indicative cross-references (the source data are coded in ICD-10). causeCodes are ICD-10 Mortality Tabulation List 1 rows in the PSA registered-deaths tables. Every profile states what is not available. Summaries are informational, never medical advice.",
+  "conditions": [
+    {
+      "slug": "dengue",
+      "name": "Dengue",
+      "category": "infectious",
+      "icd10": "A90–A91 (A97 in the 2019 ICD-10 update)",
+      "icd11": "1D2",
+      "summary": "A mosquito-borne viral infection spread mainly by Aedes aegypti, endemic in the Philippines, with seasonal peaks in the rainy months.",
+      "causeCodes": [
+        "1-017"
+      ],
+      "related": [
+        {
+          "indicator": "dengue_cases_annual"
+        },
+        {
+          "indicator": "dengue_cases_weekly"
+        }
+      ],
+      "gaps": "The DOH Epidemiology Bureau publishes weekly dengue surveillance reports (PIDSR) as documents, not as machine-readable data, so official regional and provincial case counts are not yet ingested. Case counts here come from the OpenDengue research compilation. Dengue deaths are reported within a wider cause-of-death group (1-017) that cannot be separated in the published tables.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue",
+      "notifiable": true
+    },
+    {
+      "slug": "tuberculosis",
+      "name": "Tuberculosis",
+      "category": "infectious",
+      "icd10": "A15–A19",
+      "icd11": "1B10–1B14",
+      "summary": "A bacterial infection, usually of the lungs, spread through the air. The Philippines is among the countries with the highest tuberculosis burden.",
+      "causeCodes": [
+        "1-005",
+        "1-006"
+      ],
+      "related": [
+        {
+          "indicator": "tb_incidence"
+        },
+        {
+          "indicator": "intl_tb_incidence"
+        },
+        {
+          "indicator": "intl_tb_treatment_success"
+        },
+        {
+          "indicator": "morbidity_leading_causes_cases",
+          "breakdown": "tb-all-forms"
+        },
+        {
+          "indicator": "leading_causes_death_rate",
+          "breakdown": "respiratory-tuberculosis"
+        }
+      ],
+      "gaps": "Notified TB cases by region (DOH National TB Control Programme) are not yet ingested; incidence is a modelled national estimate.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/tuberculosis",
+      "notifiable": true
+    },
+    {
+      "slug": "hiv",
+      "name": "HIV and AIDS",
+      "category": "infectious",
+      "icd10": "B20–B24",
+      "icd11": "1C60–1C62",
+      "summary": "A virus that attacks the immune system; without treatment it can progress to AIDS. New infections in the Philippines have risen over the past two decades.",
+      "causeCodes": [
+        "1-020"
+      ],
+      "related": [
+        {
+          "indicator": "hiv_new_infections"
+        },
+        {
+          "indicator": "intl_hiv_incidence"
+        }
+      ],
+      "gaps": "Diagnosed cases from the HIV/AIDS and ART Registry of the Philippines (HARP) are published as PDF reports and are not yet ingested. No figures below the national level are shown, to avoid identifying or stigmatising communities.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/hiv-aids",
+      "notifiable": true
+    },
+    {
+      "slug": "malaria",
+      "name": "Malaria",
+      "category": "infectious",
+      "icd10": "B50–B54",
+      "icd11": "1F40–1F4Z",
+      "summary": "A parasitic disease spread by Anopheles mosquitoes, now confined to a few provinces, notably in Palawan.",
+      "causeCodes": [
+        "1-021"
+      ],
+      "related": [
+        {
+          "indicator": "malaria_incidence"
+        },
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "malaria"
+        },
+        {
+          "indicator": "intl_malaria_incidence"
+        }
+      ],
+      "gaps": "Provincial malaria data are not yet ingested.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/malaria",
+      "notifiable": true
+    },
+    {
+      "slug": "measles",
+      "name": "Measles",
+      "category": "infectious",
+      "icd10": "B05",
+      "icd11": "1F03",
+      "summary": "A highly contagious viral disease preventable by vaccination; outbreaks follow gaps in immunization coverage.",
+      "causeCodes": [
+        "1-018"
+      ],
+      "related": [
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "measles"
+        },
+        {
+          "indicator": "mcv2_coverage"
+        },
+        {
+          "indicator": "fully_immunized_children"
+        },
+        {
+          "indicator": "intl_measles_immunization"
+        }
+      ],
+      "gaps": "Reported measles cases are available nationally for 2014–2021 only.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/measles",
+      "notifiable": true
+    },
+    {
+      "slug": "rabies",
+      "name": "Rabies",
+      "category": "infectious",
+      "icd10": "A82",
+      "icd11": "1C82",
+      "summary": "A viral disease spread mainly by dog bites, almost always fatal once symptoms appear, and preventable by prompt post-exposure care.",
+      "causeCodes": [
+        "1-015"
+      ],
+      "related": [
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "rabies"
+        },
+        {
+          "indicator": "morbidity_leading_causes_cases",
+          "breakdown": "animal-bites"
+        }
+      ],
+      "gaps": "Animal-bite treatment centre data by region are not yet ingested.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/rabies",
+      "notifiable": true
+    },
+    {
+      "slug": "leptospirosis",
+      "name": "Leptospirosis",
+      "category": "infectious",
+      "icd10": "A27",
+      "icd11": "1B91",
+      "summary": "A bacterial infection spread through water or soil contaminated by the urine of infected animals, often after flooding.",
+      "related": [
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "leptospirosis"
+        }
+      ],
+      "gaps": "Leptospirosis deaths are not separated in the published cause-of-death tables; reported cases are national, 2014–2021.",
+      "notifiable": true
+    },
+    {
+      "slug": "cholera",
+      "name": "Cholera",
+      "category": "infectious",
+      "icd10": "A00",
+      "icd11": "1A00",
+      "summary": "An acute diarrhoeal infection caused by contaminated water or food.",
+      "causeCodes": [
+        "1-002"
+      ],
+      "related": [
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "cholera"
+        }
+      ],
+      "gaps": "Reported cases are national, 2014–2021.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/cholera",
+      "notifiable": true
+    },
+    {
+      "slug": "typhoid",
+      "name": "Typhoid and paratyphoid fever",
+      "category": "infectious",
+      "icd10": "A01",
+      "icd11": "1A07–1A08",
+      "summary": "A bacterial infection spread through contaminated food and water.",
+      "related": [
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "typhoid-and-paratyphoid-fever"
+        }
+      ],
+      "gaps": "Typhoid deaths are grouped with other intestinal infections in the published cause-of-death tables.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/typhoid",
+      "notifiable": true
+    },
+    {
+      "slug": "viral-hepatitis",
+      "name": "Viral hepatitis",
+      "category": "infectious",
+      "icd10": "B15–B19",
+      "icd11": "1E50–1E51",
+      "summary": "Inflammation of the liver caused by hepatitis viruses; hepatitis B and C can become chronic and lead to liver cancer.",
+      "causeCodes": [
+        "1-019"
+      ],
+      "related": [
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "viral-hepatitis"
+        }
+      ],
+      "gaps": "Prevalence of chronic hepatitis B and C is not yet ingested.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/hepatitis-b",
+      "notifiable": true
+    },
+    {
+      "slug": "covid-19",
+      "name": "COVID-19",
+      "category": "infectious",
+      "icd10": "U07.1, U07.2",
+      "icd11": "RA01",
+      "summary": "A respiratory disease caused by the SARS-CoV-2 coronavirus, declared a pandemic in 2020.",
+      "causeCodes": [
+        "COVID-19"
+      ],
+      "related": [
+        {
+          "indicator": "leading_causes_death_rate",
+          "breakdown": "covid-19-virus-identified"
+        },
+        {
+          "indicator": "leading_causes_death_rate",
+          "breakdown": "covid-19-virus-not-identified"
+        }
+      ],
+      "gaps": "Daily and weekly COVID-19 case counts are not ingested; the DOH COVID-19 tracker data are archived and no longer updated. Registered COVID-19 deaths are shown by cause of death.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)",
+      "notifiable": true
+    },
+    {
+      "slug": "influenza",
+      "name": "Influenza",
+      "category": "infectious",
+      "icd10": "J09–J11",
+      "icd11": "1E30–1E32",
+      "summary": "A seasonal viral respiratory infection.",
+      "causeCodes": [
+        "1-073"
+      ],
+      "related": [],
+      "gaps": "Influenza-like illness surveillance is not yet ingested.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+    },
+    {
+      "slug": "pneumonia",
+      "name": "Pneumonia",
+      "category": "infectious",
+      "icd10": "J12–J18",
+      "icd11": "CA40",
+      "summary": "An acute infection of the lungs, a leading cause of death in young children and older adults.",
+      "causeCodes": [
+        "1-074"
+      ],
+      "related": [
+        {
+          "indicator": "leading_causes_death_rate",
+          "breakdown": "pneumonia"
+        },
+        {
+          "indicator": "morbidity_leading_causes_cases",
+          "breakdown": "pneumonia"
+        },
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "acute-lower-respiratory-tract-infection-and-pneumonia"
+        },
+        {
+          "indicator": "pcv3_coverage"
+        }
+      ],
+      "gaps": "",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/pneumonia"
+    },
+    {
+      "slug": "diarrhoeal-disease",
+      "name": "Diarrhoeal disease",
+      "category": "infectious",
+      "icd10": "A09",
+      "icd11": "1A40",
+      "summary": "Diarrhoea of presumed infectious origin, linked to unsafe water, sanitation and hygiene.",
+      "causeCodes": [
+        "1-003"
+      ],
+      "related": [
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "diarrhea-acute-watery-and-bloody"
+        },
+        {
+          "indicator": "intl_basic_water"
+        },
+        {
+          "indicator": "intl_basic_sanitation"
+        }
+      ],
+      "gaps": "",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease",
+      "notifiable": true
+    },
+    {
+      "slug": "leprosy",
+      "name": "Leprosy",
+      "category": "infectious",
+      "icd10": "A30",
+      "icd11": "1B20",
+      "summary": "A chronic bacterial infection of the skin and nerves, curable with multidrug therapy.",
+      "related": [
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "leprosy"
+        }
+      ],
+      "gaps": "Registered cases under treatment are not yet ingested.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/leprosy",
+      "notifiable": true
+    },
+    {
+      "slug": "schistosomiasis",
+      "name": "Schistosomiasis",
+      "category": "infectious",
+      "icd10": "B65",
+      "icd11": "1F86",
+      "summary": "A parasitic disease spread through freshwater snails, endemic in parts of the Visayas and Mindanao.",
+      "causeCodes": [
+        "1-024"
+      ],
+      "related": [
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "schistosomiasis"
+        }
+      ],
+      "gaps": "",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/schistosomiasis",
+      "notifiable": true
+    },
+    {
+      "slug": "filariasis",
+      "name": "Lymphatic filariasis",
+      "category": "infectious",
+      "icd10": "B74",
+      "icd11": "1F66",
+      "summary": "A parasitic disease spread by mosquitoes, targeted for elimination through mass drug administration.",
+      "related": [
+        {
+          "indicator": "notifiable_disease_cases",
+          "breakdown": "filariasis"
+        }
+      ],
+      "gaps": "",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/lymphatic-filariasis",
+      "notifiable": true
+    },
+    {
+      "slug": "cardiovascular-disease",
+      "name": "Heart disease",
+      "category": "ncd",
+      "icd10": "I00–I99 (ischaemic heart disease I20–I25)",
+      "icd11": "BA00–BE2Z",
+      "summary": "Diseases of the heart and blood vessels. Ischaemic heart disease is the leading registered cause of death in the Philippines.",
+      "causeCodes": [
+        "1-064",
+        "1-067",
+        "1-068",
+        "1-065"
+      ],
+      "related": [
+        {
+          "indicator": "leading_causes_death_rate",
+          "breakdown": "ischaemic-heart-diseases"
+        },
+        {
+          "indicator": "ncd_mortality_30_70",
+          "breakdown": "cardiovascular-disease-both"
+        },
+        {
+          "indicator": "morbidity_leading_causes_cases",
+          "breakdown": "diseases-of-the-heart"
+        }
+      ],
+      "gaps": "Prevalence and hospital admissions for heart disease are not yet ingested.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)"
+    },
+    {
+      "slug": "stroke",
+      "name": "Stroke (cerebrovascular disease)",
+      "category": "ncd",
+      "icd10": "I60–I69",
+      "icd11": "8B00–8B2Z",
+      "summary": "Disease of the blood vessels supplying the brain, including stroke; the second leading registered cause of death.",
+      "causeCodes": [
+        "1-069"
+      ],
+      "related": [
+        {
+          "indicator": "leading_causes_death_rate",
+          "breakdown": "cerebrovascular-diseases"
+        }
+      ],
+      "gaps": "",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)"
+    },
+    {
+      "slug": "hypertension",
+      "name": "Hypertension",
+      "category": "ncd",
+      "icd10": "I10–I15",
+      "icd11": "BA00–BA04",
+      "summary": "Persistently raised blood pressure, a major risk factor for heart disease, stroke and kidney disease.",
+      "causeCodes": [
+        "1-066"
+      ],
+      "related": [
+        {
+          "indicator": "who_hypertension_adults"
+        },
+        {
+          "indicator": "leading_causes_death_rate",
+          "breakdown": "hypertensive-diseases"
+        },
+        {
+          "indicator": "morbidity_leading_causes_cases",
+          "breakdown": "hypertension"
+        }
+      ],
+      "gaps": "National survey estimates of hypertension prevalence (DOST-FNRI) are not yet ingested; the prevalence shown is a WHO modelled estimate.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/hypertension"
+    },
+    {
+      "slug": "cancer",
+      "name": "Cancer",
+      "category": "ncd",
+      "icd10": "C00–D48",
+      "icd11": "2A00–2F9Z",
+      "summary": "A large group of diseases in which abnormal cells grow uncontrollably. Registered cancer deaths are shown here by site.",
+      "causeCodes": [
+        "1-026",
+        "1-034",
+        "1-036",
+        "1-031",
+        "1-030",
+        "1-037",
+        "1-040",
+        "1-045",
+        "1-029"
+      ],
+      "related": [
+        {
+          "indicator": "leading_causes_death_rate",
+          "breakdown": "neoplasms"
+        },
+        {
+          "indicator": "ncd_mortality_30_70",
+          "breakdown": "cancer-both"
+        }
+      ],
+      "gaps": "Cancer incidence (new cases) requires population-based cancer registries; national incidence estimates (e.g. IARC GLOBOCAN) are not yet ingested because of their licence terms.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+    },
+    {
+      "slug": "diabetes",
+      "name": "Diabetes",
+      "category": "ncd",
+      "icd10": "E10–E14",
+      "icd11": "5A10–5A14",
+      "summary": "A chronic disease in which the body cannot regulate blood sugar properly.",
+      "causeCodes": [
+        "1-052"
+      ],
+      "related": [
+        {
+          "indicator": "leading_causes_death_rate",
+          "breakdown": "diabetes-mellitus"
+        },
+        {
+          "indicator": "ncd_mortality_30_70",
+          "breakdown": "diabetes-both"
+        },
+        {
+          "indicator": "intl_diabetes_prevalence"
+        }
+      ],
+      "gaps": "National survey estimates of diabetes prevalence (DOST-FNRI) are not yet ingested.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/diabetes"
+    },
+    {
+      "slug": "chronic-respiratory-disease",
+      "name": "Chronic respiratory disease",
+      "category": "ncd",
+      "icd10": "J40–J47",
+      "icd11": "CA22–CA23",
+      "summary": "Long-term diseases of the airways and lungs, including chronic obstructive pulmonary disease (COPD) and asthma.",
+      "causeCodes": [
+        "1-076"
+      ],
+      "related": [
+        {
+          "indicator": "leading_causes_death_rate",
+          "breakdown": "chronic-lower-respiratory-diseases"
+        },
+        {
+          "indicator": "ncd_mortality_30_70",
+          "breakdown": "chronic-respiratory-disease-both"
+        }
+      ],
+      "gaps": "",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd)"
+    },
+    {
+      "slug": "kidney-disease",
+      "name": "Kidney disease",
+      "category": "ncd",
+      "icd10": "N00–N19 (selected)",
+      "icd11": "GB40–GB61",
+      "summary": "Diseases of the kidneys, including chronic kidney disease, often caused by diabetes and hypertension.",
+      "causeCodes": [
+        "1-085",
+        "1-084"
+      ],
+      "related": [
+        {
+          "indicator": "leading_causes_death_rate",
+          "breakdown": "remainder-of-diseases-of-the-genitourinary-system"
+        }
+      ],
+      "gaps": "Dialysis and kidney-transplant registry data are not yet ingested."
+    },
+    {
+      "slug": "liver-disease",
+      "name": "Liver disease",
+      "category": "ncd",
+      "icd10": "K70–K76",
+      "icd11": "DB90–DB99",
+      "summary": "Diseases of the liver, including cirrhosis and alcohol-related liver disease.",
+      "causeCodes": [
+        "1-080",
+        "1-031"
+      ],
+      "related": [],
+      "gaps": ""
+    },
+    {
+      "slug": "obesity",
+      "name": "Obesity",
+      "category": "ncd",
+      "icd10": "E66",
+      "icd11": "5B81",
+      "summary": "Excess body fat that raises the risk of diabetes, heart disease and some cancers.",
+      "related": [
+        {
+          "indicator": "who_obesity_adults"
+        },
+        {
+          "indicator": "malnutrition_under5",
+          "breakdown": "overweight"
+        }
+      ],
+      "gaps": "National nutrition survey estimates of adult overweight and obesity (DOST-FNRI) are not yet ingested.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+    },
+    {
+      "slug": "mental-health",
+      "name": "Mental health and suicide",
+      "category": "ncd",
+      "icd10": "F01–F99; X60–X84",
+      "icd11": "6A00–6E8Z; PB80–PD3Z",
+      "summary": "Mental and behavioural disorders, and deaths from intentional self-harm.",
+      "causeCodes": [
+        "1-055",
+        "1-101"
+      ],
+      "related": [
+        {
+          "indicator": "who_suicide_rate"
+        },
+        {
+          "indicator": "intl_suicide_rate"
+        }
+      ],
+      "gaps": "Prevalence of mental disorders and service use are not yet ingested. Registered suicides are known to be under-reported.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/suicide"
+    },
+    {
+      "slug": "tobacco-use",
+      "name": "Tobacco use",
+      "category": "ncd",
+      "summary": "Smoking and other tobacco use, a leading preventable cause of heart disease, cancer and lung disease.",
+      "related": [
+        {
+          "indicator": "tobacco_use_15plus"
+        },
+        {
+          "indicator": "tobacco_use_by_age"
+        },
+        {
+          "indicator": "intl_tobacco_use"
+        }
+      ],
+      "gaps": "E-cigarette (vape) use is not measured in these series.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    },
+    {
+      "slug": "maternal-health",
+      "name": "Maternal health",
+      "category": "maternal-child",
+      "icd10": "O00–O99",
+      "icd11": "JA00–JB6Z",
+      "summary": "The health of women during pregnancy, childbirth and the weeks after birth.",
+      "causeCodes": [
+        "1-087"
+      ],
+      "related": [
+        {
+          "indicator": "maternal_mortality_ratio"
+        },
+        {
+          "indicator": "maternal_deaths_registered"
+        },
+        {
+          "indicator": "skilled_birth_attendance"
+        },
+        {
+          "indicator": "facility_births"
+        },
+        {
+          "indicator": "intl_maternal_mortality"
+        }
+      ],
+      "gaps": "",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/maternal-mortality"
+    },
+    {
+      "slug": "perinatal-conditions",
+      "name": "Newborn (perinatal) conditions",
+      "category": "maternal-child",
+      "icd10": "P00–P96",
+      "icd11": "KA00–KD5Z",
+      "summary": "Conditions that start around the time of birth, such as prematurity, birth asphyxia and newborn infections, the main causes of infant death.",
+      "causeCodes": [
+        "1-092",
+        "1-093"
+      ],
+      "related": [
+        {
+          "indicator": "leading_causes_infant_death"
+        },
+        {
+          "indicator": "neonatal_mortality_rate"
+        },
+        {
+          "indicator": "infant_mortality_rate"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "slug": "malnutrition",
+      "name": "Malnutrition",
+      "category": "nutrition",
+      "icd10": "E40–E46",
+      "icd11": "5B50–5B71",
+      "summary": "Undernutrition (stunting, wasting, underweight) and overweight. Stunting affects about a quarter of Filipino children under five.",
+      "causeCodes": [
+        "1-053"
+      ],
+      "related": [
+        {
+          "indicator": "malnutrition_under5"
+        },
+        {
+          "indicator": "intl_stunting"
+        }
+      ],
+      "gaps": "Regional and provincial nutrition survey results (DOST-FNRI ENNS) are not yet ingested.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/malnutrition"
+    },
+    {
+      "slug": "road-traffic-injuries",
+      "name": "Road traffic injuries",
+      "category": "injury",
+      "icd10": "V01–V89",
+      "icd11": "PA00–PB6Z",
+      "summary": "Deaths and injuries from collisions involving vehicles, pedestrians and cyclists.",
+      "causeCodes": [
+        "1-096",
+        "1-096a"
+      ],
+      "related": [
+        {
+          "indicator": "road_traffic_death_rate"
+        },
+        {
+          "indicator": "intl_road_traffic_mortality"
+        }
+      ],
+      "gaps": "Non-fatal road injuries are not yet ingested.",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries"
+    },
+    {
+      "slug": "drowning",
+      "name": "Drowning",
+      "category": "injury",
+      "icd10": "W65–W74",
+      "icd11": "PA90",
+      "summary": "Death from respiratory impairment in water, a leading cause of injury death among children.",
+      "causeCodes": [
+        "1-098"
+      ],
+      "related": [],
+      "gaps": "",
+      "whoFactSheet": "https://www.who.int/news-room/fact-sheets/detail/drowning"
+    }
+  ]
+}

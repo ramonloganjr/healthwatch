@@ -1,0 +1,17 @@
+{
+  "datasetId": "psa-deaths-maternal-infant-2024",
+  "file": "psa-openstat/psa-deaths-maternal-infant-2024.px",
+  "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A/VS/DE/0021A1BDED6.px",
+  "method": "POST",
+  "requestBody": {
+    "query": [],
+    "response": {
+      "format": "px"
+    }
+  },
+  "retrievedAt": "2026-12-04T21:19:08.808Z",
+  "sha256": "3b2f35a1874380e21300c1ac4cbefac5bc579e8d216de9db809376f35882f525",
+  "bytes": 89466,
+  "records": 10416,
+  "sourceLastUpdated": "20260528 09:00"
+}

@@ -1,0 +1,11 @@
+{
+  "datasetId": "wb-sh-sta-diab-zs",
+  "file": "world-bank/wb-sh-sta-diab-zs.json",
+  "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SH.STA.DIAB.ZS?format=json&per_page=20000&date=1960:2030",
+  "method": "GET",
+  "retrievedAt": "2026-12-04T21:19:55.639Z",
+  "sha256": "5c009f04adb32bd0fff18f77486162dacc1261a03934eedbb479fef299ff72b9",
+  "bytes": 168049,
+  "records": 726,
+  "sourceLastUpdated": "2026-11-11"
+}
