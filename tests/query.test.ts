@@ -95,6 +95,14 @@ describe('cause hierarchy', () => {
   });
 });
 
+describe('mortality', () => {
+  it('rejects an unknown cause instead of returning no rows', () => {
+    expect(() => s.mortality({ cause: 'nope' })).toThrow(ApiError);
+    expect(() => s.mortality({ cause: '1-074,nope' })).toThrow(/Unknown cause “nope”/);
+    expect((s.mortality({ cause: '1-074' }).data as { rows: unknown[] }).rows.length).toBeGreaterThan(0);
+  });
+});
+
 describe('envelope', () => {
   it('cites each dataset once with its licence', () => {
     const e = envelope(s, { data: [], datasets: ['psa-deaths-region', 'psa-deaths-region'] });

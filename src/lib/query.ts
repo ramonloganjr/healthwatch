@@ -502,7 +502,10 @@ export function createStore(site: SiteData) {
       while (c.parent && byId.has(c.parent)) c = byId.get(c.parent)!;
       return c;
     };
-    const wanted = q.cause ? new Set(q.cause.split(',').map(s => s.trim())) : null;
+    const wanted = q.cause ? new Set(q.cause.split(',').map(s => s.trim()).filter(Boolean)) : null;
+    for (const c of wanted ?? []) {
+      if (!byId.has(c)) throw new ApiError(404, 'unknown_cause', `Unknown cause “${c}”.`, 'Use cause ids such as 1-067 (ischaemic heart diseases); list them with /mortality?level=all.');
+    }
     const rows = obs(id, { g, p: year })
       .filter(o => o.b)
       .map(o => {
