@@ -12,7 +12,7 @@ export const fil: Partial<Record<Key, string>> = {
   'base.siteDescription':
     'HealthWatch ng BetterGov.PH: bukas at walang kinikilingang estadistika ng kalusugan sa Pilipinas — kamatayan, pagsubaybay sa sakit, kalusugan ng ina at bata, mga NCD at kakayahan ng sistemang pangkalusugan — bawat datos ay may opisyal na pinagmulan.',
   'base.titleSuffix': 'Estadistika ng kalusugan sa Pilipinas, bukas na datos',
-  'base.ogImageAlt': 'HealthWatch ng BetterGov.PH — Pagsulong ng Pampublikong Kalusugan sa Pamamagitan ng Bukas na Datos.',
+  'base.ogImageAlt': 'HealthWatch, isang proyekto ng BetterGov.PH: ang logo ng HealthWatch sa itaas ng dalawa nitong tsart, lingguhang kaso ng dengue at insidensiya ng malaria ayon sa rehiyon, at isang health worker na naka-puting coat na itinuturo ang mga ito.',
   'base.tagline': 'Pagsulong ng Pampublikong Kalusugan sa Pamamagitan ng Bukas na Datos.',
 
   'phase.beta': 'Beta',

@@ -8,7 +8,7 @@ export const en = {
   'base.siteDescription':
     'HealthWatch by BetterGov.PH: open, nonpartisan Philippine health statistics — mortality, disease surveillance, maternal and child health, NCDs and healthcare capacity — every figure traced to an official source.',
   'base.titleSuffix': 'Philippine health statistics, open data',
-  'base.ogImageAlt': 'HealthWatch by BetterGov.PH — Advancing Public Health Through Open Data.',
+  'base.ogImageAlt': 'HealthWatch, a project of BetterGov.PH: the HealthWatch logo above two of its charts, weekly dengue cases and malaria incidence by region, with a health worker in a white coat pointing at them.',
   'base.tagline': 'Advancing Public Health Through Open Data.',
 
   'phase.beta': 'Beta',

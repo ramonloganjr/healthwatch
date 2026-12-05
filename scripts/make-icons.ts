@@ -1,5 +1,5 @@
 /**
- * Icons and sharing images, generated from the official artwork in branding/.
+ * Icons, generated from the official artwork in branding/.
  * Run after the artwork changes: `npm run icons`. Outputs are committed.
  *
  *   public/favicon.svg                    scalable favicon
@@ -7,7 +7,8 @@
  *   public/apple-touch-icon.png           180 px, opaque (iOS adds its own mask)
  *   public/icons/icon-{192,512}.png       PWA icons: the rounded tile as drawn
  *   public/icons/icon-maskable-512.png    PWA maskable icon, full bleed
- *   public/og.png, public/og-fil.png      1200×630 sharing images, per language
+ *
+ * The sharing image is branding/og.png itself, used as supplied (src/layouts/Base.astro).
  *
  * The artwork is never redrawn, recoloured, cropped or distorted: it is
  * scaled uniformly and placed on a background. Its markup is tidied only
@@ -23,9 +24,6 @@ const SRC = resolve(ROOT, 'branding');
 const PUBLIC = resolve(ROOT, 'public');
 /** The mark's red, as drawn in the artwork (fill: red). */
 const MARK_RED = '#FF0000';
-/** BetterGov / CrimeWatch masthead blue. */
-const MASTHEAD = '#274FD8';
-const INK = '#0C1B33';
 
 /** Inline the artwork's class styles as fill attributes and drop editor metadata. */
 export function tidySvg(svg: string): string {
@@ -93,41 +91,8 @@ function ico(pngs: { size: number; data: Buffer }[]): Buffer {
   return Buffer.concat([header, ...entries, ...pngs.map(p => p.data)]);
 }
 
-const OG_COPY = {
-  en: {
-    tagline: 'Advancing Public Health Through Open Data.',
-    lines: ['Philippine health statistics, disease surveillance and', 'healthcare capacity, every figure traced to its source.'],
-    footer: 'INDEPENDENT · OPEN SOURCE · BY BETTERGOV.PH',
-  },
-  fil: {
-    tagline: 'Advancing Public Health Through Open Data.',
-    lines: ['Estadistika ng kalusugan sa Pilipinas, pagbabantay sa sakit', 'at kapasidad ng kalusugan, bawat numero may pinagmulan.'],
-    footer: 'INDEPENDIYENTE · OPEN SOURCE · NG BETTERGOV.PH',
-  },
-} as const;
-
-/** Sharing image: the header wordmark on white, the promise, a masthead-blue band. */
-function og(logo: string, copy: (typeof OG_COPY)[keyof typeof OG_COPY]): string {
-  const { w, h } = viewBox(logo);
-  const logoW = 560;
-  const s = logoW / w;
-  const font = 'Figtree, Inter, Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif';
-  const y0 = 80 + h * s;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#FFFFFF"/>
-  <g transform="translate(80 80) scale(${s})">${inner(logo)}</g>
-  <text x="80" y="${y0 + 96}" font-family="${font}" font-size="50" font-weight="700" fill="${INK}" letter-spacing="-1">${copy.tagline}</text>
-  <text x="80" y="${y0 + 156}" font-family="${font}" font-size="30" fill="#2B3A55">${copy.lines[0]}</text>
-  <text x="80" y="${y0 + 198}" font-family="${font}" font-size="30" fill="#2B3A55">${copy.lines[1]}</text>
-  <rect y="540" width="1200" height="90" fill="${MASTHEAD}"/>
-  <text x="80" y="594" font-family="Menlo, Consolas, monospace" font-size="21" letter-spacing="3" fill="#FFFFFF">${copy.footer}</text>
-  <text x="1120" y="594" text-anchor="end" font-family="${font}" font-size="24" font-weight="600" fill="#FFFFFF">healthwatch.bettergov.ph</text>
-</svg>`;
-}
-
 async function main() {
   mkdirSync(resolve(PUBLIC, 'icons'), { recursive: true });
-  const logo = tidySvg(readFileSync(resolve(SRC, 'healthwatch_healthwatch-logo.svg'), 'utf8'));
   const fav = solidFavicon(tidySvg(readFileSync(resolve(SRC, 'healthwatch_favicon.svg'), 'utf8')));
   writeFileSync(resolve(PUBLIC, 'favicon.svg'), fav);
 
@@ -141,10 +106,7 @@ async function main() {
   await png(tile(fav, 512)).toFile(resolve(PUBLIC, 'icons', 'icon-512.png'));
   // Maskable: launchers may crop to a circle of 80% diameter, so the mark sits well inside it.
   await png(tile(fav, 512, 0.8, MARK_RED)).toFile(resolve(PUBLIC, 'icons', 'icon-maskable-512.png'));
-
-  await png(og(logo, OG_COPY.en)).toFile(resolve(PUBLIC, 'og.png'));
-  await png(og(logo, OG_COPY.fil)).toFile(resolve(PUBLIC, 'og-fil.png'));
-  console.log('Icons and sharing images written to public/');
+  console.log('Icons written to public/');
 }
 
 main().catch(err => {
