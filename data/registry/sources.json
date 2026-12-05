@@ -236,6 +236,35 @@
       "access": "NDHS indicators reach HealthWatch through the PSA (SDG Goal 3 tables).",
       "status": "reference",
       "via": "psa-openstat"
+    },
+    {
+      "id": "bettergov-budget",
+      "name": "BetterGov Budget (People’s Budget Coalition × BetterGov.PH)",
+      "acronym": "BetterGov Budget",
+      "type": "civil-society",
+      "url": "https://budget.bettergov.ph/",
+      "offers": "An independent, citizen-reviewed reading of the national budget: the GAA 2020–2026, the FY2027 NEP, the House bill (HB 10858) and the Senate committee report, line by line, including the DOH Health Facilities Enhancement Program by facility.",
+      "access": "CSV, JSON and Parquet downloads, a public API and an MCP server, under CC BY 4.0 (credit People’s Budget Coalition × BetterGov.PH). Use is subject to its Terms of Service.",
+      "status": "ingested"
+    },
+    {
+      "id": "senate",
+      "name": "Senate of the Philippines, Committee on Finance",
+      "acronym": "Senate",
+      "type": "national-government",
+      "url": "https://web.senate.gov.ph/",
+      "offers": "The committee report on the General Appropriations Bill, with its line-by-line amendments and annexes.",
+      "access": "Committee report PDFs.",
+      "status": "ingested"
+    },
+    {
+      "id": "hfep-explorer-2027",
+      "name": "HFEP 2027 Facilities Explorer & Validator",
+      "type": "open-data",
+      "url": "https://hfep.simple-systems.dev/",
+      "offers": "A reviewer’s workbench comparing HFEP 2027 amounts in the NEP, the House bill and the Senate, built from a spreadsheet (“HFEP 2027 NEP VS GAB.xlsx”) and the Senate Annex A-2.",
+      "access": "Website and a public GitHub repository without a licence. HealthWatch uses it only to cross-check the BetterGov figures and publishes nothing from it.",
+      "status": "reference"
     }
   ]
 }

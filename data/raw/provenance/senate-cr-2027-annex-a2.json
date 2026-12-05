@@ -1,0 +1,11 @@
+{
+  "datasetId": "senate-cr-2027-annex-a2",
+  "file": "files/senate-cr-2027-annex-a2.pdf",
+  "url": "https://budget-assets.bettergov.ph/senate/2027/pdf/senate-cr-annex-a2.pdf",
+  "method": "GET",
+  "retrievedAt": "2026-12-05T12:37:47.140Z",
+  "sha256": "87ff59ac9f0fbd8ec541252370918bc45080b9977d0ca2261bb745229ef5e5dd",
+  "bytes": 243282,
+  "records": null,
+  "sourceLastUpdated": null
+}

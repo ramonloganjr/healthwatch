@@ -17,11 +17,12 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { unzipSync } from 'fflate';
+import { buildHfep, FUNDING_CSV_HEADER } from './lib/hfep.ts';
 import { parquetWriteBuffer } from 'hyparquet-writer';
 import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import { cells, cleanNotes, decodePx, parsePx, symbolMeanings, type PxFile, type PxValue } from './lib/px.ts';
-import { OUT_DIR, RAW_DIR, ROOT, readJson, registry, writeBytes, writeJson, writeText } from './lib/io.ts';
+import { OUT_DIR, RAW_DIR, ROOT, readJson, registry, sha256, writeBytes, writeJson, writeText } from './lib/io.ts';
 import { cleanLabel, depth, resolveGeoLabels, slugify, splitGeoAndGroups, type GeoMatch } from './lib/geo.ts';
 import { writeXlsx, type Cell } from './lib/xlsx.ts';
 import { WHO_STANDARD_POPULATION, directStandardise } from '../src/lib/stats.ts';
@@ -30,6 +31,7 @@ import type {
   Coverage,
   Dataset,
   Flag,
+  FundingData,
   Indicator,
   License,
   Observation,
@@ -39,7 +41,7 @@ import type {
   Status,
 } from '../src/lib/types.ts';
 
-const DATA_VERSION = '1.0.2';
+const DATA_VERSION = '1.1.0';
 const generatedAt = new Date().toISOString();
 const GEN_DIR = resolve(ROOT, 'src', 'generated');
 
@@ -121,6 +123,13 @@ const LICENSES: Record<License, { name: string; url: string | null; bulk: boolea
     bulk: true,
     note: 'WHO data: non-commercial reuse with attribution, under the same licence.',
   },
+  'cc-by-4.0-pbc': {
+    name: 'Creative Commons Attribution 4.0',
+    url: 'https://creativecommons.org/licenses/by/4.0/',
+    bulk: true,
+    note: 'BetterGov Budget data: reuse with attribution to the People’s Budget Coalition × BetterGov.PH, keeping its disclaimers. Use of BetterGov Budget is subject to its Terms of Service.',
+  },
+  'public-record': { name: 'Official government document (public record)', url: null, bulk: true, note: 'An official document of the Senate of the Philippines, archived as published.' },
   'cc-by-igo': { name: 'Creative Commons Attribution 3.0 IGO', url: 'https://creativecommons.org/licenses/by/3.0/igo/', bulk: true, note: 'Boundaries: reuse with attribution to NAMRIA, the PSA and UN OCHA.' },
   unverified: {
     name: 'Licence not stated by the publisher',
@@ -144,6 +153,8 @@ const ORIGINATORS: Record<string, string> = {
   namria: 'National Mapping and Resource Information Authority',
   opendengue: 'OpenDengue (London School of Hygiene & Tropical Medicine)',
   'ocha-cod-ab': 'UN OCHA Common Operational Datasets',
+  'bettergov-budget': 'People’s Budget Coalition × BetterGov.PH (BetterGov Budget)',
+  senate: 'Senate of the Philippines, Committee on Finance',
 };
 
 // ---------------------------------------------------------------------- state
@@ -168,6 +179,45 @@ function skip(dataset: string, label: string, reason: string) {
     return;
   }
   if (!skipped.some(s => s.dataset === dataset && s.label === label)) skipped.push({ dataset, label, reason });
+}
+
+let funding: FundingData | null = null;
+
+/** HFEP 2027 by facility (scripts/lib/hfep.ts): BetterGov's dataset, checked against the official documents' totals. */
+function hfep() {
+  const d = datasetsById.get('bettergov-hfep-2027')! as typeof datasetList[number] & { publishedSha256?: string };
+  const prov = provenance(d.id);
+  const bytes = readFileSync(resolve(RAW_DIR, prov.file));
+  if (sha256(bytes) !== prov.sha256) throw new Error(`${d.id}: archived file does not match its provenance record`);
+  if (d.publishedSha256 && prov.sha256 !== d.publishedSha256) throw new Error(`${d.id}: archived file is not the one BetterGov published (${d.publishedSha256})`);
+  const dir = d.member!.split('/')[0]!;
+  const files = unzipSync(bytes, { filter: f => f.name === d.member || f.name === `${dir}/manifest.json` });
+  const csv = files[d.member!];
+  const manifestBytes = files[`${dir}/manifest.json`];
+  if (!csv || !manifestBytes) throw new Error(`${d.id}: projects file or manifest missing from the archive`);
+  const manifest = JSON.parse(new TextDecoder().decode(manifestBytes)) as { built_at?: string; source_commit?: string; under_citizen_review?: boolean; files?: { file: string; sha256: string }[] };
+  const listed = manifest.files?.find(f => f.file === d.member!.split('/').pop());
+  if (!listed || listed.sha256 !== sha256(csv)) throw new Error(`${d.id}: the projects file does not match the SHA-256 in BetterGov's manifest`);
+  const annex = provenance('senate-cr-2027-annex-a2');
+  const annexEntry = datasetsById.get('senate-cr-2027-annex-a2')! as typeof datasetList[number] & { publishedSha256?: string };
+  if (annexEntry.publishedSha256 && annex.sha256 !== annexEntry.publishedSha256) throw new Error('senate-cr-2027-annex-a2: archived PDF is not the published one');
+  const { data, issues: found } = buildHfep({
+    csv: new TextDecoder().decode(csv),
+    regionCode: short => regionsReg.regions.find(r => r.short === short)?.psgc,
+    datasets: [d.id, 'senate-cr-2027-annex-a2'],
+    sourceBuiltAt: manifest.built_at ?? null,
+    sourceCommit: manifest.source_commit ?? null,
+    underCitizenReview: manifest.under_citizen_review !== false,
+    annexSha256: annex.sha256,
+  });
+  for (const i of found) issue(i);
+  funding = data;
+  meta.set(d.id, {
+    sourceLine: `People’s Budget Coalition × BetterGov.PH. BetterGov Budget: FY2027 Senate committee report on HB 10858, projects (Health Facilities Enhancement Program rows)${manifest.built_at ? `, built ${manifest.built_at.slice(0, 10)}` : ''}. CC BY 4.0.`,
+  });
+  meta.set('senate-cr-2027-annex-a2', {
+    sourceLine: 'Senate of the Philippines, Committee on Finance. Committee Report on House Bill No. 10858 (FY 2027 General Appropriations Bill), Annex A-2: DOH Health Facilities Enhancement Program (HFEP).',
+  });
 }
 
 function provenance(id: string): Provenance {
@@ -1228,6 +1278,7 @@ function main() {
   worldBank();
   who();
   openDengue();
+  hfep();
   derive();
   knownIssues();
 
@@ -1500,7 +1551,20 @@ function main() {
       sources: '/data/v1/sources.json',
     },
   };
-  writeJson(resolve(OUT_DIR, 'manifest.json'), manifest);
+  // HFEP funding: one row per facility component, every version of the budget side by side.
+  if (!funding) throw new Error('HFEP funding was not built');
+  const regionShort = new Map(regionsReg.regions.map(r => [r.psgc, r.short]));
+  const fundingRows = funding.rows.map(r => [
+    r.id, r.facility, r.component, r.category, r.region, regionShort.get(r.region) ?? r.region, r.province ?? '', r.nep, r.house, r.senate,
+    r.senate !== null ? r.senate - (r.house ?? 0) : null, r.senate !== null ? r.senate - (r.nep ?? 0) : null,
+    r.status, r.insertedByHouse, r.refs.nep?.url ?? '', r.refs.house?.url ?? '', r.refs.senate?.url ?? '', r.bettergovUrl, r.check ?? '', r.correction ?? '',
+  ]);
+  writeText(resolve(OUT_DIR, 'funding', 'hfep-2027.csv'), [FUNDING_CSV_HEADER.join(','), ...fundingRows.map(r => r.map(csvCell).join(','))].join('\n') + '\n');
+  writeJson(resolve(OUT_DIR, 'funding', 'hfep-2027.json'), {
+    notice: 'Budget allocations in three versions of the FY2027 budget (NEP, House bill, Senate committee report), not spending. The versions are compared, never added. Data: People’s Budget Coalition × BetterGov.PH (CC BY 4.0), under citizen review; checked by HealthWatch against the totals printed in the official documents.',
+    ...funding,
+  }, false);
+  writeJson(resolve(OUT_DIR, 'manifest.json'), { ...manifest, files: { ...manifest.files, funding: { csv: '/data/v1/funding/hfep-2027.csv', json: '/data/v1/funding/hfep-2027.json' } } });
 
   // Bundle for static page generation (everything, including attributed rows).
   writeJson(
@@ -1518,6 +1582,7 @@ function main() {
       originators: ORIGINATORS,
       observations: published,
       quality: { counts: quality.counts, issues, skipped, disagreements: reconciliations.filter(r => !r.agree) },
+      funding,
     },
     false
   );

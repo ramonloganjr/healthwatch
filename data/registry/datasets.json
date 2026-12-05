@@ -1193,6 +1193,43 @@
       "frequency": "quarterly",
       "license": "cc-by-igo",
       "webUrl": "https://github.com/faeldon/philippines-json-maps/releases/tag/2023-4q"
+    },
+    {
+      "id": "bettergov-hfep-2027",
+      "kind": "zip-csv",
+      "url": "https://budget-assets.bettergov.ph/senate/2027/downloads/senate-2027-dataset.zip",
+      "member": "senate-2027-dataset/senate-2027-projects.csv",
+      "filter": {
+        "column": "program",
+        "equals": "hfep"
+      },
+      "publishedSha256": "8352ac49b28984789a5252696d76d6d54bfa3f5f1090cfdeea3421fde84ff88d",
+      "title": "FY2027 Health Facilities Enhancement Program by facility: NEP, House bill and Senate committee report (BetterGov Budget, HFEP rows of the Senate committee report dataset)",
+      "publisher": "bettergov-budget",
+      "originator": "bettergov-budget",
+      "originSystem": "Compiled by BetterGov Budget (People’s Budget Coalition × BetterGov.PH) from the FY2027 National Expenditure Program (DBM), House Bill 10858 as printed for third reading (House of Representatives) and the Senate Committee on Finance report on HB 10858, Annex A-2",
+      "theme": "funding",
+      "estimateType": "budget",
+      "geography": "facility",
+      "frequency": "budget cycle",
+      "license": "cc-by-4.0-pbc",
+      "webUrl": "https://budget.bettergov.ph/senate/2027/hfep"
+    },
+    {
+      "id": "senate-cr-2027-annex-a2",
+      "kind": "file",
+      "url": "https://budget-assets.bettergov.ph/senate/2027/pdf/senate-cr-annex-a2.pdf",
+      "publishedSha256": "87ff59ac9f0fbd8ec541252370918bc45080b9977d0ca2261bb745229ef5e5dd",
+      "title": "Annex A-2: DOH Health Facilities Enhancement Program (HFEP), Senate Committee on Finance report on House Bill No. 10858 (FY 2027 GAB)",
+      "publisher": "senate",
+      "originator": "senate",
+      "originSystem": "Senate Committee on Finance, prepared by the Legislative Budget Research and Monitoring Office (LBRMO), 19 November 2026; born-digital PDF as published by BetterGov Budget, whose SHA-256 matches the copy its pipeline read",
+      "theme": "funding",
+      "estimateType": "budget",
+      "geography": "facility",
+      "frequency": "budget cycle",
+      "license": "public-record",
+      "webUrl": "https://budget.bettergov.ph/senate/2027/sources"
     }
   ]
 }

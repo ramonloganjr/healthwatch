@@ -29,6 +29,8 @@ export interface DatasetEntry {
   country?: string;
   url?: string;
   member?: string;
+  /** SHA-256 the publisher states for this file; a download that differs is refused. */
+  publishedSha256?: string;
 }
 
 interface Fetched {
@@ -85,6 +87,11 @@ async function ingestZipCsv(d: DatasetEntry): Promise<Fetched> {
 async function ingestFile(d: DatasetEntry): Promise<Fetched> {
   const res = await fetchWithRetry(d.url!);
   const bytes = new Uint8Array(await res.arrayBuffer());
+  // Documents are archived as published; anything else must be JSON.
+  if (/\.pdf$/i.test(d.url!)) {
+    if (new TextDecoder().decode(bytes.slice(0, 5)) !== '%PDF-') throw new Error('Not a PDF');
+    return { url: d.url!, method: 'GET', bytes, file: `files/${d.id}.pdf`, records: null, lastUpdated: null };
+  }
   JSON.parse(new TextDecoder().decode(bytes));
   return { url: d.url!, method: 'GET', bytes, file: `files/${d.id}.json`, records: null, lastUpdated: null };
 }
@@ -109,6 +116,7 @@ async function main() {
       const r = await INGEST[d.kind](d);
       const provPath = resolve(RAW_DIR, 'provenance', `${d.id}.json`);
       const hash = sha256(r.bytes);
+      if (d.publishedSha256 && hash !== d.publishedSha256) throw new Error(`SHA-256 ${hash} differs from the publisher's ${d.publishedSha256}: the file changed upstream; check it, then update publishedSha256`);
       // Unchanged source: keep the existing record, so a scheduled refresh
       // produces no diff (and no pull request) unless the data changed.
       if (existsSync(provPath) && readJson<{ sha256: string }>(provPath).sha256 === hash) {

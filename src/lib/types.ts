@@ -54,7 +54,7 @@ export type Measure = 'count' | 'rate' | 'ratio' | 'percent' | 'years' | 'index'
  * administrative records, sample surveys, censuses, models, projections and
  * national accounts answer different questions with different error.
  */
-export type EstimateType = 'administrative' | 'survey' | 'census' | 'modelled' | 'projection' | 'accounts' | 'derived' | 'mixed';
+export type EstimateType = 'administrative' | 'survey' | 'census' | 'modelled' | 'projection' | 'accounts' | 'derived' | 'mixed' | 'budget';
 
 export type Topic =
   | 'mortality'
@@ -131,7 +131,7 @@ export interface Region {
   note?: string;
 }
 
-export type License = 'psa-terms' | 'cc-by-4.0' | 'cc-by-nc-sa-3.0-igo' | 'cc-by-igo' | 'unverified';
+export type License = 'psa-terms' | 'cc-by-4.0' | 'cc-by-4.0-pbc' | 'public-record' | 'cc-by-nc-sa-3.0-igo' | 'cc-by-igo' | 'unverified';
 
 export interface Dataset {
   id: string;
@@ -267,5 +267,79 @@ export interface SiteData {
     skipped: { dataset: string; label: string; reason: string }[];
     disagreements: unknown[];
   };
+  /** Budget allocations for health facilities (not observations: one row per facility component and budget version). */
+  funding: FundingData;
+}
+
+// ------------------------------------------------------------- funding
+
+/** Versions of one budget, in order. They are compared, never added together. */
+export type FundingStage = 'nep' | 'house' | 'senate';
+export type FundingComponent = 'infrastructure' | 'medical_equipment' | 'motor_vehicle';
+/** What the Senate committee report does to a House bill row (BetterGov's classification). */
+export type FundingStatus = 'unchanged' | 'cut' | 'reduced' | 'raised' | 'added' | 'restored' | 'nep_only';
+
+export interface FundingPageRef {
+  doc: string;
+  page: number;
+  url: string;
+}
+
+/** One facility component (infrastructure, equipment or a vehicle) in each version of the budget, in pesos. */
+export interface FundingRow {
+  id: string;
+  facility: string;
+  /** Same facility across components: region + normalised name. */
+  facilityKey: string;
+  component: FundingComponent;
+  /** HFEP program line, as printed ("2. LGU Hospitals"). */
+  category: string;
+  region: string;
+  province: string | null;
+  /** null: this version has no such line (never zero). */
+  nep: number | null;
+  house: number | null;
+  senate: number | null;
+  status: FundingStatus;
+  /** In the House bill with no NEP line. */
+  insertedByHouse: boolean;
+  /** The Senate gives the facility a revised name. */
+  renamed: boolean;
+  /** How BetterGov paired a Senate row with the House bill, and what it says to check. */
+  match: string | null;
+  check: string | null;
+  refs: Partial<Record<FundingStage, FundingPageRef>>;
+  bettergovUrl: string;
+  /** A label HealthWatch corrected, with the evidence. Amounts are never changed. */
+  correction?: string;
+}
+
+export interface FundingTotals {
+  total: number;
+  byComponent: Record<FundingComponent, number>;
+}
+
+export interface FundingCheck {
+  check: string;
+  stage: FundingStage;
+  component: FundingComponent | 'total';
+  printed: number;
+  rows: number;
+  ok: boolean;
+  note?: string;
+}
+
+export interface FundingData {
+  program: 'hfep';
+  fiscalYear: string;
+  datasets: string[];
+  /** When BetterGov built its dataset, and from which commit. */
+  sourceBuiltAt: string | null;
+  sourceCommit: string | null;
+  underCitizenReview: boolean;
+  totals: Record<FundingStage, FundingTotals>;
+  checks: FundingCheck[];
+  rows: FundingRow[];
+  documents: { stage: FundingStage; doc: string; title: string; url: string; sha256?: string }[];
 }
 

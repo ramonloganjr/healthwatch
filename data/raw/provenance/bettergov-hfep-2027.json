@@ -1,0 +1,11 @@
+{
+  "datasetId": "bettergov-hfep-2027",
+  "file": "files/bettergov-hfep-2027.zip",
+  "url": "https://budget-assets.bettergov.ph/senate/2027/downloads/senate-2027-dataset.zip",
+  "method": "GET",
+  "retrievedAt": "2026-12-05T12:37:46.545Z",
+  "sha256": "8352ac49b28984789a5252696d76d6d54bfa3f5f1090cfdeea3421fde84ff88d",
+  "bytes": 1524143,
+  "records": 20836,
+  "sourceLastUpdated": null
+}
