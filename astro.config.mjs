@@ -28,7 +28,6 @@ export default defineConfig({
       filter: page => !/\/(offline|404)\/?$/.test(new URL(page).pathname),
       i18n: { defaultLocale: DEFAULT_LANG, locales: LANG_TAG },
       changefreq: 'weekly',
-      lastmod: new Date(),
     }),
     AstroPWAIntegration({
       registerType: 'autoUpdate',
@@ -40,28 +39,31 @@ export default defineConfig({
         // offline pages and the map: everything else is cached when first
         // opened, so installing stays light on slow and metered connections.
         globPatterns: [
-          '_astro/*.{js,css}',
+          '_astro/*.{js,css,svg}',
           '_astro/*-latin-wght-normal.*.woff2',
           'favicon.svg',
           'favicon.ico',
           'icons/icon-192.png',
           'index.html',
-          '{overview,offline}/index.html',
+          '{overview,offline,fil,fil/offline}/index.html',
           'geo/regions.topo.json',
         ],
         navigateFallback: null,
         runtimeCaching: [
-          {
-            // Pages only: the live API and MCP endpoints are never cached by the service worker.
-            urlPattern: ({ request, url }) => request.mode === 'navigate' && !/^\/(api|mcp)(\/|$)/.test(url.pathname),
-            handler: 'NetworkFirst',
+          // The match functions are serialized into the worker and must be self-contained.
+          .../** @type {{ match: (o: { request: Request, url: URL }) => boolean, fallback: string }[]} */ ([
+            { match: ({ request, url }) => request.mode === 'navigate' && /^\/fil(?:\/|$)/.test(url.pathname), fallback: '/fil/offline/' },
+            { match: ({ request, url }) => request.mode === 'navigate' && !/^\/(fil|api|mcp)(\/|$)/.test(url.pathname), fallback: '/offline/' },
+          ]).map(({ match, fallback }) => ({
+            urlPattern: match,
+            handler: /** @type {const} */ ('NetworkFirst'),
             options: {
               cacheName: 'pages',
               networkTimeoutSeconds: 4,
               expiration: { maxEntries: 200 },
-              precacheFallback: { fallbackURL: '/offline/' },
+              precacheFallback: { fallbackURL: fallback },
             },
-          },
+          })),
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/_astro/') || url.pathname.startsWith('/icons/'),
             handler: 'CacheFirst',

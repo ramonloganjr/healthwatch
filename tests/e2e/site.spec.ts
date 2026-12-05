@@ -14,6 +14,7 @@ test('search opens with the keyboard and goes to a result', async ({ page }) => 
   await expect(page.getByRole('option').first()).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/dengue/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dengue');
 });
 
 test('language switch keeps the page', async ({ page }) => {
@@ -57,6 +58,25 @@ test('the service worker registers', async ({ page }) => {
     return !!reg.active;
   });
   expect(ok).toBe(true);
+});
+
+test('uncached pages show the offline fallback in the requested language with its logos', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  for (const [path, title, lang] of [
+    ['/conditions/dengue/', 'You are offline', 'en'],
+    ['/fil/conditions/dengue/', 'Offline ka', 'fil'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('h1')).toHaveText(title);
+    for (const logo of await page.locator('header img:visible, footer img:visible').all()) {
+      await logo.scrollIntoViewIfNeeded();
+      await expect.poll(() => logo.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    }
+  }
 });
 
 test('the author is credited in metadata only', async ({ page }) => {
