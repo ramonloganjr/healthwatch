@@ -1,0 +1,68 @@
+# Changelog
+
+All notable changes to HealthWatch: the site, the API and MCP server, and the data. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the API follows semantic versioning within `/api/v1/`, and the data bundle carries its own version (`data_version` in every API response).
+
+Data revisions (a published figure that changed because the source revised it, or because we corrected a mistake) are listed under **Data**, with the indicator, area and period.
+
+## [Unreleased]
+
+### Added
+
+- Home page: the top five communicable and top five non-communicable causes of death in the latest year of registered deaths (2024), ranked by deaths or by age-standardised death rate. Each disease shows its deaths, share of all deaths, change since the previous year, crude and age-standardised rates with 95% intervals, its trend, a regional map, and related figures from other sources (cases, incidence, prevalence) with their own period and source. The ranking method, the causes in each group and those left out (sepsis, residual groups, ill-defined causes) are stated beside it; ranks 1–10 are in a table. The two lists are also in `llms.txt`, `llms-full.txt` and the page's structured data.
+- `tests/diseases.test.ts`: every dashboard figure equals its source observation, and the ranking reproduces the PSA's own order of leading causes for the year both tables cover. `tests/query.test.ts`: the cause hierarchy (sub-causes under their cause; no level smaller than the rows under it).
+- API and MCP: `/mortality` rows carry `parent`, and `level` can be `subcause` (land, water, air and other transport accidents under transport accidents; COVID-19 virus identified or not under COVID-19). Sub-causes are returned only with `level=all`. `chapter` is always the ICD-10 chapter or special code at the top.
+
+### Changed
+
+- Square-edged design language across the site: no rounded corners on cards, buttons, inputs, selects, checkboxes, menus, dialogs, badges, tooltips or chart marks. Shared component classes (`hw-btn`, `hw-seg`, `hw-badge`, `hw-toolbar`, `hw-label`, `hw-tip`, `hw-popover`) give every control the same dimensions and states.
+- One type scale (12–30 px plus fluid display sizes) and sentence-case labels; JetBrains Mono only for code and identifiers.
+- Contrast: darker fourth-level ink in both themes; a new control-border colour that meets 3:1 on every surface; text on treemap tiles uses per-series inks with 4.5:1 or more.
+- Charts: bars grow from the baseline, points scale in and lines draw once when a chart first scrolls into view; after that, changing a filter, sort or view moves marks to their new place instead of redrawing. Bars, points and rows move by transform and opacity; nothing moves under reduced-motion, and the server render is the final state. In the larger charts (ranked bars, maps, heatmaps, trends, treemaps, ridgelines, weekly cases) hovering moves one highlight instead of re-rendering every mark.
+- Charts on narrow screens: fewer axis ticks on bar charts, scatter axis titles fit the plot, small-multiple axis text no smaller than 11 px.
+- Menus, the search dialog and the disclaimer are solid surfaces; only the sticky navigation bar is translucent.
+- Footer: "A project of" is now followed by the official BetterGov.PH logo (from `branding/`, unaltered) instead of the name in text, linking to bettergov.ph in a new tab.
+
+### Fixed
+
+- The header scrolled sideways on 320–400 px screens; the menu button is now icon-only there (its label stays available to screen readers).
+- Select boxes drew their chevron over the selected value.
+- Form fields on small screens use 17 px text, so iOS no longer zooms the page when a field takes focus.
+- The search field now shows a focus indicator.
+- Repeated interval note under the disease-comparison chart.
+- Transport deaths were counted twice in the Mortality page's treemap, and transport sub-causes (and the two COVID-19 sub-codes) were listed beside the cause they belong to in `/api/v1/mortality?level=cause`, the MCP `get_mortality_statistics` tool, regional leading-cause lists and region profiles.
+- The disclaimer dialog drew its logo at the default height instead of the smaller one it asks for.
+- On Filipino pages, the English names and descriptions at the top of condition, indicator and dataset pages are marked as English, so screen readers pronounce them correctly.
+
+### Removed
+
+- 29 interface strings that no page used, from both languages.
+
+### Data
+
+- Causes of death (`deaths_by_cause`, `cause_death_rate`, `age_standardized_death_rate`): each cause is now filed under its immediate parent in the ICD-10 Mortality Tabulation List 1. Land, water, air and other transport accidents (1-096a–d) are under transport accidents (1-096), and COVID-19 virus identified and not identified are under COVID-19 (U07.1–U07.2) rather than the row above it. Meningitis (1-059) has its ICD-10 codes (G00, G03) in its own field instead of its name. This changes grouping and labels only; the last of these fixes changed no published value.
+
+### Added
+
+- `tests/design-system.test.ts`: rejects rounded corners, off-scale type sizes and chart motion outside the reduced-motion guard.
+
+## [1.0.0] - 2026-12-05
+
+First public release.
+
+### Added
+
+- Static site in English and Filipino: national overview, disease surveillance, infectious diseases, non-communicable diseases, mortality, healthcare capacity, 18 regional profiles, map explorer, historical trends, disease comparison, indicator, condition and dataset pages, open data, developer portal, methodology, sources, research, about, FAQ, privacy, terms, accessibility and disclaimer.
+- First-visit medical and data disclaimer, also available from every footer and at /disclaimer/.
+- Charts with data tables, source lines, kind-of-figure badges, downloads and keyboard access; light and dark themes; offline use of previously visited pages (PWA).
+- Data pipeline: archived sources with SHA-256 provenance, validation, cross-table reconciliation and a published quality report.
+- Computed figures: age-standardised death rates (WHO World Standard Population) with 95% intervals, cause-specific death rates, and hospital beds per 10,000.
+- Open data in CSV, JSON, Excel, Parquet and GeoJSON.
+- REST API `/api/v1/` (OpenAPI 3.1) and a read-only MCP server at `/mcp` with 11 tools, 3 resources and a citation prompt.
+- `llms.txt` and `llms-full.txt`; structured data (schema.org) on every page.
+- Tests: statistics, data integrity, API contract, MCP interoperability, disclaimer wording, i18n, end-to-end, accessibility (axe, both themes) and responsive layout; post-build site audit.
+
+### Data
+
+- Data version 1.0.0: 98 indicators, 36,544 observations, 80 source datasets (see docs/source-registry.md).
+- SDG 3.5.2 (alcohol consumption) is not published: the source table's figures do not match its indicator definition (see docs/audits/data-quality.md).
+- OpenDengue national dengue counts are shown with citation but excluded from bulk downloads because the licence is not stated.
