@@ -1,0 +1,27 @@
+# build output
+dist/
+.vercel/
+.astro/
+
+# generated from data/raw by `npm run data:build` (never edit by hand)
+public/data/
+public/geo/
+src/generated/
+
+# dependencies
+node_modules/
+
+# logs and local files
+npm-debug.log*
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# test output
+test-results/
+playwright-report/
+coverage/
+
+# local tool and editor settings
+.claude/
