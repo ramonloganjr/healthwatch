@@ -4,7 +4,7 @@ Both are free, read-only and need no key. Both answer from the same query layer 
 
 ## REST API
 
-- Base: `https://healthwatch.bettergov.ph/api/v1/`
+- Base: `https://health.bettergov.ph/api/v1/`
 - Description: OpenAPI 3.1 at `/openapi.json`, generated from `src/lib/api-spec.ts`, which is also what the router validates against.
 
 | Endpoint | Returns |
@@ -58,14 +58,14 @@ Both are free, read-only and need no key. Both answer from the same query layer 
 ### Examples
 
 ```bash
-curl -s "https://healthwatch.bettergov.ph/api/v1/statistics?indicator=under5_mortality_rate&geo=PH,barmm"
-curl -s "https://healthwatch.bettergov.ph/api/v1/mortality?geo=PH&measure=asdr&level=cause"
-curl -s "https://healthwatch.bettergov.ph/api/v1/statistics?indicator=crude_death_rate&geo=PH&format=csv" -o cdr.csv
+curl -s "https://health.bettergov.ph/api/v1/statistics?indicator=under5_mortality_rate&geo=PH,barmm"
+curl -s "https://health.bettergov.ph/api/v1/mortality?geo=PH&measure=asdr&level=cause"
+curl -s "https://health.bettergov.ph/api/v1/statistics?indicator=crude_death_rate&geo=PH&format=csv" -o cdr.csv
 ```
 
 ## MCP server
 
-- Endpoint: `https://healthwatch.bettergov.ph/mcp`, Streamable HTTP, stateless, JSON responses. `GET` from a browser returns a short JSON description.
+- Endpoint: `https://health.bettergov.ph/mcp`, Streamable HTTP, stateless, JSON responses. `GET` from a browser returns a short JSON description.
 - Server instructions tell the assistant to use only figures the tools return, to give period, unit, source and kind of estimate, to report missing values by status, and that HealthWatch is not medical advice.
 
 ### Tools
@@ -97,10 +97,10 @@ Every answer is the API envelope as JSON text, with links made absolute. Bad inp
 ### Connecting
 
 ```bash
-claude mcp add --transport http healthwatch https://healthwatch.bettergov.ph/mcp
+claude mcp add --transport http healthwatch https://health.bettergov.ph/mcp
 ```
 
-Desktop clients that only support local servers can use `npx -y mcp-remote https://healthwatch.bettergov.ph/mcp`. To run the server locally over stdio from this repository: `npm run data:build && npm run mcp:stdio`.
+Desktop clients that only support local servers can use `npx -y mcp-remote https://health.bettergov.ph/mcp`. To run the server locally over stdio from this repository: `npm run data:build && npm run mcp:stdio`.
 
 ## Testing
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://healthwatch.bettergov.ph/">
+<a href="https://health.bettergov.ph/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="branding/healthwatch_healthwatch-logo-footer.svg">
     <img src="branding/healthwatch_healthwatch-logo.svg" alt="HealthWatch" width="420">
@@ -19,7 +19,7 @@ Open, verified Philippine health statistics, with every figure traced to an offi
 [![OpenAPI 3.1](https://img.shields.io/badge/API-OpenAPI%203.1-0b4fd9?style=flat-square&logo=openapiinitiative&logoColor=white)](docs/api-and-mcp.md#rest-api)
 [![MCP server](https://img.shields.io/badge/MCP-server-0b4fd9?style=flat-square&logo=modelcontextprotocol&logoColor=white)](docs/api-and-mcp.md#mcp-server)
 
-[Website](https://healthwatch.bettergov.ph/) · [Filipino](https://healthwatch.bettergov.ph/fil/) · [Open data](https://healthwatch.bettergov.ph/data/) · [API](https://healthwatch.bettergov.ph/developers/) · [Documentation](docs/README.md) · [Report a data issue](https://healthwatch.bettergov.ph/report-issue/)
+[Website](https://health.bettergov.ph/) · [Filipino](https://health.bettergov.ph/fil/) · [Open data](https://health.bettergov.ph/data/) · [API](https://health.bettergov.ph/developers/) · [Documentation](docs/README.md) · [Report a data issue](https://health.bettergov.ph/report-issue/)
 
 </div>
 
@@ -152,7 +152,7 @@ Configuration is optional. Copy [`.env.example`](.env.example) to `.env` to over
 
 | Variable | Used for | Default |
 | --- | --- | --- |
-| `SITE_URL` | Canonical URLs, sitemap, structured data, `llms.txt`, OpenAPI servers | `https://healthwatch.bettergov.ph` |
+| `SITE_URL` | Canonical URLs, sitemap, structured data, `llms.txt`, OpenAPI servers | `https://health.bettergov.ph` |
 | `PUBLIC_REPO_URL` | "Report a data issue" and "View source" links | `https://github.com/ramonloganjr/healthwatch` |
 | `PORT` | `npm run serve` | `4322` |
 
@@ -198,7 +198,7 @@ Any static host can serve `dist/`; the API and MCP handlers run on any JavaScrip
 
 ## REST API
 
-Free, read-only, no key required. Base URL: `https://healthwatch.bettergov.ph/api/v1/`, described by OpenAPI 3.1 at [`/openapi.json`](https://healthwatch.bettergov.ph/openapi.json), with an interactive playground on the [developer page](https://healthwatch.bettergov.ph/developers/).
+Free, read-only, no key required. Base URL: `https://health.bettergov.ph/api/v1/`, described by OpenAPI 3.1 at [`/openapi.json`](https://health.bettergov.ph/openapi.json), with an interactive playground on the [developer page](https://health.bettergov.ph/developers/).
 
 | Endpoint | Returns |
 | --- | --- |
@@ -216,20 +216,20 @@ Free, read-only, no key required. Base URL: `https://healthwatch.bettergov.ph/ap
 | `GET /quality`, `/methodology` | The data quality report; methodology topics |
 
 ```bash
-curl -s "https://healthwatch.bettergov.ph/api/v1/mortality?geo=PH&measure=asdr&level=cause"
+curl -s "https://health.bettergov.ph/api/v1/mortality?geo=PH&measure=asdr&level=cause"
 ```
 
 Every response carries `meta.sources` (dataset, citation, URL, licence, retrieval time) and `meta.notes` (caveats for those figures). Unknown parameters are rejected with a hint; the limit is 120 requests per minute per client address, reported in `X-RateLimit-*` headers; responses are cacheable with ETags; any origin may read. Within `/api/v1/`, fields may be added but never removed or renamed. Full reference: [docs/api-and-mcp.md](docs/api-and-mcp.md).
 
 ## MCP server
 
-A read-only [Model Context Protocol](https://modelcontextprotocol.io/) server at `https://healthwatch.bettergov.ph/mcp` (Streamable HTTP, stateless) lets AI assistants answer from HealthWatch data with sources. Its instructions tell assistants to use only the figures the tools return and to state period, unit, source and kind of estimate.
+A read-only [Model Context Protocol](https://modelcontextprotocol.io/) server at `https://health.bettergov.ph/mcp` (Streamable HTTP, stateless) lets AI assistants answer from HealthWatch data with sources. Its instructions tell assistants to use only the figures the tools return and to state period, unit, source and kind of estimate.
 
 ```bash
-claude mcp add --transport http healthwatch https://healthwatch.bettergov.ph/mcp
+claude mcp add --transport http healthwatch https://health.bettergov.ph/mcp
 ```
 
-Clients that only support local servers can use `npx -y mcp-remote https://healthwatch.bettergov.ph/mcp`; from this repository, `npm run data:build && npm run mcp:stdio` runs it over stdio.
+Clients that only support local servers can use `npx -y mcp-remote https://health.bettergov.ph/mcp`; from this repository, `npm run data:build && npm run mcp:stdio` runs it over stdio.
 
 | Tools (all read-only and idempotent) | |
 | --- | --- |
@@ -255,7 +255,7 @@ Data come from official publishers: PSA OpenSTAT (civil registration and vital s
 - **Derived figures:** cause-specific death rates per 100,000 (registered deaths divided by the census population), age-standardised death rates by direct standardisation to the WHO World Standard Population with Poisson-based 95% intervals, and hospital beds per 10,000 in census years.
 - **Classification:** causes of death follow the WHO ICD-10 Mortality Tabulation List 1, as the PSA tabulates them; areas use PSGC region codes, including the Negros Island Region created in 2024.
 
-Formulas, worked examples and interpretation notes: [docs/methodology.md](docs/methodology.md) and the site's [methodology page](https://healthwatch.bettergov.ph/methodology/).
+Formulas, worked examples and interpretation notes: [docs/methodology.md](docs/methodology.md) and the site's [methodology page](https://health.bettergov.ph/methodology/).
 
 ### Validation
 
@@ -276,7 +276,7 @@ The current results are published in the [data quality report](docs/audits/data-
 - Rates based on fewer than 20 events are flagged as unstable.
 - HealthWatch shows the latest published data with its date; it is not a real-time surveillance system.
 
-To report a figure that does not match its source, use the [Report a data issue](https://healthwatch.bettergov.ph/report-issue/) page or open a [data issue](https://github.com/ramonloganjr/healthwatch/issues/new?template=data-issue.yml). Corrections are recorded in the [changelog](CHANGELOG.md).
+To report a figure that does not match its source, use the [Report a data issue](https://health.bettergov.ph/report-issue/) page or open a [data issue](https://github.com/ramonloganjr/healthwatch/issues/new?template=data-issue.yml). Corrections are recorded in the [changelog](CHANGELOG.md).
 
 ## Quality, accessibility and security
 
@@ -312,7 +312,7 @@ Engineers, data scientists, epidemiologists, researchers, health professionals, 
 
 - **Contribute:** read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md), then open a pull request; the [template](.github/pull_request_template.md) lists the checks to run.
 - **Report a bug or accessibility problem:** open a [bug report](https://github.com/ramonloganjr/healthwatch/issues/new?template=bug.yml).
-- **Report a wrong or missing figure:** use the site's [Report a data issue](https://healthwatch.bettergov.ph/report-issue/) form or open a [data issue](https://github.com/ramonloganjr/healthwatch/issues/new?template=data-issue.yml).
+- **Report a wrong or missing figure:** use the site's [Report a data issue](https://health.bettergov.ph/report-issue/) form or open a [data issue](https://github.com/ramonloganjr/healthwatch/issues/new?template=data-issue.yml).
 - **Report a security vulnerability:** do not open a public issue; follow [SECURITY.md](SECURITY.md) to report it privately.
 
 ## Licences

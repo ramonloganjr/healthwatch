@@ -1,4 +1,5 @@
 ---
+import { SITE_URL_DEFAULT } from '../lib/brand';
 import Base from '../layouts/Base.astro';
 import PageMasthead from '../components/layout/PageMasthead.astro';
 import Section from '../components/ui/Section.astro';
@@ -12,7 +13,7 @@ import { RATE_LIMIT } from '../lib/limits';
 
 const { lang, t, path } = getI18n(Astro.currentLocale);
 const crumbs = [{ label: t('nav.developers'), href: '/developers/' }];
-const origin = (Astro.site?.origin ?? 'https://healthwatch.bettergov.ph').replace(/\/$/, '');
+const origin = (Astro.site?.origin ?? SITE_URL_DEFAULT).replace(/\/$/, '');
 const tags = [...new Set(ENDPOINTS.map(e => e.tag))];
 const mcpUrl = `${origin}${MCP_PATH}`;
 

@@ -26,6 +26,7 @@ import { OUT_DIR, RAW_DIR, ROOT, readJson, registry, sha256, writeBytes, writeJs
 import { cleanLabel, depth, resolveGeoLabels, slugify, splitGeoAndGroups, type GeoMatch } from './lib/geo.ts';
 import { writeXlsx, type Cell } from './lib/xlsx.ts';
 import { WHO_STANDARD_POPULATION, directStandardise } from '../src/lib/stats.ts';
+import { SITE_URL_DEFAULT } from '../src/lib/brand.ts';
 import type {
   Condition,
   Coverage,
@@ -1410,7 +1411,7 @@ function main() {
           ['A missing value is never zero: see the status column (ok, zero, not_available, not_applicable, not_yet_available, suppressed).'],
           ['Flags: preliminary, revised, projection, survey, modelled, derived (computed by HealthWatch; formula on the Indicators sheet), small_numbers, boundary_change.'],
           ['Rows from datasets without a confirmed licence (OpenDengue) are not included in bulk downloads.'],
-          ['Methodology: https://healthwatch.bettergov.ph/methodology/'],
+          [`Methodology: ${process.env.SITE_URL || SITE_URL_DEFAULT}/methodology/`],
         ],
         widths: [120],
       },

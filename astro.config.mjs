@@ -6,10 +6,11 @@ import tailwindcss from '@tailwindcss/vite';
 import { AstroPWAIntegration } from '@vite-pwa/astro';
 import { DEFAULT_LANG, LANG_TAG, LOCALES } from './src/i18n/index.ts';
 import { webManifest } from './src/lib/pwa.ts';
+import { SITE_URL_DEFAULT } from './src/lib/brand.ts';
 
 // Set SITE_URL in the deployment environment so canonical URLs, Open Graph
 // tags, structured data and the sitemap point at the real domain.
-const site = process.env.SITE_URL ?? 'https://healthwatch.bettergov.ph';
+const site = process.env.SITE_URL || SITE_URL_DEFAULT;
 
 export default defineConfig({
   site,

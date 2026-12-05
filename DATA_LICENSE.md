@@ -26,7 +26,7 @@ Because the bulk files mix sources, **the bulk files as a whole are not under a 
 
 ## How to cite HealthWatch
 
-> HealthWatch by BetterGov.PH. *Indicator name*, *area*, *period*. Source: *publisher*, *table*. https://healthwatch.bettergov.ph/indicators/*id*/ (data version *x.y.z*, accessed *date*).
+> HealthWatch by BetterGov.PH. *Indicator name*, *area*, *period*. Source: *publisher*, *table*. https://health.bettergov.ph/indicators/*id*/ (data version *x.y.z*, accessed *date*).
 
 The site's Research page has ready-made citations in Vancouver style and BibTeX.
 

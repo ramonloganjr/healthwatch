@@ -10,7 +10,7 @@
  * (scripts/audit-site.ts fails the build if a page does).
  */
 import '../styles/global.css';
-import ogDefault from '../../branding/og.png?url';
+import ogDefault from '../../branding/og.png';
 import { pwaInfo } from 'virtual:pwa-info';
 import Masthead from '../components/layout/Masthead.astro';
 import Footer from '../components/layout/Footer.astro';
@@ -58,10 +58,10 @@ const consent = { key: DISCLAIMER_STORAGE_KEY, version: DISCLAIMER_VERSION };
 const { lang, t, path } = getI18n(Astro.currentLocale);
 const fullTitle = title === SITE_NAME ? `${SITE_NAME} — ${t('base.titleSuffix')}` : `${title} | ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
-// Default sharing image for every page and both languages: branding/og.png as supplied
-// (1200 × 630 PNG). Imported, so the build serves it under a content-hashed name and
-// platforms that cache link previews by URL pick up a new image when the file changes.
-const share = ogImage ?? { src: ogDefault, width: 1200, height: 630, alt: t('base.ogImageAlt') };
+// Default sharing image for every page and both languages: branding/og.png as supplied.
+// Imported, so the build serves it under a content-hashed name (platforms that cache link
+// previews by URL pick up a new image when the file changes) and reads its real size.
+const share = ogImage ?? { src: ogDefault.src, width: ogDefault.width, height: ogDefault.height, alt: t('base.ogImageAlt') };
 const shareUrl = new URL(share.src, Astro.site).toString();
 const neutral = splitLang(Astro.url.pathname).path;
 const alternates = LOCALES.map(l => ({ lang: l, href: new URL(localizePath(neutral, l), Astro.site).toString() }));

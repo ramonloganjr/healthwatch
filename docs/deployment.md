@@ -22,7 +22,7 @@ See `.env.example`.
 
 | Variable | Used by | Default |
 | --- | --- | --- |
-| `SITE_URL` | canonical URLs, sitemap, JSON-LD, llms.txt, OpenAPI servers, MCP stdio links | `https://healthwatch.bettergov.ph` |
+| `SITE_URL` | canonical URLs, sitemap, JSON-LD, llms.txt, OpenAPI servers, MCP stdio links | `https://health.bettergov.ph` |
 | `PUBLIC_REPO_URL` | "Report a data issue" and "View source" links | `https://github.com/ramonloganjr/healthwatch` |
 | `PORT` | `npm run serve` | `4322` |
 
@@ -40,7 +40,7 @@ Steps:
 
 1. Import the repository in Vercel. The framework preset is Astro; no adapter is needed (the site is static; the API and MCP server are the functions in `api/`).
 2. Set `SITE_URL` and `PUBLIC_REPO_URL` for Production (and Preview if wanted).
-3. Add the domain `healthwatch.bettergov.ph`.
+3. Add the domain `health.bettergov.ph`.
 4. Deploy. Check `/`, `/api/v1/`, `/openapi.json` and `GET /mcp` (which describes the MCP server in JSON).
 
 If you change an inline script (for example the theme or disclaimer bootstrap), run `npm run csp:update` and commit `vercel.json`; otherwise the build stops so a deployment can never ship a policy that blocks its own scripts.

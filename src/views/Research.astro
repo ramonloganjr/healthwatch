@@ -5,7 +5,7 @@ import Section from '../components/ui/Section.astro';
 import { getI18n } from '../i18n';
 import { conditions, organisations, publisherName, site } from '../lib/site';
 import { EXTERNAL_LINK } from '../lib/links';
-import { SITE_NAME } from '../lib/brand';
+import { SITE_NAME, SITE_URL_DEFAULT } from '../lib/brand';
 
 const { t, path } = getI18n(Astro.currentLocale);
 const crumbs = [{ label: t('nav.research'), href: '/research/' }];
@@ -16,7 +16,7 @@ const byPublisher = [...new Set(site.datasets.map(d => d.originator))]
 const factSheets = conditions.filter(c => c.whoFactSheet).map(c => ({ name: c.name, href: c.whoFactSheet! }));
 const reference = organisations.filter(o => o.status === 'reference');
 const year = new Date(site.generatedAt).getFullYear();
-const origin = (Astro.site?.origin ?? 'https://healthwatch.bettergov.ph').replace(/\/$/, '');
+const origin = (Astro.site?.origin ?? SITE_URL_DEFAULT).replace(/\/$/, '');
 const citation = `${SITE_NAME} by BetterGov.PH. Philippine health statistics, open data version ${site.version} [Internet]. ${year}. Available from: ${origin}/`;
 const bibtex = `@misc{healthwatch${year},
   title        = {{HealthWatch}: Philippine health statistics, open data version ${site.version}},

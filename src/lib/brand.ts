@@ -15,7 +15,8 @@
 
 export const SITE_NAME = 'HealthWatch';
 export const TAGLINE = 'Advancing Public Health Through Open Data.';
-export const SITE_URL_DEFAULT = 'https://healthwatch.bettergov.ph';
+/** Production address; deployments set SITE_URL to the same value. */
+export const SITE_URL_DEFAULT = 'https://health.bettergov.ph';
 
 /** The organisation behind the platform, for attribution, links and structured data. */
 export const PUBLISHER = {

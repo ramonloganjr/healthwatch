@@ -7,9 +7,9 @@
 import type { Dataset, Indicator } from './types';
 import { datasets, licenses, organisations, publisherName } from './site';
 import { datasetDownload } from './dataset-download';
-import { PUBLISHER } from './brand';
+import { PUBLISHER, SITE_URL_DEFAULT } from './brand';
 
-const abs = (p: string, site: URL | undefined) => new URL(p, site ?? 'https://healthwatch.bettergov.ph').toString();
+const abs = (p: string, site: URL | undefined) => new URL(p, site ?? SITE_URL_DEFAULT).toString();
 const catalogRef = (site: URL | undefined) => ({ '@id': `${abs('/datasets/', site)}#catalog` });
 
 function span(periods: string[] | undefined): string | undefined {
