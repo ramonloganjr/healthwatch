@@ -64,6 +64,17 @@ describe('MCP server', () => {
     expect(r.isError).toBe(true);
   });
 
+  it('rejects arguments a tool does not take, instead of answering another question', async () => {
+    // compare_disease_rates takes "geos"; "geo" used to be dropped and the national rate returned.
+    const r = await client.callTool({ name: 'compare_disease_rates', arguments: { causes: '1-074', geo: 'ncr' } });
+    expect(r.isError).toBe(true);
+    expect(text(r as { content: unknown })).toMatch(/geo/);
+    const { tools } = await client.listTools();
+    expect(tools.every(t => t.inputSchema.additionalProperties === false)).toBe(true);
+    const ok = await client.callTool({ name: 'compare_disease_rates', arguments: { causes: '1-074', geos: 'ncr' } });
+    expect(JSON.parse(text(ok as { content: unknown })).data.rows[0].geo).toBe('1300000000');
+  });
+
   it('cites figures with absolute links', async () => {
     const r = await client.callTool({ name: 'get_health_indicators', arguments: { id: 'under5_mortality_rate' } });
     expect(JSON.parse(text(r as { content: unknown })).data.page_url).toBe('https://healthwatch.test/indicators/under5_mortality_rate/');

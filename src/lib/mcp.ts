@@ -27,7 +27,9 @@ function shapeOf(t: ToolSpec) {
     s = s.describe(p.description);
     shape[p.name] = p.required ? s : s.optional();
   }
-  return shape;
+  // Strict, like the REST API: an argument the tool does not take (geo for geos,
+  // from on trends) is an error, never silently dropped to answer another question.
+  return z.object(shape).strict();
 }
 
 /** Make relative site links absolute so assistants can cite them. */
