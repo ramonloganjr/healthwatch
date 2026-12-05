@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { acknowledge, watchErrors } from './helpers';
 
-const PAGES = ['/', '/overview/', '/mortality/', '/regions/ncr/', '/explorer/', '/trends/', '/compare/', '/indicators/under5_mortality_rate/', '/conditions/dengue/', '/data/', '/developers/', '/methodology/', '/disclaimer/', '/fil/', '/fil/healthcare-capacity/'];
+const PAGES = ['/', '/overview/', '/mortality/', '/regions/ncr/', '/explorer/', '/trends/', '/compare/', '/indicators/under5_mortality_rate/', '/conditions/dengue/', '/data/', '/developers/', '/methodology/', '/disclaimer/', '/fil/', '/fil/healthcare-capacity/', '/healthcare-capacity/facility-funding/', '/fil/healthcare-capacity/facility-funding/'];
 
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`accessibility (${theme})`, () => {

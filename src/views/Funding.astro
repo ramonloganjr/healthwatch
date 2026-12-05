@@ -1,0 +1,219 @@
+---
+/**
+ * Health facility funding: the DOH Health Facilities Enhancement Program in
+ * three versions of the FY2027 budget. Every figure is a published amount or
+ * a sum of published amounts (src/lib/funding-view.ts checks the bridges
+ * close); the versions are compared, never added.
+ */
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import Notice from '../components/ui/Notice.astro';
+import Stacked from '../components/islands/Stacked';
+import RegionMap from '../components/islands/RegionMap';
+import FundingBridge from '../components/islands/FundingBridge';
+import FundingVersions from '../components/islands/FundingVersions';
+import FundingExplorer from '../components/islands/FundingExplorer';
+import { getI18n, type Key } from '../i18n';
+import { site, regions } from '../lib/site';
+import { mapRegions } from '../lib/charts';
+import { EXTERNAL_LINK } from '../lib/links';
+import { BETTERGOV_CREDIT, BETTERGOV_NO_ALLEGATIONS, BETTERGOV_URL, COMPONENT_LABEL, STATUS_LABEL } from '../lib/funding';
+import { PESOS, byCategory, byComponent, byRegion, componentParts, funding, fundingMeta, houseToSenate, largestChanges, mapLayers, nepToHouse } from '../lib/funding-view';
+import type { FundingStage } from '../lib/types';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [
+  { label: t('nav.capacity'), href: '/healthcare-capacity/' },
+  { label: t('nav.funding'), href: '/healthcare-capacity/facility-funding/' },
+];
+const en = lang === 'en' ? undefined : 'en';
+const peso = (v: number) => `₱${v.toLocaleString('en-US')}`;
+const signed = (v: number) => (v === 0 ? '₱0' : `${v > 0 ? '+' : '−'}₱${Math.abs(v).toLocaleString('en-US')}`);
+const pct = (a: number, b: number) => `${a >= b ? '+' : '−'}${Math.abs(((a - b) / b) * 100).toFixed(1)}%`;
+const T = funding.totals;
+const versions = (['nep', 'house', 'senate'] as FundingStage[]).map(s => ({
+  id: s,
+  label: t(`funding.version.${s}` as Key),
+  about: t(`funding.version.${s}.about` as Key),
+  total: T[s].total,
+  rows: funding.rows.filter(r => (r[s] ?? 0) > 0).length,
+  doc: funding.documents.find(d => d.stage === s),
+}));
+const versionLabels: [string, string, string] = [versions[0]!.label, versions[1]!.label, versions[2]!.label];
+const meta = fundingMeta();
+const nh = nepToHouse();
+const hs = houseToSenate();
+const changes = largestChanges(12);
+const regionShort = new Map(regions.map(r => [r.psgc, r.short]));
+const regionList = regions.filter(r => funding.rows.some(x => x.region === r.psgc)).map(r => ({ code: r.psgc, short: r.short }));
+const datasets = funding.datasets.map(id => site.datasets.find(d => d.id === id)!);
+const builtAt = funding.sourceBuiltAt?.slice(0, 10);
+const jsonLd = [
+  {
+    '@type': 'Dataset',
+    name: 'FY2027 Health Facilities Enhancement Program by facility: NEP, House bill and Senate committee report',
+    description: 'Allocations for each health facility component in three versions of the Philippine FY2027 budget, checked against the official documents.',
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    creator: { '@type': 'Organization', name: BETTERGOV_CREDIT, url: 'https://budget.bettergov.ph/' },
+    temporalCoverage: '2027',
+    spatialCoverage: { '@type': 'Place', name: 'Philippines' },
+    distribution: [
+      { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: new URL('/data/v1/funding/hfep-2027.csv', Astro.site).toString() },
+      { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: new URL('/data/v1/funding/hfep-2027.json', Astro.site).toString() },
+    ],
+  },
+];
+---
+<Base title={t('page.funding.title')} description={t('page.funding.lede')} crumbs={crumbs} jsonLd={jsonLd}>
+  <PageMasthead slot="masthead" eyebrow="Health Facilities Enhancement Program (HFEP)" title={t('page.funding.title')} lede={t('page.funding.lede')} crumbs={crumbs} />
+
+  <Section id="read-first">
+    <Notice tag={t('funding.notice.title')} tone="warn">
+      <p>{t('funding.notice.body')}</p>
+      <p lang="en"><strong>{t('funding.noAllegations')}:</strong> {BETTERGOV_NO_ALLEGATIONS.replace(/^No allegations\.\s*/, '')}</p>
+    </Notice>
+
+    <ol class="m-0 mt-8 grid list-none grid-cols-5 gap-px border border-rule bg-rule p-0 max-xl:grid-cols-3 max-md:grid-cols-1" aria-label="Versions of the FY2027 budget">
+      {versions.map((v, i) => (
+        <li class="flex min-w-0 flex-col bg-surface p-5">
+          <p class="hw-label m-0 text-ink-3">{i + 1}. {v.label}</p>
+          <p class="m-0 mt-2 font-display text-[clamp(24px,2.4vw,30px)] font-bold leading-none tabular-nums text-ink">{peso(v.total)}</p>
+          <p class="m-0 mt-2 text-[13px] text-ink-2">
+            {t('funding.rowsIn', { n: v.rows.toLocaleString('en-US') })}
+            {v.id === 'house' && <span class="block">{t('funding.vsNep', { change: `${signed(T.house.total - T.nep.total)} (${pct(T.house.total, T.nep.total)})` })}</span>}
+            {v.id === 'senate' && <span class="block">{t('funding.vsHouse', { change: `${signed(T.senate.total - T.house.total)} (${pct(T.senate.total, T.house.total)})` })}</span>}
+          </p>
+          <p class="m-0 mt-3 text-[13px] leading-snug text-ink-3">{v.about}</p>
+          {v.doc && (
+            <p class="m-0 mt-auto pt-3 text-[13px]">
+              <a href={v.doc.url} {...EXTERNAL_LINK} lang="en">{v.doc.title}<span class="sr-only"> ({t('common.newTab')})</span></a>
+            </p>
+          )}
+        </li>
+      ))}
+      {(['gaa', 'spending'] as const).map(k => (
+        <li class="flex min-w-0 flex-col bg-paper-2 p-5">
+          <p class="hw-label m-0 text-ink-3">{t(`funding.version.${k}` as Key)}</p>
+          <p class="m-0 mt-2 font-display text-[20px] font-semibold leading-tight text-ink-2">{t('funding.notAvailable')}</p>
+          <p class="m-0 mt-3 text-[13px] leading-snug text-ink-3">{t(`funding.version.${k}.about` as Key)}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section id="components" tint title={t('funding.components.title')} lede={t('funding.components.lede')}>
+    <Stacked client:visible={{ rootMargin: '600px' }} lang={lang} kind="bars" title={t('funding.components.title')} measure={t('funding.measure')} ind={PESOS} parts={componentParts} rows={byComponent()} meta={meta} rowHeader="Version" compactTotals />
+  </Section>
+
+  <Section id="movements" title={t('funding.bridge.houseSenate.title')} lede={t('funding.bridge.houseSenate.lede')}>
+    <div class="grid gap-6">
+      <FundingBridge client:visible={{ rootMargin: '600px' }} lang={lang} title={t('funding.bridge.houseSenate.title')} start={{ label: versions[1]!.label, value: hs.start }} end={{ label: versions[2]!.label, value: hs.end }} steps={hs.steps} meta={meta} notes={t('funding.bridge.houseSenate.note')} file="hfep-2027-house-to-senate" />
+      <FundingBridge client:visible={{ rootMargin: '600px' }} lang={lang} title={t('funding.bridge.nepHouse.title')} subtitle={t('funding.bridge.nepHouse.lede')} start={{ label: versions[0]!.label, value: nh.start }} end={{ label: versions[1]!.label, value: nh.end }} steps={nh.steps} meta={meta} notes={t('funding.bridge.nepHouse.note')} file="hfep-2027-nep-to-house" />
+    </div>
+  </Section>
+
+  <Section id="regions" tint title={t('funding.regions.title')} lede={t('funding.regions.lede')}>
+    <div class="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-6 max-lg:grid-cols-1">
+      <FundingVersions client:visible={{ rootMargin: '600px' }} lang={lang} title={t('funding.regions.title')} rowHeader={t('common.region')} versions={versionLabels} rows={byRegion(lang)} meta={meta} file="hfep-2027-regions" />
+      <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} mode="bubble" title={t('funding.map.title')} measure={t('funding.measure')} regions={mapRegions(lang)} layers={mapLayers()} layerLabel={t('funding.map.version')} boundaryNote={t('funding.map.nirNote')} file="hfep-2027-map" />
+    </div>
+  </Section>
+
+  <Section id="kinds" title={t('funding.categories.title')} lede={t('funding.categories.lede')}>
+    <FundingVersions client:visible={{ rootMargin: '600px' }} lang={lang} title={t('funding.categories.title')} rowHeader="Program line" versions={versionLabels} rows={byCategory()} meta={meta} file="hfep-2027-categories" />
+  </Section>
+
+  <Section id="largest-changes" tint title={t('funding.changes.title')} lede={t('funding.changes.lede')}>
+    <div class="relative overflow-x-auto border border-rule bg-surface" role="region" aria-label={t('funding.changes.title')} tabindex="0">
+      <table class="w-full min-w-[760px] border-collapse text-[14px]">
+        <thead>
+          <tr class="border-b border-rule-strong bg-paper-2 text-left text-[13px] text-ink-2">
+            <th scope="col" class="px-3 py-2 font-semibold">{t('funding.facility')}</th>
+            <th scope="col" class="px-3 py-2 font-semibold">{t('funding.component')}</th>
+            <th scope="col" class="px-3 py-2 text-right font-semibold">{versions[1]!.label}</th>
+            <th scope="col" class="px-3 py-2 text-right font-semibold">{versions[2]!.label}</th>
+            <th scope="col" class="px-3 py-2 text-right font-semibold">{t('funding.changeVsHouse')}</th>
+            <th scope="col" class="px-3 py-2 font-semibold">{t('funding.sources')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {changes.map(r => (
+            <tr class="border-b border-rule align-top last:border-b-0">
+              <th scope="row" class="px-3 py-2.5 text-left font-normal">
+                <span lang={en} class="block font-semibold text-ink">{r.facility}</span>
+                <span class="block text-[13px] text-ink-3">{STATUS_LABEL[r.status]} · {regionShort.get(r.region)}</span>
+              </th>
+              <td class="px-3 py-2.5 text-ink-2">{COMPONENT_LABEL[r.component]}</td>
+              <td class="px-3 py-2.5 text-right tabular-nums">{r.house === null ? <span class="text-ink-3">{t('funding.noLine')}</span> : peso(r.house)}</td>
+              <td class="px-3 py-2.5 text-right font-semibold tabular-nums">{peso(r.senate ?? 0)}</td>
+              <td class="px-3 py-2.5 text-right tabular-nums">{signed((r.senate ?? 0) - (r.house ?? 0))}</td>
+              <td class="px-3 py-2.5 text-[13px]">
+                {r.refs.senate && <a href={r.refs.senate.url} {...EXTERNAL_LINK}>{t('funding.annex')} p. {r.refs.senate.page}<span class="sr-only"> ({t('common.newTab')})</span></a>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Section>
+
+  <Section id="facilities" title={t('funding.explorer.title')} lede={t('funding.explorer.lede')}>
+    <FundingExplorer client:visible={{ rootMargin: '400px' }} lang={lang} src="/data/v1/funding/hfep-2027.json" csvHref="/data/v1/funding/hfep-2027.csv" regions={regionList} />
+  </Section>
+
+  <Section id="checks" tint title={t('funding.checks.title')} lede={t('funding.checks.lede')}>
+    <div class="relative overflow-x-auto border border-rule bg-surface" role="region" aria-label={t('funding.checks.title')} tabindex="0">
+      <table class="w-full min-w-[640px] border-collapse text-[14px]">
+        <thead>
+          <tr class="border-b border-rule-strong bg-paper-2 text-left text-[13px] text-ink-2">
+            <th scope="col" class="px-3 py-2 font-semibold">{t('funding.checks.check')}</th>
+            <th scope="col" class="px-3 py-2 text-right font-semibold">{t('funding.checks.printed')}</th>
+            <th scope="col" class="px-3 py-2 text-right font-semibold">{t('funding.checks.rows')}</th>
+            <th scope="col" class="px-3 py-2 font-semibold">{t('common.status')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {funding.checks.map(c => (
+            <tr class="border-b border-rule align-top last:border-b-0">
+              <th scope="row" class="px-3 py-2 text-left font-normal" lang={en}>{c.check}</th>
+              <td class="px-3 py-2 text-right tabular-nums">{peso(c.printed)}</td>
+              <td class="px-3 py-2 text-right tabular-nums">{peso(c.rows)}</td>
+              <td class="px-3 py-2">{c.ok ? t('funding.checks.ok') : <span><strong>{t('funding.checks.differs')}</strong> ({signed(c.rows - c.printed)})</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-6 max-w-[80ch] space-y-3 text-[15px] text-ink-2" lang={en}>
+      {funding.checks.filter(c => c.note && c.component !== 'total').map(c => <p class="m-0">{c.note} HealthWatch publishes the facility rows, so its NEP total is {peso(T.nep.total)}.</p>)}
+      {funding.rows.filter(r => r.correction && r.component === 'infrastructure').map(r => <p class="m-0">One facility name was corrected: {r.correction} The amounts are unchanged.</p>)}
+      <p class="m-0">The Senate committee report prints only its amendments (Annex A-2); its amount for each facility is the House bill amount plus the amendment, and its total is the House bill total plus the printed grand total of amendments (+₱5,491,400,000).</p>
+    </div>
+  </Section>
+
+  <Section id="sources" title={t('funding.sourcesTitle')}>
+    <div class="max-w-[80ch] space-y-4 text-[15px] text-ink-2" lang={en}>
+      <p class="m-0">
+        Data: <a href={BETTERGOV_URL} {...EXTERNAL_LINK}>BetterGov Budget<span class="sr-only"> ({t('common.newTab')})</span></a>, {BETTERGOV_CREDIT}, the Health Facilities Enhancement Program rows of its Senate committee report dataset{builtAt ? ` (built ${builtAt})` : ''}, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" {...EXTERNAL_LINK}>CC BY 4.0<span class="sr-only"> ({t('common.newTab')})</span></a>. BetterGov Budget is independent and AI-assisted, its figures are reviewed by people and marked as under citizen review, and it is not an official record: where it differs from the official document, the document governs.
+      </p>
+      <p class="m-0">
+        How HealthWatch checked it: the archived file must match the SHA-256 that BetterGov publishes; every row's arithmetic and status must agree with its amounts; and the rows must add up to the totals printed in the official documents. Independently of the build, every NEP, House bill and Senate amount was found, with its facility name and in its column, on the page of the document it cites. Where the documents disagree with each other or with themselves, the difference is shown above, not hidden.
+      </p>
+      <p class="m-0">
+        A second, independent compilation, the <a href="https://hfep.simple-systems.dev/" {...EXTERNAL_LINK}>HFEP 2027 Facilities Explorer<span class="sr-only"> ({t('common.newTab')})</span></a>, was used only to cross-check. It agrees on the NEP and House bill totals; it records the Senate committee's cuts to Dr. Jose N. Rodriguez Memorial Hospital and Valenzuela Medical Center (₱100 million each, printed in parentheses in Annex A-2) as increases. It has no licence, so nothing from it is published here.
+      </p>
+      <ul class="m-0 list-disc space-y-1 pl-5">
+        {datasets.map(d => (
+          <li>
+            <a href={path(`/datasets/${d.id}/`)}>{d.sourceLine ?? d.title}</a>
+            {d.sha256 && <span class="block break-all font-mono text-[12px] text-ink-3">SHA-256 {d.sha256}</span>}
+          </li>
+        ))}
+      </ul>
+      <p class="m-0">
+        Downloads: <a href="/data/v1/funding/hfep-2027.csv" download="">CSV</a>, <a href="/data/v1/funding/hfep-2027.json" download="">JSON</a>. API: <code>/api/v1/funding/hfep</code> and <code>/api/v1/funding/hfep/facilities</code>; MCP tool <code>get_health_facility_funding</code>. <a href={path('/methodology/#funding')}>Method</a>.
+      </p>
+    </div>
+  </Section>
+</Base>

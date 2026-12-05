@@ -13,7 +13,7 @@ import { getI18n, localizePath } from '../i18n';
 import { chartMeta, ind, lite, observations, regions } from '../lib/site';
 import { countryBars, mapLayer, mapRegions, regionPanels, trendSeries } from '../lib/charts';
 
-const { lang, t } = getI18n(Astro.currentLocale);
+const { lang, t, path } = getI18n(Astro.currentLocale);
 const crumbs = [{ label: t('nav.capacity'), href: '/healthcare-capacity/' }];
 
 const hosp = ind('hospitals');
@@ -54,6 +54,12 @@ const scatterPts = regions.map(r => ({ id: r.psgc, label: r.short, href: localiz
       <StatTile id="gov_health_workers" b="midwives" label="Government midwives" />
       <StatTile id="health_expenditure_per_capita" />
     </div>
+  </Section>
+
+  <Section id="funding">
+    <p class="m-0 max-w-[80ch] text-[17px] text-ink-2">
+      <a href={path('/healthcare-capacity/facility-funding/')}>{t('funding.capacityLink')}</a>: {t('page.funding.lede')}
+    </p>
   </Section>
 
   <Section id="hospitals" tint title="Hospitals and beds" lede={hosp.caveat}>

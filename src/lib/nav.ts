@@ -20,6 +20,7 @@ export const NAV: NavGroup[] = [
       { key: 'nav.ncd', href: '/non-communicable-diseases/' },
       { key: 'nav.mortality', href: '/mortality/' },
       { key: 'nav.capacity', href: '/healthcare-capacity/' },
+      { key: 'nav.funding', href: '/healthcare-capacity/facility-funding/' },
       { key: 'nav.conditions', href: '/conditions/' },
     ],
   },

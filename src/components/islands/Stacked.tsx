@@ -13,7 +13,7 @@
 import { useState } from 'react';
 import { getI18n, type Lang } from '../../i18n';
 import type { ChartMeta, IndicatorLite } from '../../lib/types';
-import { compactNumber, formatNumber, formatPeriod } from '../../lib/format';
+import { compactNumber, formatNumber, formatPeriod, formatValue } from '../../lib/format';
 import { isNum, niceTicks, periodStart } from '../../lib/stats';
 import { AXIS, GRID, INK, INK_3, SURFACE, seriesColor } from '../../lib/viz';
 import { ChartFrame, Legend, Segmented, TipRow, TipTitle, Tooltip, barX, cell, fmt, lineStyle, linear, rowY, stagger, useWidth, yearTicks, type TableData } from '../charts/core';
@@ -31,9 +31,11 @@ export interface StackedProps {
   meta?: ChartMeta;
   notes?: string;
   rowHeader: string;
+  /** Short totals beside the bars (₱15.5B); the table and tooltip keep the exact value. */
+  compactTotals?: boolean;
 }
 
-export default function Stacked({ lang, title, subtitle, measure, ind, kind, parts, rows, meta, notes, rowHeader }: StackedProps) {
+export default function Stacked({ lang, title, subtitle, measure, ind, kind, parts, rows, meta, notes, rowHeader, compactTotals = false }: StackedProps) {
   const { t } = getI18n(lang);
   const [ref, width] = useWidth<HTMLDivElement>();
   const [mode, setMode] = useState<'count' | 'share'>('count');
@@ -100,7 +102,7 @@ export default function Stacked({ lang, title, subtitle, measure, ind, kind, par
                   return <rect key={j} className="hw-bar-x" x={0} y={yy + (ROW - BAR) / 2} width={1} height={BAR} fill={colors[j]} style={barX(x0, w, i, x(0))} />;
                 })}
                 <text x={iw + 8} y={yy + ROW / 2} dy="0.32em" fontSize={13} fontWeight={600} fill={INK} className="tabular-nums">
-                  {complete(r) ? (mode === 'share' ? '100%' : fmt(tot, ind, lang)) : '—'}
+                  {complete(r) ? (mode === 'share' ? '100%' : compactTotals ? formatValue(tot, ind, lang, { compact: true }) : fmt(tot, ind, lang)) : '—'}
                 </text>
               </g>
             </g>

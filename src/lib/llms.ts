@@ -12,11 +12,13 @@ import { SITE_NAME, TAGLINE } from './brand';
 import { breakdownLabel, conditions, datasets, defaultBreakdown, freshness, latest, publisherName, site } from './site';
 import { formatPeriod, formatValue } from './format';
 import { diseaseDashboard } from './diseases';
+import { BETTERGOV_CREDIT, FUNDING_NOTES, STATUS_LABEL } from './funding';
 
 const PAGE_KEY: Record<string, string> = {
   '/infectious-diseases/': 'infectious',
   '/non-communicable-diseases/': 'ncd',
   '/healthcare-capacity/': 'capacity',
+  '/healthcare-capacity/facility-funding/': 'funding',
   '/report-issue/': 'report',
 };
 const pageKey = (href: string) => PAGE_KEY[href] ?? href.replace(/\//g, '');
@@ -67,6 +69,27 @@ ${list('ncd')}
 ${t('dd.method.communicable')} ${t('dd.method.ncd')} ${t('dd.method.excluded', { year: d.year, sepsis: d.sepsis === null ? '–' : n(d.sepsis), share: d.illDefinedShare === null ? '–' : n(d.illDefinedShare, 1) })} All ${n(d.total)} deaths registered in ${d.year} are the denominator for shares. Sources: ${sources}.`;
 }
 
+/** HFEP 2027: the three versions' totals and what each step changes, with the rules for quoting them. */
+function hfepFunding(origin: string) {
+  const f = site.funding;
+  const p = (v: number) => `₱${v.toLocaleString('en-US')}`;
+  const T = f.totals;
+  const st = (s: keyof typeof STATUS_LABEL) => {
+    const rs = f.rows.filter(r => r.status === s);
+    return `${STATUS_LABEL[s].toLowerCase()} ${rs.length} (${p(Math.abs(rs.reduce((t, r) => t + (r.senate ?? 0) - (r.house ?? 0), 0)))})`;
+  };
+  return `## Health facility funding, FY2027 budget (HFEP)
+
+From ${origin}/healthcare-capacity/facility-funding/. The Department of Health's Health Facilities Enhancement Program, by facility and component, in three versions of the FY2027 budget. Data: ${BETTERGOV_CREDIT} (BetterGov Budget), CC BY 4.0, under citizen review; checked by HealthWatch against the official documents.
+
+- NEP (the President's proposal): ${p(T.nep.total)} (the NEP prints ${p(f.checks.find(c => c.stage === 'nep' && c.component === 'total')!.printed)}; its own Metro Manila subtotal is ₱140,000 more than its facility rows).
+- House bill (HB 10858, third reading): ${p(T.house.total)}.
+- Senate committee report (House bill plus Annex A-2 amendments of ${p(T.senate.total - T.house.total)}): ${p(T.senate.total)}. Facility components ${st('added')}, ${st('restored')}, ${st('raised')}, ${st('reduced')}, ${st('cut')}.
+- The enacted FY2027 General Appropriations Act and actual releases or spending are not covered.
+
+${FUNDING_NOTES.slice(0, 3).join(' ')} API: ${origin}/api/v1/funding/hfep and ${origin}/api/v1/funding/hfep/facilities; MCP tool get_health_facility_funding.`;
+}
+
 function pages(origin: string) {
   const { t } = getI18n('en');
   return NAV.map(g => [`## ${t(g.key)}`, '', ...g.items.map(i => `- [${t(i.key)}](${origin}${i.href}): ${t(`page.${pageKey(i.href)}.lede` as Key)}`)].join('\n')).join('\n\n');
@@ -83,7 +106,7 @@ const machine = (origin: string) => `## Data, API and MCP
 - [Developer documentation](${origin}/developers/)`;
 
 export function llmsTxt(origin: string): string {
-  return `${INTRO(origin)}\n\n${pages(origin)}\n\n${leading(origin)}\n\n${machine(origin)}\n\n## Optional\n\n- [Full text for language models](${origin}/llms-full.txt): every indicator with its definition and latest national figure, every condition, dataset and method.\n- [Filipino edition](${origin}/fil/)\n- [Sitemap](${origin}/sitemap-index.xml)\n`;
+  return `${INTRO(origin)}\n\n${pages(origin)}\n\n${leading(origin)}\n\n${hfepFunding(origin)}\n\n${machine(origin)}\n\n## Optional\n\n- [Full text for language models](${origin}/llms-full.txt): every indicator with its definition and latest national figure, every condition, dataset and method.\n- [Filipino edition](${origin}/fil/)\n- [Sitemap](${origin}/sitemap-index.xml)\n`;
 }
 
 export function llmsFullTxt(origin: string): string {
@@ -106,5 +129,5 @@ export function llmsFullTxt(origin: string): string {
   const cond = conditions.map(c => `- ${c.name} (ICD-10 ${c.icd10 ?? 'n/a'}${c.icd11 ? `; ICD-11 ${c.icd11}` : ''}): ${c.summary} Data gaps: ${c.gaps} ${origin}/conditions/${c.slug}/`);
   const ds = site.datasets.map(d => `- ${d.title} (${publisherName(d.originator)}; ${d.estimateType}; licence ${site.licenses[d.license]?.name ?? d.license}${d.retrievedAt ? `; retrieved ${d.retrievedAt.slice(0, 10)}` : ''}): ${d.webUrl} — ${origin}/datasets/${d.id}/`);
   const meth = METHODOLOGY.map(m => `### ${m.title}\n\n${m.summary}\n\n${m.body.join('\n\n')}${m.formula ? `\n\nFormula: ${m.formula}` : ''}`);
-  return `${INTRO(origin)}\n\n${leading(origin)}\n\n${machine(origin)}\n\n## Indicators (${site.indicators.length})\n\n${ind.join('\n\n')}\n\n## Diseases and conditions (${conditions.length})\n\n${cond.join('\n')}\n\n## Source datasets (${site.datasets.length})\n\n${ds.join('\n')}\n\n## Methodology\n\n${meth.join('\n\n')}\n`;
+  return `${INTRO(origin)}\n\n${leading(origin)}\n\n${hfepFunding(origin)}\n\n${machine(origin)}\n\n## Indicators (${site.indicators.length})\n\n${ind.join('\n\n')}\n\n## Diseases and conditions (${conditions.length})\n\n${cond.join('\n')}\n\n## Source datasets (${site.datasets.length})\n\n${ds.join('\n')}\n\n## Methodology\n\n${meth.join('\n\n')}\n`;
 }

@@ -59,11 +59,15 @@ export interface RegionMapProps {
   mode?: 'choropleth' | 'bubble';
   height?: number;
   file?: string;
+  /** Label of the layer selector (default "Indicator"). */
+  layerLabel?: string;
+  /** Replaces the default note on the 17-region boundaries, where it does not fit the data. */
+  boundaryNote?: string;
 }
 
 type Topo = Topology<{ regions: GeometryCollection }>;
 
-export default function RegionMap({ lang, title, subtitle, measure, regions, layers, mode = 'choropleth', height: heightProp, file }: RegionMapProps) {
+export default function RegionMap({ lang, title, subtitle, measure, regions, layers, mode = 'choropleth', height: heightProp, file, layerLabel, boundaryNote }: RegionMapProps) {
   const { t } = getI18n(lang);
   const [ref, width] = useWidth<HTMLDivElement>(560);
   const { data: topo, error, retry } = useJson<Topo>('/geo/regions.topo.json');
@@ -173,7 +177,7 @@ export default function RegionMap({ lang, title, subtitle, measure, regions, lay
 
   const controls = (
     <>
-      {layers.length > 1 && <SelectField label={t('chart.select.indicator')} value={layerId} onChange={setLayerId} options={layers.map(l => ({ value: l.id, label: l.label }))} className="min-w-[14rem] max-w-full" />}
+      {layers.length > 1 && <SelectField label={layerLabel ?? t('chart.select.indicator')} value={layerId} onChange={setLayerId} options={layers.map(l => ({ value: l.id, label: l.label }))} className="min-w-[14rem] max-w-full" />}
       {periods.length > 1 && <SelectField label={t('chart.select.period')} value={period} onChange={setPeriod} options={[...periods].reverse().map(p => ({ value: p, label: formatPeriod(p, lang) }))} />}
     </>
   );
@@ -190,7 +194,7 @@ export default function RegionMap({ lang, title, subtitle, measure, regions, lay
       file={file ?? `${ind.id}-${period}`}
       notes={
         <>
-          <p className="m-0">{t('map.nirNote')}</p>
+          <p className="m-0">{boundaryNote ?? t('map.nirNote')}</p>
           {mode === 'choropleth' && <p className="m-0">{t('chart.classes')} {t('chart.hatchedNote')}</p>}
           {layer.note && <p className="m-0">{layer.note}</p>}
         </>
