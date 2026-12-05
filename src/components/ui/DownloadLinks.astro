@@ -1,0 +1,21 @@
+---
+/** Links to the open-data files for one indicator or dataset, with formats named. */
+import { getI18n } from '../../i18n';
+interface Props {
+  items: { label: string; href: string; format: string; size?: string }[];
+  class?: string;
+}
+const { items, class: className = '' } = Astro.props;
+const { t } = getI18n(Astro.currentLocale);
+---
+<ul class:list={['m-0 flex list-none flex-wrap gap-2 p-0', className]} aria-label={t('common.downloads')}>
+  {items.map(i => (
+    <li>
+      <a href={i.href} download={i.href.startsWith('/data/') ? '' : undefined} class="inline-flex min-h-10 items-center gap-2 border border-rule-strong bg-surface px-4 text-[14px] font-medium text-ink no-underline hover:border-navy hover:text-navy">
+        <span class="hw-badge min-h-5 border-navy px-1.5 font-mono text-[12px] text-navy">{i.format}</span>
+        {i.label}
+        {i.size && <span class="text-[12px] text-ink-3">{i.size}</span>}
+      </a>
+    </li>
+  ))}
+</ul>

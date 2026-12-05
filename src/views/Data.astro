@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import Notice from '../components/ui/Notice.astro';
+import DownloadLinks from '../components/ui/DownloadLinks.astro';
+import OpenDataExplorer from '../components/islands/OpenDataExplorer';
+import { getI18n } from '../i18n';
+import { datasets, freshness, licenses, site } from '../lib/site';
+import { datasetNames, geoNames, trendOptions } from '../lib/explorer';
+import { fileSize } from '../lib/files';
+import { formatDate, formatNumber } from '../lib/format';
+import { SITE_NAME } from '../lib/brand';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.data'), href: '/data/' }];
+const datasetIds = new Set(datasets.keys());
+const f = (label: string, href: string, format: string) => ({ label, href, format, ...(fileSize(href) ? { size: fileSize(href)! } : {}) });
+const bulk = [
+  f('All observations', '/data/v1/observations.csv', 'csv'),
+  f('All observations', '/data/v1/observations.json', 'json'),
+  f('Observations with dictionaries', '/data/v1/healthwatch-observations.xlsx', 'xlsx'),
+  f('All observations', '/data/v1/observations.parquet', 'parquet'),
+  f('Regions with latest values', '/data/v1/regions.geojson', 'geojson'),
+];
+const meta = [
+  f('Indicator dictionary', '/data/v1/indicators.json', 'json'),
+  f('Dataset catalogue and provenance', '/data/v1/datasets.json', 'json'),
+  f('Sources and licences', '/data/v1/sources.json', 'json'),
+  f('Diseases and conditions', '/data/v1/conditions.json', 'json'),
+  f('Regions (PSGC)', '/data/v1/regions.json', 'json'),
+  f('Data quality report', '/data/v1/quality.json', 'json'),
+  f('Manifest', '/data/v1/manifest.json', 'json'),
+];
+const restricted = [...datasets.values()].filter(d => !licenses[d.license]?.bulk);
+const q = site.quality;
+const qc = q.counts;
+const issues = [...q.issues].sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'warning' ? -1 : 1));
+const usedLicenses = [...new Set([...datasets.values()].map(d => d.license))];
+const year = new Date(site.generatedAt).getFullYear();
+const citation = `${SITE_NAME} by BetterGov.PH (${year}). Philippine health statistics, open data version ${site.version}. ${new URL('/data/', Astro.site).toString()}. Accessed [date].`;
+const jsonLd = [
+  {
+    '@type': 'Dataset',
+    '@id': new URL(path('/data/'), Astro.site).toString() + '#dataset',
+    name: 'HealthWatch Philippine health statistics (all observations)',
+    description: `${formatNumber(qc.observations ?? 0, 0, 'en')} observations for ${site.indicators.length} health indicators, from ${site.datasets.length} official and international source tables, with status, flags and dataset provenance for every value.`,
+    url: new URL(path('/data/'), Astro.site).toString(),
+    version: site.version,
+    dateModified: site.generatedAt,
+    isAccessibleForFree: true,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    creditText: 'HealthWatch by BetterGov.PH; cite the original publisher of each figure.',
+    spatialCoverage: { '@type': 'Place', name: 'Philippines' },
+    temporalCoverage: '1955/2025',
+    keywords: ['Philippines', 'public health', 'mortality', 'disease surveillance', 'open data', 'PSA', 'DOH', 'WHO'],
+    includedInDataCatalog: { '@id': new URL(path('/datasets/'), Astro.site).toString() + '#catalog' },
+    distribution: bulk.map(b => ({ '@type': 'DataDownload', encodingFormat: { csv: 'text/csv', json: 'application/json', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', parquet: 'application/vnd.apache.parquet', geojson: 'application/geo+json' }[b.format], contentUrl: new URL(b.href, Astro.site).toString() })),
+  },
+];
+---
+<Base title={t('page.data.title')} description={t('page.data.lede')} crumbs={crumbs} jsonLd={jsonLd}>
+  <PageMasthead slot="masthead" title={t('page.data.title')} lede={t('page.data.lede')} crumbs={crumbs} />
+
+  <Section id="bulk" title="Bulk downloads" lede={`Version ${site.version}, built ${formatDate(site.generatedAt, lang)} from source tables last updated ${formatDate(freshness.sourceLastUpdated, lang)}. One row per value, with its status, flags, dataset, publisher, licence and source link.`}>
+    <DownloadLinks items={bulk} />
+    <h3 class="mt-8 font-display text-[18px] font-bold">Dictionaries and provenance</h3>
+    <DownloadLinks items={meta} class="mt-3" />
+    <p class="mt-6 max-w-[80ch] text-[15px] text-ink-2">Per-dataset CSV files are listed in the <a href={path('/datasets/')}>{t('nav.datasets')}</a>, and every indicator has its own JSON series at <code>/data/v1/series/&#123;indicator&#125;.json</code>. For programmatic access use the <a href={path('/developers/')}>REST API or the MCP server</a>.</p>
+    {restricted.length > 0 && (
+      <Notice tag={t('common.caveat')} class="mt-6">
+        <p>Not in the bulk files: {restricted.map(d => d.sourceLine ?? d.title).join('; ')}. {licenses.unverified?.note}</p>
+      </Notice>
+    )}
+  </Section>
+
+  <Section id="explore" tint title="Filter and download one series" lede="Choose an indicator, narrow it by area, breakdown and period, check the rows, then download exactly that selection.">
+    <OpenDataExplorer client:visible={{ rootMargin: '600px' }} lang={lang} options={trendOptions(lang, { minPeriods: 1 })} geoNames={geoNames(lang)} datasetNames={datasetNames()} initial="infant_mortality_rate" />
+  </Section>
+
+  <Section id="columns" title="What the columns mean">
+    <dl class="grid max-w-[90ch] grid-cols-[12rem_minmax(0,1fr)] gap-x-6 gap-y-3 text-[15px] max-sm:grid-cols-1">
+      <dt class="font-mono text-[13px] font-semibold">indicator</dt><dd class="m-0">Indicator id; its definition, unit and kind of estimate are in the indicator dictionary.</dd>
+      <dt class="font-mono text-[13px] font-semibold">breakdown</dt><dd class="m-0">Sex, cause, age group, ownership or population group, where the indicator is split.</dd>
+      <dt class="font-mono text-[13px] font-semibold">geo_code</dt><dd class="m-0"><code>PH</code> for the Philippines, a 10-digit PSGC code for a region, or an ISO 3166-1 alpha-3 code for comparison countries.</dd>
+      <dt class="font-mono text-[13px] font-semibold">period</dt><dd class="m-0">A year (<code>2024</code>), a span (<code>2020-2025</code>) or the first day of a week (<code>2023-10-22</code>).</dd>
+      <dt class="font-mono text-[13px] font-semibold">value, lower, upper</dt><dd class="m-0">The figure and, where published or computed, its 95% uncertainty interval.</dd>
+      <dt class="font-mono text-[13px] font-semibold">status</dt><dd class="m-0">Why a value is or is not there: <code>ok</code>, <code>zero</code>, <code>not_available</code>, <code>not_applicable</code>, <code>not_yet_available</code> or <code>suppressed</code>. An empty value is never zero.</dd>
+      <dt class="font-mono text-[13px] font-semibold">flags</dt><dd class="m-0"><code>preliminary</code>, <code>revised</code>, <code>projection</code>, <code>survey</code>, <code>modelled</code>, <code>derived</code> (computed by HealthWatch), <code>small_numbers</code> (fewer than 20 events) and <code>boundary_change</code>.</dd>
+      <dt class="font-mono text-[13px] font-semibold">dataset, publisher, source_url</dt><dd class="m-0">Where the figure comes from. Cite the publisher.</dd>
+    </dl>
+  </Section>
+
+  <Section id="licences" tint title="Licences and citation">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <div>
+        <p class="mt-0 max-w-[70ch] text-[15px]">Figures are reproduced from public sources and remain under their publishers' terms. Figures computed by HealthWatch (flag <code>derived</code>) and the compilation are released under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer external" target="_blank">CC BY 4.0</a>. The code is MIT-licensed.</p>
+        <ul class="m-0 grid list-none gap-3 p-0">
+          {usedLicenses.map(id => licenses[id] && (
+            <li class="card p-4">
+              <p class="m-0 font-semibold">{licenses[id].url ? <a href={licenses[id].url} rel="noopener noreferrer external" target="_blank">{licenses[id].name}</a> : licenses[id].name}</p>
+              <p class="mb-0 mt-1 text-[14px] text-ink-2">{licenses[id].note}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3 class="mt-0 font-display text-[18px] font-bold">How to cite</h3>
+        <p class="text-[15px]">Cite the original publisher of each figure (the <code>publisher</code> and <code>source_url</code> columns). To cite the compilation:</p>
+        <blockquote class="m-0 border-l-4 border-navy bg-surface p-4 text-[14px]"><p class="m-0">{citation}</p></blockquote>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="quality" title="Data quality" lede="Every build checks the data and publishes what it finds. Nothing is silently corrected: values are published as the source gives them, with a note.">
+    <dl class="grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+      {[
+        [qc.withValue, 'values published'],
+        [qc.statusOnly, 'cells with no value, each with a reason'],
+        [qc.reconciled, 'totals checked against their parts'],
+        [qc.smallNumbers, 'rates flagged as based on fewer than 20 events'],
+      ].map(([n, l]) => (
+        <div class="card flex flex-col-reverse p-5">
+          <dt class="mt-1 text-[14px] text-ink-2">{l}</dt>
+          <dd class="m-0 font-display text-[30px] font-bold tabular-nums">{formatNumber(Number(n), 0, lang)}</dd>
+        </div>
+      ))}
+    </dl>
+    <h3 class="mt-10 font-display text-[18px] font-bold">Warnings and notes ({issues.length})</h3>
+    <ul class="mt-3 grid list-none gap-2 p-0">
+      {issues.map(i => (
+        <li class="card p-4 text-[14px]">
+          <span class:list={['hw-badge mr-2', i.severity === 'warning' ? 'border-warn-rule bg-warn-bg text-ink' : 'text-ink-2']}>{i.severity === 'info' ? 'Note' : i.severity === 'warning' ? 'Warning' : i.severity}</span>
+          {i.dataset && (datasetIds.has(i.dataset) ? <a href={path(`/datasets/${i.dataset}/`)} class="mr-2 font-mono text-[12px]">{i.dataset}</a> : <span class="mr-2 font-mono text-[12px] text-ink-3">{i.dataset}</span>)}
+          {i.message}
+        </li>
+      ))}
+    </ul>
+    <details class="mt-6">
+      <summary class="cursor-pointer text-[15px] font-semibold">Rows left out of the data ({q.skipped.length})</summary>
+      <ul class="mt-3 grid list-none gap-1 p-0 text-[14px]">
+        {q.skipped.map(s => <li><span class="font-mono text-[12px]">{s.dataset}</span> · “{s.label}”: {s.reason}</li>)}
+      </ul>
+    </details>
+    <p class="mt-6 text-[15px]">Full report: <a href="/data/v1/quality.json">quality.json</a>. Found something else? <a href={path('/report-issue/')}>{t('nav.report')}</a>.</p>
+  </Section>
+</Base>

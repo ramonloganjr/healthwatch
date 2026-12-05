@@ -1,0 +1,24 @@
+---
+/** A page section: spacing, an optional heading and an anchor. */
+import Container from './Container.astro';
+import SectionHeading from './SectionHeading.astro';
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  lede?: string;
+  tint?: boolean;
+  class?: string;
+}
+const { id, eyebrow, title, lede, tint = false, class: className = '' } = Astro.props;
+---
+<section id={id} class:list={['py-14 max-md:py-10', tint && 'bg-paper-2', className]} aria-labelledby={title && id ? `${id}-h` : undefined}>
+  <Container>
+    {title && (
+      <SectionHeading id={id ? `${id}-h` : undefined} eyebrow={eyebrow} title={title} lede={lede}>
+        <slot name="action" slot="action" />
+      </SectionHeading>
+    )}
+    <slot />
+  </Container>
+</section>

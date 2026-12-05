@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import LongForm from '../components/layout/LongForm.astro';
+import { getI18n } from '../i18n';
+import { freshness, site } from '../lib/site';
+import { formatDate } from '../lib/format';
+
+const { t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.faq'), href: '/faq/' }];
+const updated = formatDate(freshness.sourceLastUpdated, 'en');
+// Answers are plain text so the same words go into the FAQPage structured data.
+const faqs: { q: string; a: string; link?: [string, string] }[] = [
+  { q: 'Is HealthWatch an official government website?', a: 'No. HealthWatch is an independent, open-source project of BetterGov.PH. It reproduces statistics that the Philippine Statistics Authority, the Department of Health, WHO, the World Bank and others have already published, and links every figure to its source. The source is authoritative.', link: ['/sources/', 'Data sources'] },
+  { q: 'Can I use HealthWatch for medical advice?', a: 'No. HealthWatch shows population statistics for information, education and research. It cannot tell you anything about your own health. Consult a qualified health professional, and in an emergency call 911 or go to the nearest hospital.', link: ['/disclaimer/', 'Medical and data disclaimer'] },
+  { q: 'How up to date are the figures?', a: `Each figure shows its period and source. Official statistics are published months or years after the period they describe: registered deaths for a year, for example, are compiled the following year. The source tables used here were last updated on ${updated}. HealthWatch is not a real-time surveillance system.` },
+  { q: 'Why is there no current dengue (or other outbreak) data?', a: 'The Department of Health publishes its weekly disease surveillance reports as documents, not as open, machine-readable data, so they cannot yet be reproduced reliably. HealthWatch shows the latest machine-readable series with their dates. For current outbreak information, follow the Department of Health.', link: ['/surveillance/', 'Disease surveillance'] },
+  { q: 'Why do two figures for the same thing differ?', a: 'Different sources measure different things: registered deaths count only deaths that were registered; survey estimates come from a sample and have sampling error; model-based estimates (WHO, UN, World Bank) estimate the true burden, including unreported cases. HealthWatch labels each kind of estimate and does not mix them.', link: ['/methodology/', 'Statistical methodology'] },
+  { q: 'What does an empty or hatched value mean?', a: 'That no figure was published for that area and period. The reason is given: not available, not applicable, not yet available or suppressed. A missing value is never zero.', link: ['/methodology/#missing', 'Missing values'] },
+  { q: 'What is an age-standardised death rate?', a: 'A death rate adjusted to a standard age structure (the WHO World Standard Population), so that areas with older or younger populations can be compared fairly. HealthWatch computes them from 2024 registered deaths and the 2024 census, with 95% confidence intervals.', link: ['/methodology/#asdr', 'How they are computed'] },
+  { q: 'Why is the Negros Island Region not on the map?', a: 'The Negros Island Region was re-established in 2024. The map uses 2023 boundaries, and most health tables up to 2023 count its provinces in Regions VI and VII. Its 2024 figures are listed in the table under each map and on its regional profile.', link: ['/regions/negros-island-region/', 'Negros Island Region'] },
+  { q: 'Can I download the data?', a: `Yes, free of charge: all ${site.indicators.length} indicators in CSV, JSON, Excel, Parquet and GeoJSON, with a dictionary, provenance and quality report. Cite the original publisher of each figure.`, link: ['/data/', 'Open data'] },
+  { q: 'Is there an API?', a: 'Yes. A free, read-only REST API with no key, documented with OpenAPI 3.1, and a Model Context Protocol (MCP) server that lets AI assistants answer with sourced figures.', link: ['/developers/', 'Developer portal'] },
+  { q: 'Does HealthWatch track me or collect personal data?', a: 'No. There are no accounts, analytics or tracking scripts. Your theme and your acknowledgment of the disclaimer are stored only in your own browser. HealthWatch holds no personal health information about anyone.', link: ['/privacy/', 'Privacy policy'] },
+  { q: 'I found a mistake. What should I do?', a: 'Please report it with the page, the figure and, if you can, a link to the source showing the correct value. Reports are public and corrections are logged.', link: ['/report-issue/', 'Report a data issue'] },
+  { q: 'Is HealthWatch available in Filipino?', a: 'The interface, navigation and key text are available in Filipino. Chart titles, data labels and long-form pages are in English for now; Filipino translations are being reviewed by volunteers.', link: ['/contribute/', 'Help translate'] },
+];
+// The page itself is the FAQPage (Base.astro), so the questions go on it.
+const pageLd = { mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base title={t('page.faq.title')} description={t('page.faq.lede')} crumbs={crumbs} pageType="FAQPage" pageLd={pageLd} translation="none">
+  <PageMasthead slot="masthead" title={t('page.faq.title')} lede={t('page.faq.lede')} crumbs={crumbs} />
+  <Section>
+    <LongForm>
+      {faqs.map((f, n) => (
+        <section id={`q${n + 1}`} class="scroll-mt-24 border-b border-rule pb-6 last:border-0">
+          <h2 class="!text-[20px]">{f.q}</h2>
+          <p>{f.a}</p>
+          {f.link && <p><a href={path(f.link[0])}>{f.link[1]} →</a></p>}
+        </section>
+      ))}
+    </LongForm>
+  </Section>
+</Base>

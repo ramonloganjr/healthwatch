@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import CardLink from '../components/ui/CardLink.astro';
+import { getI18n } from '../i18n';
+
+const { t, path } = getI18n(Astro.currentLocale);
+const links = [
+  ['/overview/', 'nav.overview', 'page.overview.lede'],
+  ['/regions/', 'nav.regions', 'page.regions.lede'],
+  ['/indicators/', 'nav.indicators', 'page.indicators.lede'],
+  ['/data/', 'nav.data', 'page.data.lede'],
+] as const;
+---
+<Base title={t('page.notFound.title')} description={t('page.notFound.lede')} noindex translation="full">
+  <PageMasthead slot="masthead" title={t('page.notFound.title')} lede={t('page.notFound.lede')} />
+  <Section>
+    <div class="grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+      {links.map(([href, k, b]) => <CardLink href={path(href)} title={t(k)} body={t(b)} />)}
+    </div>
+    <p class="mt-8 text-[15px]"><a href={path('/')}>{t('nav.home')} →</a> · <a href={path('/report-issue/?kind=broken-link')}>{t('nav.report')} →</a></p>
+  </Section>
+</Base>

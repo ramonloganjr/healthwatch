@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import StatTile from '../components/ui/StatTile.astro';
+import Notice from '../components/ui/Notice.astro';
+import TrendChart from '../components/islands/TrendChart';
+import BarList from '../components/islands/BarList';
+import RegionMap from '../components/islands/RegionMap';
+import Treemap from '../components/islands/Treemap';
+import Stacked from '../components/islands/Stacked';
+import PopulationPyramid from '../components/islands/PopulationPyramid';
+import Ridgeline from '../components/islands/Ridgeline';
+import Heatmap from '../components/islands/Heatmap';
+import { getI18n } from '../i18n';
+import { chartMeta, ind, lite, observations, regions } from '../lib/site';
+import { causeLabel, causeTree, mapLayer, mapRegions, pyramid, regionMatrix, regionalBars, trendSeries } from '../lib/charts';
+import { formatNumber } from '../lib/format';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.mortality'), href: '/mortality/' }];
+
+const deaths = ind('deaths_registered');
+const sexRows = (deaths.coverage?.periods ?? []).map(p => {
+  const m = new Map(observations('deaths_registered', { g: 'PH', p }).map(o => [o.b, o.v]));
+  return { id: p, label: p, values: [m.get('male') ?? null, m.get('female') ?? null] };
+});
+
+const byCause = ind('deaths_by_cause');
+const tree = causeTree('2024');
+const asdr = ind('age_standardized_death_rate');
+const asdrBars = regionalBars('age_standardized_death_rate', lang, { b: 'total', period: '2024' });
+const keyCauses = ['total', '1-067', '1-069', '1-026', '1-074', '1-052', '1-066', '1-005', '1-076', '1-096', '1-101'];
+const asdrLayers = keyCauses.map(c => mapLayer('age_standardized_death_rate', lang, { b: c, label: c === 'total' ? 'All causes' : causeLabel('age_standardized_death_rate', c) }));
+
+const lcd = ind('leading_causes_deaths');
+const lcYear = lcd.coverage!.latest!;
+const lcCauses = [...new Set(lcd.breakdown!.values.map(v => v.id.replace(/_(both|male|female)$/, '')))];
+const lcMap = new Map(observations('leading_causes_deaths', { g: 'PH', p: lcYear }).map(o => [o.b, o.v]));
+const lcRows = lcCauses
+  .map(c => ({ id: c, label: lcd.breakdown!.values.find(v => v.id === `${c}_both`)?.label.replace(/,?\s*both sexes$/i, '') ?? c, values: [lcMap.get(`${c}_male`) ?? null, lcMap.get(`${c}_female`) ?? null] }))
+  .filter(r => r.values.some(v => v !== null))
+  .sort((a, b) => (b.values[0] ?? 0) + (b.values[1] ?? 0) - ((a.values[0] ?? 0) + (a.values[1] ?? 0)));
+
+const das = ind('deaths_by_age_sex');
+const pyr = pyramid('deaths_by_age_sex', 'PH', '2024');
+const ageGroups = pyr.ages;
+const ridgeRows = [
+  { id: 'PH', label: t('common.philippines'), reference: true, values: ageGroups.map((_, i) => (pyr.male[i] ?? 0) + (pyr.female[i] ?? 0)) },
+  ...regions.map(r => {
+    const p = pyramid('deaths_by_age_sex', r.psgc, '2024');
+    return { id: r.psgc, label: r.short, values: p.ages.map((_, i) => (p.male[i] === null || p.female[i] === null ? null : p.male[i]! + p.female[i]!)) };
+  }),
+];
+
+const cdr = ind('crude_death_rate');
+const cdrMatrix = regionMatrix('crude_death_rate', lang);
+const infant = ind('infant_deaths_registered');
+const maternal = ind('maternal_deaths_registered');
+const rtd = ind('road_traffic_death_rate');
+---
+<Base title={t('page.mortality.title')} description={t('page.mortality.lede')} crumbs={crumbs} pageType="MedicalWebPage">
+  <PageMasthead slot="masthead" title={t('page.mortality.title')} lede={t('page.mortality.lede')} crumbs={crumbs} />
+
+  <Section id="headline">
+    <div class="grid grid-cols-4 gap-4 max-xl:grid-cols-2 max-sm:grid-cols-1">
+      <StatTile id="deaths_registered" />
+      <StatTile id="crude_death_rate" />
+      <StatTile id="age_standardized_death_rate" b="total" label="Age-standardised death rate" />
+      <StatTile id="infant_deaths_registered" />
+    </div>
+    <Notice tag={t('common.caveat')} class="mt-6">
+      <p>Registered deaths are counts of deaths registered with local civil registrars and compiled by the PSA. Some deaths, especially in BARMM and remote areas, are never registered, so counts and rates understate mortality there. Rates computed by HealthWatch are marked "Computed by HealthWatch" and explained in the <a href={path('/methodology/#asdr')}>methodology</a>.</p>
+    </Notice>
+  </Section>
+
+  <Section id="trend" tint title="Registered deaths over time">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <Stacked client:visible={{ rootMargin: '600px' }} lang={lang} kind="area" title="Registered deaths by sex" measure={deaths.unit} ind={lite(deaths)} parts={[{ id: 'male', label: t('common.male') }, { id: 'female', label: t('common.female') }]} rows={sexRows} meta={chartMeta(deaths, lang)} rowHeader={t('common.year')} notes={deaths.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={cdr.label} measure={cdr.unit} ind={lite(cdr)} series={trendSeries('crude_death_rate', lang)} meta={chartMeta(cdr, lang)} movingAverage={3} notes={cdr.caveat} />
+    </div>
+  </Section>
+
+  <Section id="causes" title={`What people died of, 2024`} lede={`${formatNumber(tree.total ?? 0, 0, lang)} registered deaths, by ICD-10 chapter and cause (WHO Mortality Tabulation List 1). Area is proportional to deaths.`}>
+    <Treemap client:visible={{ rootMargin: '600px' }} lang={lang} title="Registered deaths by cause, 2024" measure={byCause.unit} ind={lite(byCause)} groups={tree.groups} meta={chartMeta(byCause, lang, { period: '2024' })} />
+    <div class="mt-6">
+      <Stacked client:visible={{ rootMargin: '600px' }} lang={lang} kind="bars" title={`Leading causes of death by sex, ${lcYear}`} measure={lcd.unit} ind={lite(lcd)} parts={[{ id: 'male', label: t('common.male') }, { id: 'female', label: t('common.female') }]} rows={lcRows} meta={chartMeta(lcd, lang, { period: lcYear })} rowHeader={t('chart.select.cause')} notes={lcd.caveat} />
+    </div>
+  </Section>
+
+  <Section id="asdr" tint title="Death rates by region" lede="Age-standardised rates remove the effect of differences in age structure, so regions with older populations can be compared fairly with younger ones. Computed by HealthWatch from PSA registered deaths and 2024 census populations, using the WHO World Standard Population.">
+    <div class="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6 max-lg:grid-cols-1">
+      <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} title="Age-standardised death rate by cause, 2024" regions={mapRegions(lang)} layers={asdrLayers} />
+      <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title="Age-standardised death rate, all causes, 2024" measure={asdr.unit} ind={lite(asdr)} rows={asdrBars.rows} reference={asdrBars.reference} meta={chartMeta(asdr, lang, { period: '2024' })} notes={asdr.caveat} />
+    </div>
+    <div class="mt-6">
+      <Heatmap client:visible={{ rootMargin: '600px' }} lang={lang} title={`${cdr.label} by region`} measure={cdr.unit} ind={lite(cdr)} rows={cdrMatrix.rows} cols={cdrMatrix.cols} values={cdrMatrix.values} meta={chartMeta(cdr, lang)} rowHeader={t('common.region')} notes="Crude rates are not adjusted for age: regions with older populations have higher crude death rates. Use the age-standardised rates above to compare regions." />
+    </div>
+  </Section>
+
+  <Section id="age" title="Age and sex at death, 2024">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <PopulationPyramid client:visible={{ rootMargin: '600px' }} lang={lang} title="Registered deaths by age and sex, 2024" measure={das.unit} ages={pyr.ages} male={pyr.male} female={pyr.female} noun={lang === 'fil' ? 'Kamatayan' : 'Deaths'} meta={chartMeta(das, lang, { period: '2024' })} notes={pyr.notStated ? `${formatNumber(pyr.notStated, 0, lang)} deaths with age not stated are not shown. Under-1 and 1–4 are combined as 0–4.` : undefined} />
+      <Ridgeline client:visible={{ rootMargin: '600px' }} lang={lang} title="Age at death by region, 2024" measure="Share of each region's registered deaths" groups={ageGroups} rows={ridgeRows} meta={chartMeta(das, lang, { period: '2024' })} rowHeader={t('common.region')} notes="Regions are ordered from the youngest age profile at death to the oldest. A younger profile reflects both a younger population and more deaths in childhood and working age." />
+    </div>
+  </Section>
+
+  <Section id="maternal-infant" tint title="Infant and maternal deaths">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={infant.label} measure={infant.unit} ind={lite(infant)} series={trendSeries('infant_deaths_registered', lang)} meta={chartMeta(infant, lang)} notes={infant.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={maternal.label} measure={maternal.unit} ind={lite(maternal)} series={trendSeries('maternal_deaths_registered', lang)} meta={chartMeta(maternal, lang)} notes={maternal.caveat} />
+    </div>
+  </Section>
+
+  <Section id="injury" title="Injuries">
+    <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={rtd.label} measure={rtd.unit} ind={lite(rtd)} series={trendSeries('road_traffic_death_rate', lang, { breakdowns: ['both', 'male', 'female'] })} meta={chartMeta(rtd, lang)} notes={rtd.caveat} />
+  </Section>
+</Base>

@@ -1,0 +1,187 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import StatTile from '../components/ui/StatTile.astro';
+import CardLink from '../components/ui/CardLink.astro';
+import Button from '../components/ui/Button.astro';
+import BarList from '../components/islands/BarList';
+import RegionMap from '../components/islands/RegionMap';
+import TrendChart from '../components/islands/TrendChart';
+import DiseaseDashboard from '../components/islands/DiseaseDashboard';
+import { getI18n } from '../i18n';
+import { chartMeta, freshness, ind, lite, observations, site } from '../lib/site';
+import { mapLayer, mapRegions, trendSeries } from '../lib/charts';
+import { diseaseDashboard } from '../lib/diseases';
+import { formatDate, formatNumber } from '../lib/format';
+import { SITE_NAME } from '../lib/brand';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+
+const tiles = [
+  { id: 'population', label: lang === 'fil' ? 'Populasyon' : 'Population' },
+  { id: 'deaths_registered' },
+  { id: 'births_registered' },
+  { id: 'infant_mortality_rate' },
+  { id: 'under5_mortality_rate' },
+  { id: 'maternal_mortality_ratio' },
+  { id: 'who_life_expectancy', b: 'both' },
+  { id: 'fully_immunized_children' },
+  { id: 'hospitals' },
+  { id: 'beds_per_10k' },
+  { id: 'tb_incidence' },
+  { id: 'out_of_pocket_share' },
+];
+
+// Leading causes: the PSA's official ranking for the latest year it has published.
+const lc = ind('leading_causes_death_rate');
+const lcYear = lc.coverage!.latest!;
+const lcRows = observations('leading_causes_death_rate', { g: 'PH', p: lcYear })
+  .filter(o => o.v !== null)
+  .map(o => ({ id: o.b!, label: lc.breakdown!.values.find(v => v.id === o.b)?.label ?? o.b!, v: o.v, s: o.s }));
+
+const layers = [
+  mapLayer('under5_mortality_rate', lang),
+  mapLayer('infant_mortality_rate', lang),
+  mapLayer('skilled_birth_attendance', lang),
+  mapLayer('fully_immunized_children', lang),
+  mapLayer('crude_death_rate', lang),
+  mapLayer('age_standardized_death_rate', lang, { label: 'Age-standardised death rate, all causes' }),
+  mapLayer('beds_per_10k', lang),
+  mapLayer('malaria_incidence', lang),
+];
+
+// Top five communicable and non-communicable causes of death (method in src/lib/diseases.ts and on the page).
+const diseases = diseaseDashboard(lang);
+const diseaseList = (g: 'communicable' | 'ncd') => {
+  const five = diseases.groups[g].filter(c => c.rank.deaths <= 5);
+  return {
+    '@type': 'ItemList',
+    name: `${t(`dd.top.${g}`)}, ${t('common.philippines')}, ${diseases.year}`,
+    description: t('dd.rankedBy.deaths', { year: diseases.year }),
+    itemListOrder: 'https://schema.org/ItemListOrderDescending',
+    numberOfItems: five.length,
+    itemListElement: five.map(c => ({
+      '@type': 'ListItem',
+      position: c.rank.deaths,
+      name: c.label,
+      description: `${formatNumber(c.deaths, 0, lang)} ${t('dd.unit.deaths')}; ICD-10 ${c.icd10}`,
+    })),
+  };
+};
+
+const deaths = ind('deaths_registered');
+const births = ind('births_registered');
+const topics = [
+  { href: '/overview/', key: 'nav.overview', body: t('page.overview.lede') },
+  { href: '/surveillance/', key: 'nav.surveillance', body: t('page.surveillance.lede') },
+  { href: '/infectious-diseases/', key: 'nav.infectious', body: t('page.infectious.lede') },
+  { href: '/non-communicable-diseases/', key: 'nav.ncd', body: t('page.ncd.lede') },
+  { href: '/mortality/', key: 'nav.mortality', body: t('page.mortality.lede') },
+  { href: '/healthcare-capacity/', key: 'nav.capacity', body: t('page.capacity.lede') },
+  { href: '/regions/', key: 'nav.regions', body: t('page.regions.lede') },
+  { href: '/compare/', key: 'nav.compare', body: t('page.compare.lede') },
+] as const;
+
+const counts = [
+  [site.indicators.length, t('home.stats.indicators')],
+  [site.observations.filter(o => o.v !== null).length, t('home.stats.observations')],
+  [site.datasets.length, t('home.stats.datasets')],
+  [18, t('home.stats.regions')],
+] as const;
+
+const jsonLd = [
+  {
+    '@type': 'DataCatalog',
+    '@id': new URL(path('/datasets/'), Astro.site).toString() + '#catalog',
+    name: 'HealthWatch open data catalogue',
+    url: new URL(path('/datasets/'), Astro.site).toString(),
+    description: t('page.datasets.lede'),
+    inLanguage: 'en',
+  },
+  diseaseList('communicable'),
+  diseaseList('ncd'),
+];
+---
+<Base title={SITE_NAME} description={t('base.siteDescription')} jsonLd={jsonLd}>
+  <PageMasthead slot="masthead" variant="hero" eyebrow={t('base.tagline')} title={t('page.home.title')} lede={t('page.home.lede')}>
+    <div class="flex flex-wrap items-center gap-3">
+      <a href={path('/overview/')} class="inline-flex min-h-12 items-center bg-white px-6 text-[15px] font-semibold text-masthead no-underline shadow-sm transition hover:bg-white/90 hover:text-masthead">{t('cta.explore')}</a>
+      <a href={path('/data/')} class="inline-flex min-h-12 items-center border border-white/60 px-6 text-[15px] font-semibold text-white no-underline transition hover:border-white hover:bg-white/10 hover:text-white">{t('cta.download')}</a>
+      <a href={path('/developers/')} class="inline-flex min-h-12 items-center border border-white/60 px-6 text-[15px] font-semibold text-white no-underline transition hover:border-white hover:bg-white/10 hover:text-white">{t('cta.api')}</a>
+    </div>
+    <dl class="m-0 mt-10 grid max-w-3xl grid-cols-4 gap-6 border-t border-white/25 pt-6 max-md:grid-cols-2">
+      {counts.map(([n, label]) => (
+        <div class="flex flex-col-reverse">
+          <dt class="text-[13px] text-white/80">{label}</dt>
+          <dd class="m-0 font-display text-[30px] font-bold leading-none text-white tabular-nums">{formatNumber(n, 0, lang)}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="m-0 mt-5 text-[13px] text-white/80">{t('masthead.updated', { date: formatDate(freshness.sourceLastUpdated, lang) })}</p>
+  </PageMasthead>
+
+  <Section id="leading-diseases" eyebrow={t('home.diseases.eyebrow', { year: diseases.year })} title={t('home.diseases.title')} lede={t('home.diseases.lede', { year: diseases.year, first: diseases.trendFirst })}>
+    <DiseaseDashboard client:visible={{ rootMargin: '600px' }} lang={lang} data={diseases} regions={mapRegions(lang)} />
+  </Section>
+
+  <Section id="latest" tint eyebrow={t('home.latest.eyebrow')} title={t('home.latest.title')} lede={t('home.latest.lede')}>
+    <div class="grid grid-cols-4 gap-4 max-xl:grid-cols-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
+      {tiles.map(tl => <StatTile id={tl.id} b={tl.b} label={tl.label} />)}
+    </div>
+  </Section>
+
+  <Section id="regions" title={t('home.map.title')} lede={t('home.map.lede')}>
+    <div class="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-6 max-lg:grid-cols-1">
+      <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} title={t('home.map.title')} regions={mapRegions(lang)} layers={layers} />
+      <BarList
+        client:visible={{ rootMargin: '600px' }}
+        lang={lang}
+        title={`${lc.label}, ${lcYear}`}
+        measure={lc.unit}
+        subtitle={lc.caveat}
+        ind={lite(lc)}
+        rows={lcRows}
+        meta={chartMeta(lc, lang, { period: lcYear })}
+        allowSort={false}
+      />
+    </div>
+  </Section>
+
+  <Section id="trends" tint title={t('home.trends.title')}>
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={deaths.label} measure={deaths.unit} ind={lite(deaths)} series={trendSeries('deaths_registered', lang)} meta={chartMeta(deaths, lang)} movingAverage={3} notes={deaths.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={births.label} measure={births.unit} ind={lite(births)} series={trendSeries('births_registered', lang)} meta={chartMeta(births, lang)} movingAverage={3} notes={births.caveat} />
+    </div>
+  </Section>
+
+  <Section id="topics" title={t('home.topics.title')}>
+    <div class="grid grid-cols-4 gap-4 max-xl:grid-cols-2 max-sm:grid-cols-1">
+      {topics.map(tp => <CardLink href={path(tp.href)} title={t(tp.key)} body={tp.body} />)}
+    </div>
+  </Section>
+
+  <Section id="open" tint title={t('home.open.title')} lede={t('home.open.lede')}>
+    <div class="grid grid-cols-3 gap-4 max-lg:grid-cols-1">
+      <CardLink href={path('/data/')} eyebrow="CSV · JSON · XLSX · Parquet · GeoJSON" title={t('nav.data')} body={t('page.data.lede')} />
+      <CardLink href={path('/developers/')} eyebrow="REST · OpenAPI 3.1" title={t('nav.developers')} body={t('page.developers.lede')} />
+      <CardLink href={path('/methodology/')} eyebrow="ASDR · CI · ICD-10/11 · PSGC" title={t('nav.methodology')} body={t('page.methodology.lede')} />
+    </div>
+  </Section>
+
+  <Section id="principles" title={t('home.principles.title')}>
+    <ul class="m-0 grid list-none grid-cols-4 gap-4 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1">
+      {(['1', '2', '3', '4'] as const).map(n => (
+        <li class="card p-5">
+          <p class="m-0 font-display text-[17px] font-semibold text-ink">{t(`home.p${n}.t`)}</p>
+          <p class="m-0 mt-2 text-[15px] leading-relaxed text-ink-3">{t(`home.p${n}.b`)}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <Button href={path('/methodology/')} variant="secondary">{t('nav.methodology')}</Button>
+      <Button href={path('/sources/')} variant="ghost">{t('nav.sources')}</Button>
+      <Button href={path('/report-issue/')} variant="ghost">{t('cta.report')}</Button>
+    </div>
+  </Section>
+</Base>

@@ -1,0 +1,77 @@
+---
+/**
+ * Site footer, after the CrimeWatch / BetterGov footer: the official white
+ * HealthWatch artwork, what the platform is, every section of the site, the
+ * publisher's social profiles, licences, the data version, a standing
+ * "not medical advice" line, and "A project of" with the official
+ * BetterGov.PH logo (branding/, unaltered) linking to bettergov.ph in a new
+ * tab. The author is never named here (metadata only).
+ */
+import Container from '../ui/Container.astro';
+import Logo from './Logo.astro';
+import publisherLogo from '../../../branding/bettergovph-footer.svg?url';
+import ExternalHint from '../ui/ExternalHint.astro';
+import SocialIcon from '../ui/SocialIcon.astro';
+import { NAV } from '../../lib/nav';
+import { PUBLISHER, REPO_URL, site } from '../../lib/site';
+import { EXTERNAL_LINK } from '../../lib/links';
+import { getI18n } from '../../i18n';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+/** The publisher's official white artwork, used as supplied; size from its viewBox (1113.08 × 275.08). The label sits on the wordmark baseline (74% of the artwork height). */
+const PUBLISHER_LOGO = { w: 1113, h: 275 };
+const columns = NAV.map(g => ({ heading: t(g.key), links: g.items.map(i => ({ label: t(i.key), href: i.href, external: false })) }));
+const about = columns.at(-1)!;
+about.links.push({ label: t('footer.volunteer'), href: PUBLISHER.volunteerUrl, external: true }, { label: t('footer.github'), href: REPO_URL, external: true });
+---
+<footer role="contentinfo" class="on-dark mt-24 bg-footer pb-8 pt-16 font-sans text-[14px] text-white/80 max-md:mt-14 max-md:pt-10">
+  <Container>
+    <div class="grid grid-cols-[1.6fr_repeat(4,1fr)] gap-10 border-b border-white/15 pb-12 max-xl:grid-cols-4 max-xl:gap-x-8 max-md:grid-cols-2 max-md:gap-8 max-[480px]:grid-cols-1">
+      <div class="max-xl:col-span-full">
+        <a href={path('/')} class="inline-block no-underline" aria-label={t('masthead.homeLabel')}><Logo footer alt="" loading="lazy" class="h-11" /></a>
+        <p class="m-0 mt-3 font-display text-[17px] font-semibold text-white">{t('base.tagline')}</p>
+        <p class="m-0 mt-3 max-w-md leading-relaxed text-white/80">{t('footer.blurb')}</p>
+        <p role="note" class="m-0 mt-4 max-w-md border border-white/20 bg-white/5 px-4 py-3 text-[13px] leading-relaxed text-white/90">{t('footer.notMedical')} <a href={path('/disclaimer/')} class="text-white underline">{t('nav.disclaimer')}</a></p>
+        {lang === 'fil' && <p class="m-0 mt-3 max-w-md text-[13px] leading-relaxed text-white/70">{t('i18n.reviewNote')}</p>}
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="hw-badge border-white/30 text-white/85">{t('footer.dataVersion', { version: site.version })}</span>
+          <span class="hw-badge border-white/30 text-white/85">{t('footer.openSource')}</span>
+        </div>
+        <ul class="m-0 mt-5 flex list-none gap-2 p-0" aria-label={t('footer.social', { publisher: PUBLISHER.name })}>
+          {PUBLISHER.social.map(s => (
+            <li>
+              <a href={s.url} {...EXTERNAL_LINK} class="grid size-11 place-items-center border border-white/25 text-white/85 no-underline transition-colors hover:border-white hover:bg-white hover:text-footer">
+                <SocialIcon network={s.network} />
+                <span class="visually-hidden">{t('footer.socialLink', { publisher: PUBLISHER.name, network: s.network })} {t('common.newTab')}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {columns.map(col => (
+        <div>
+          <h2 class="hw-label m-0 mb-4 text-white">{col.heading}</h2>
+          <ul class="m-0 list-none p-0">
+            {col.links.map(l => (
+              <li class="mb-2.5">
+                {l.external ? (
+                  <a href={l.href} {...EXTERNAL_LINK} class="inline-flex items-center gap-1 text-white/85 no-underline hover:text-white hover:underline">{l.label}<ExternalHint size={12} class="opacity-70" /><span class="visually-hidden">{t('common.newTab')}</span></a>
+                ) : (
+                  <a href={path(l.href)} class="text-white/85 no-underline hover:text-white hover:underline">{l.label}</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <div class="flex items-center justify-between gap-x-10 gap-y-4 pt-6 max-md:flex-col max-md:items-start">
+      <p class="hw-label m-0 leading-relaxed text-white/75">{t('footer.licence')}</p>
+      <a href={PUBLISHER.url} target="_blank" rel="noopener noreferrer" class="group inline-flex shrink-0 items-end gap-3 py-1 no-underline">
+        <span class="hw-label pb-1.5 text-white/75 transition-colors group-hover:text-white">{t('footer.projectOf')}</span>
+        <img src={publisherLogo} alt={PUBLISHER.name} width={PUBLISHER_LOGO.w} height={PUBLISHER_LOGO.h} loading="lazy" decoding="async" class="block h-9 w-auto" />
+        <span class="visually-hidden">{t('common.newTab')}</span>
+      </a>
+    </div>
+  </Container>
+</footer>

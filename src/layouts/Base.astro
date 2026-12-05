@@ -1,0 +1,225 @@
+---
+/**
+ * The page shell: head metadata (title, description, author, canonical,
+ * hreflang, Open Graph, structured data), the pre-paint consent and theme
+ * checks, the disclaimer gate, masthead, main content and footer.
+ *
+ * Author attribution is metadata only: <meta name="author"> and a
+ * schema.org Person referenced from WebSite and WebPage. Nothing here, or
+ * anywhere in the visible interface, names the author
+ * (scripts/audit-site.ts fails the build if a page does).
+ */
+import '../styles/global.css';
+import { pwaInfo } from 'virtual:pwa-info';
+import Masthead from '../components/layout/Masthead.astro';
+import Footer from '../components/layout/Footer.astro';
+import Container from '../components/ui/Container.astro';
+import Notice from '../components/ui/Notice.astro';
+import DisclaimerGate from '../components/layout/DisclaimerGate.astro';
+import { AUTHOR, PUBLISHER_LD, SITE_NAME, authorLd } from '../lib/brand';
+import { DISCLAIMER_STORAGE_KEY, DISCLAIMER_VERSION } from '../lib/disclaimer';
+import { THEME_COLOR, THEME_COLOR_DARK } from '../lib/pwa';
+import { freshness } from '../lib/site';
+import { LANG_TAG, LOCALES, OG_LOCALE, getI18n, localizePath, splitLang } from '../i18n';
+// Preloaded so the text faces arrive before first paint (no layout shift on swap).
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import figtreeLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+interface Props {
+  title: string;
+  description: string;
+  /** Extra schema.org JSON-LD objects for this page (Dataset, FAQPage, MedicalCondition…). */
+  jsonLd?: Record<string, unknown>[];
+  /** schema.org type of this page: WebPage, MedicalWebPage, CollectionPage, AboutPage… */
+  pageType?: string;
+  /** Extra properties for the page's WebPage object (about, mainEntity, lastReviewed…). */
+  pageLd?: Record<string, unknown>;
+  /** Breadcrumb trail (without Home), for BreadcrumbList structured data. */
+  crumbs?: Crumb[];
+  noindex?: boolean;
+  /**
+   * How much of the page body is in Filipino on /fil/:
+   * - 'full': all of it (no notice);
+   * - 'partial' (default): interface in Filipino, indicator names and
+   *   chart titles still in English (a short notice says so);
+   * - 'none': long-form English text, marked lang="en", under a notice.
+   */
+  translation?: 'full' | 'partial' | 'none';
+  /** Sharing image (site-relative path, real size). Defaults to the brand card. */
+  ogImage?: { src: string; width: number; height: number; alt: string };
+}
+const { title, description, jsonLd = [], pageType = 'WebPage', pageLd = {}, crumbs = [], noindex = false, translation = 'partial', ogImage } = Astro.props;
+const consent = { key: DISCLAIMER_STORAGE_KEY, version: DISCLAIMER_VERSION };
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const fullTitle = title === SITE_NAME ? `${SITE_NAME} — ${t('base.titleSuffix')}` : `${title} | ${SITE_NAME}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const share = ogImage ?? { src: lang === 'fil' ? '/og-fil.png' : '/og.png', width: 1200, height: 630, alt: t('base.ogImageAlt') };
+const shareUrl = new URL(share.src, Astro.site).toString();
+const neutral = splitLang(Astro.url.pathname).path;
+const alternates = LOCALES.map(l => ({ lang: l, href: new URL(localizePath(neutral, l), Astro.site).toString() }));
+const htmlLang = LANG_TAG[lang];
+const bodyLang = lang === 'fil' && translation === 'none' ? LANG_TAG.en : undefined;
+const home = new URL(path('/'), Astro.site).toString();
+const abs = (href: string) => new URL(path(href), Astro.site).toString();
+
+const trail = [{ label: t('nav.home'), href: '/' }, ...crumbs];
+const breadcrumbLd =
+  crumbs.length > 0
+    ? {
+        '@type': 'BreadcrumbList',
+        itemListElement: trail.map((c, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: c.label,
+          ...(c.href ? { item: abs(c.href) } : i === trail.length - 1 ? { item: canonical } : {}),
+        })),
+      }
+    : undefined;
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${home}#website`,
+      name: SITE_NAME,
+      alternateName: `${SITE_NAME} by ${PUBLISHER_LD.name}`,
+      url: home,
+      inLanguage: htmlLang,
+      description: t('base.siteDescription'),
+      slogan: t('base.tagline'),
+      author: { '@id': authorLd(Astro.site)['@id'] },
+      creator: { '@id': authorLd(Astro.site)['@id'] },
+      publisher: { '@id': PUBLISHER_LD['@id'] },
+      license: 'https://opensource.org/licenses/MIT',
+    },
+    PUBLISHER_LD,
+    authorLd(Astro.site),
+    {
+      '@type': pageType,
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title === SITE_NAME ? fullTitle : title,
+      description,
+      inLanguage: bodyLang ?? htmlLang,
+      isPartOf: { '@id': `${home}#website` },
+      author: { '@id': authorLd(Astro.site)['@id'] },
+      publisher: { '@id': PUBLISHER_LD['@id'] },
+      ...(freshness.retrievedAt ? { dateModified: freshness.retrievedAt.slice(0, 10) } : {}),
+      primaryImageOfPage: { '@type': 'ImageObject', url: shareUrl, width: share.width, height: share.height },
+      ...(breadcrumbLd ? { breadcrumb: breadcrumbLd } : {}),
+      ...pageLd,
+    },
+    ...jsonLd,
+  ],
+};
+---
+<!doctype html>
+<html lang={htmlLang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {/* Consent check before anything is painted: only a stored acknowledgment of
+        the current disclaimer version reveals the page (global.css hides it
+        otherwise, so the page fails closed). */}
+    <script is:inline define:vars={{ consent }}>
+      var ok = false;
+      ['localStorage', 'sessionStorage'].forEach(function (name) {
+        try {
+          var rec = JSON.parse(window[name].getItem(consent.key) || 'null');
+          if (rec && rec.version === consent.version && typeof rec.acceptedAt === 'string') ok = true;
+        } catch (e) {}
+      });
+      document.documentElement.setAttribute('data-gate', ok ? 'granted' : 'pending');
+    </script>
+    {/* Theme before first paint: a stored choice, else the system setting. */}
+    <script is:inline>
+      (function () {
+        var c = null;
+        try {
+          c = localStorage.getItem('healthwatch.theme');
+        } catch (e) {}
+        var dark = c === 'dark' || (c !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      })();
+    </script>
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={figtreeLatin} as="font" type="font/woff2" crossorigin />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={AUTHOR.name} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    {!noindex && alternates.map(a => <link rel="alternate" hreflang={LANG_TAG[a.lang]} href={a.href} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={alternates[0]!.href} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={THEME_COLOR} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={THEME_COLOR_DARK} media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="application-name" content={SITE_NAME} />
+    <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    <link rel="alternate" type="application/json" title="HealthWatch open data manifest" href="/data/v1/manifest.json" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(share.width)} />
+    <meta property="og:image:height" content={String(share.height)} />
+    <meta property="og:image:alt" content={share.alt} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {LOCALES.filter(l => l !== lang).map(l => <meta property="og:locale:alternate" content={OG_LOCALE[l]} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareUrl} />
+    <meta name="twitter:image:alt" content={share.alt} />
+    {lang === 'fil' ? <link rel="manifest" href="/fil/manifest.webmanifest" /> : pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <script>
+      import { registerSW } from 'virtual:pwa-register';
+      registerSW({ immediate: true });
+    </script>
+  </head>
+  <body class="min-h-screen bg-paper">
+    <DisclaimerGate />
+    <a href="#main" class="visually-hidden focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:!h-auto focus:!w-auto focus:!overflow-visible focus:!whitespace-normal focus:bg-surface focus:px-5 focus:py-3 focus:font-semibold focus:text-ink focus:shadow-lg focus:[clip:auto]">{t('base.skip')}</a>
+    <Masthead />
+    <div id="hw-offline" role="status" hidden class="sticky top-[64px] z-30 border-b border-warn-rule bg-warn-bg px-4 py-2 text-center text-[14px] font-medium text-ink">
+      {t('common.offline')}
+    </div>
+    <main id="main" tabindex="-1" class="outline-none">
+      <slot name="masthead" />
+      {lang === 'fil' && translation !== 'full' && (
+        <Container class="mt-8">
+          <Notice tag={translation === 'none' ? t('i18n.untranslated.tag') : t('i18n.partial.tag')}>
+            <p>{translation === 'none' ? t('i18n.untranslated.body') : t('i18n.partial.body')}</p>
+          </Notice>
+        </Container>
+      )}
+      <div lang={bodyLang}>
+        <slot />
+      </div>
+    </main>
+    <Footer />
+    <script>
+      // Stale-data indicator: offline pages are served from the cache and may be out of date.
+      const bar = document.getElementById('hw-offline');
+      const sync = () => bar && (bar.hidden = navigator.onLine);
+      addEventListener('online', sync);
+      addEventListener('offline', sync);
+      sync();
+    </script>
+  </body>
+</html>

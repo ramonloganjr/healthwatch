@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import Notice from '../components/ui/Notice.astro';
+import DiseaseCompare from '../components/islands/DiseaseCompare';
+import Stacked from '../components/islands/Stacked';
+import TrendChart from '../components/islands/TrendChart';
+import { getI18n } from '../i18n';
+import { chartMeta, ind, lite, observations } from '../lib/site';
+import { mapRegions } from '../lib/charts';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.compare'), href: '/compare/' }];
+const asdr = ind('age_standardized_death_rate');
+const vals = asdr.breakdown!.values;
+const withData = new Set(observations('age_standardized_death_rate', { g: 'PH', p: '2024' }).filter(o => o.v !== null && o.b).map(o => o.b!));
+const causes = vals
+  .filter(v => v.id !== 'total' && withData.has(v.id))
+  .map(v => {
+    // Group by ICD-10 chapter: walk up from a sub-cause (1-096a) through its cause (1-096).
+    let ch = v;
+    while (ch.parent) ch = vals.find(x => x.id === ch.parent) ?? ch;
+    return { id: v.id, label: v.label, ...(v.icd10 ? { code: v.icd10 } : {}), group: v.parent ? ch.label : 'ICD-10 chapters and special codes' };
+  });
+
+// Leading causes by sex (PSA ranking): deaths, latest year.
+const lcd = ind('leading_causes_deaths');
+const lcYear = lcd.coverage!.latest!;
+const lcCauses = [...new Set(lcd.breakdown!.values.map(v => v.id.replace(/_(both|male|female)$/, '')))];
+const lcMap = new Map(observations('leading_causes_deaths', { g: 'PH', p: lcYear }).map(o => [o.b, o.v]));
+const lcRows = lcCauses
+  .map(c => ({ id: c, label: lcd.breakdown!.values.find(v => v.id === `${c}_both`)?.label.replace(/,?\s*both sexes$/i, '') ?? c, values: [lcMap.get(`${c}_male`) ?? null, lcMap.get(`${c}_female`) ?? null] }))
+  .filter(r => r.values.some(v => v !== null))
+  .sort((a, b) => (b.values[0] ?? 0) + (b.values[1] ?? 0) - ((a.values[0] ?? 0) + (a.values[1] ?? 0)));
+
+const lcr = ind('leading_causes_death_rate');
+const lcrSeries = lcr.breakdown!.values.slice(0, 6).map(v => ({ id: v.id, label: v.label, points: observations('leading_causes_death_rate', { g: 'PH', b: v.id }).sort((a, b) => a.p.localeCompare(b.p)).map(o => ({ p: o.p, v: o.v, s: o.s })) }));
+---
+<Base title={t('page.compare.title')} description={t('page.compare.lede')} crumbs={crumbs} pageType="MedicalWebPage">
+  <PageMasthead slot="masthead" title={t('page.compare.title')} lede={t('page.compare.lede')} crumbs={crumbs} />
+  <Section id="compare">
+    <Notice tag={t('common.caveat')} class="mb-6">
+      <p>Age-standardised rates are computed by HealthWatch from PSA registered deaths for 2024 and the 2024 census, using the WHO World Standard Population, so causes and regions can be compared without differences in age structure. They describe registered deaths only; see the <a href={path('/methodology/#asdr')}>methodology</a>.</p>
+    </Notice>
+    <DiseaseCompare client:load lang={lang} causes={causes} regions={mapRegions(lang)} ind={lite(asdr)} meta={chartMeta(asdr, lang, { period: '2024' })} initial={['1-067', '1-069', '1-026', '1-052', '1-074', '1-005']} />
+  </Section>
+  <Section id="sex" tint title={`Leading causes of death by sex, ${lcYear}`} lede="The PSA's ranking of leading causes, with deaths of men and women shown separately.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <Stacked client:visible={{ rootMargin: '600px' }} lang={lang} kind="bars" title={`Registered deaths by sex, leading causes, ${lcYear}`} measure={lcd.unit} ind={lite(lcd)} parts={[{ id: 'male', label: t('common.male') }, { id: 'female', label: t('common.female') }]} rows={lcRows} meta={chartMeta(lcd, lang, { period: lcYear })} rowHeader={t('chart.select.cause')} notes={lcd.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={lcr.label} measure={lcr.unit} ind={lite(lcr)} series={lcrSeries} meta={chartMeta(lcr, lang)} notes={lcr.caveat} />
+    </div>
+  </Section>
+</Base>

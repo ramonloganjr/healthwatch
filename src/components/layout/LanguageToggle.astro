@@ -1,0 +1,42 @@
+---
+/**
+ * Language switch. Each language is named in itself and tagged with `lang`.
+ * The current language is plain text marked aria-current; the other is an
+ * ordinary link to the same page, so it works without JavaScript.
+ */
+import { getI18n, LANG_NAME, LANG_TAG, LOCALES, localizePath, splitLang } from '../../i18n';
+interface Props {
+  class?: string;
+  compact?: boolean;
+}
+const { class: className = '', compact = false } = Astro.props;
+const { lang, t } = getI18n(Astro.currentLocale);
+const here = /^\/404\/?$/.test(splitLang(Astro.url.pathname).path) ? '/' : Astro.url.pathname;
+---
+<nav aria-label={t('lang.toggleLabel')} class:list={['shrink-0 font-sans text-[13px]', className]}>
+  {compact ? (
+    LOCALES.filter(l => l !== lang).map(l => (
+      <a href={localizePath(here, l)} hreflang={LANG_TAG[l]} lang={LANG_TAG[l]} data-lang-switch class="inline-flex h-10 items-center justify-center border border-rule-strong px-3 font-medium text-navy no-underline hover:border-navy hover:bg-navy-tint">{l === 'fil' ? 'FIL' : 'EN'}<span class="visually-hidden"> — {LANG_NAME[l]}</span></a>
+    ))
+  ) : (
+    <ul class="m-0 flex list-none items-center gap-1.5 p-0">
+      {LOCALES.map((l, i) => (
+        <li class="inline-flex items-center gap-1.5">
+          {i > 0 && <span aria-hidden="true" class="text-rule-strong">/</span>}
+          {l === lang ? (
+            <span aria-current="true" lang={LANG_TAG[l]} class="font-semibold text-ink">{LANG_NAME[l]}</span>
+          ) : (
+            <a href={localizePath(here, l)} hreflang={LANG_TAG[l]} lang={LANG_TAG[l]} data-lang-switch class="text-navy underline underline-offset-2">{LANG_NAME[l]}</a>
+          )}
+        </li>
+      ))}
+    </ul>
+  )}
+</nav>
+<script>
+  // Keep ?query and #hash when switching language (shared explorer views).
+  document.addEventListener('click', e => {
+    const a = (e.target as Element | null)?.closest?.('a[data-lang-switch]') as HTMLAnchorElement | null;
+    if (a && (location.search || location.hash)) a.href = a.pathname + location.search + location.hash;
+  });
+</script>

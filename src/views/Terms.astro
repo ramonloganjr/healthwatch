@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import LongForm from '../components/layout/LongForm.astro';
+import { getI18n } from '../i18n';
+import { PUBLISHER } from '../lib/brand';
+import { RATE_LIMIT } from '../lib/limits';
+
+const { t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.terms'), href: '/terms/' }];
+const toc = [
+  ['acceptance', 'Using HealthWatch'],
+  ['not-advice', 'Not medical advice'],
+  ['data', 'Data and licences'],
+  ['attribution', 'Attribution'],
+  ['api', 'API and MCP server'],
+  ['prohibited', 'What you may not do'],
+  ['warranty', 'No warranty'],
+  ['liability', 'Limitation of liability'],
+  ['law', 'Changes and governing law'],
+].map(([id, label]) => ({ id: id!, label: label! }));
+---
+<Base title={t('page.terms.title')} description={t('page.terms.lede')} crumbs={crumbs} translation="none">
+  <PageMasthead slot="masthead" title={t('page.terms.title')} lede={t('page.terms.lede')} crumbs={crumbs} />
+  <Section>
+    <LongForm toc={toc}>
+      <h2 id="acceptance">Using HealthWatch</h2>
+      <p>HealthWatch is an independent, open-source public health data platform by {PUBLISHER.name}. By using the website, the open-data files, the API or the MCP server, you agree to these terms and to the <a href={path('/disclaimer/')}>medical and data disclaimer</a>.</p>
+
+      <h2 id="not-advice">Not medical advice</h2>
+      <p>HealthWatch provides statistics for information, education, research and public awareness. It does not provide medical advice, diagnosis, treatment recommendations or emergency services, and it is not an official source of the Department of Health, the Philippine Statistics Authority or any other agency. In an emergency, call 911 or go to the nearest hospital.</p>
+
+      <h2 id="data">Data and licences</h2>
+      <ul>
+        <li><strong>Source figures</strong> remain under the terms of their publishers, shown with every dataset (for example PSA public data, CC BY 4.0 for World Bank data, CC BY-NC-SA 3.0 IGO for WHO data, which limits commercial reuse).</li>
+        <li><strong>Figures computed by HealthWatch</strong> (flag <code>derived</code>) and the compilation are licensed under Creative Commons Attribution 4.0 (CC BY 4.0).</li>
+        <li><strong>Source code</strong> is licensed under the MIT Licence.</li>
+        <li>Datasets whose licence the publisher has not stated are shown with citation but excluded from bulk downloads; obtain them from the publisher.</li>
+      </ul>
+
+      <h2 id="attribution">Attribution</h2>
+      <p>When you reuse a figure, cite its original publisher and table (given with every figure, in every download and in every API response), and mention HealthWatch by BetterGov.PH if you used the compilation. Keep the status, flags and caveats that travel with a figure: do not present a survey or model-based estimate as a count, or a missing value as zero.</p>
+
+      <h2 id="api">API and MCP server</h2>
+      <p>The API and MCP server are free and read-only. Fair use applies: up to {RATE_LIMIT.requests} requests per {RATE_LIMIT.windowSeconds} seconds per IP address; for bulk use, download the <a href={path('/data/')}>open-data files</a>. Access may be limited or blocked to protect the service. The API is versioned; see the <a href={path('/developers/')}>developer portal</a> for the deprecation policy. AI assistants and applications that present HealthWatch figures should state their source and limitations and must not present them as medical advice.</p>
+
+      <h2 id="prohibited">What you may not do</h2>
+      <ul>
+        <li>Present HealthWatch figures as official government statistics or as medical advice, or imply that HealthWatch, BetterGov.PH or a source agency endorses you.</li>
+        <li>Attempt to identify any individual from the data, or combine the data with other information for that purpose.</li>
+        <li>Disrupt the service, for example with excessive automated requests or attempts to bypass rate limits or security controls.</li>
+        <li>Use the BetterGov.PH or HealthWatch names and logos in a way that suggests your product is theirs.</li>
+      </ul>
+
+      <h2 id="warranty">No warranty</h2>
+      <p>HealthWatch is provided “as is”. Figures may be delayed, revised, incomplete or affected by differences in method between sources. HealthWatch makes reasonable efforts to reproduce them accurately and to correct errors promptly, but gives no warranty of accuracy, completeness, timeliness or fitness for a particular purpose. Verify important figures against the original source.</p>
+
+      <h2 id="liability">Limitation of liability</h2>
+      <p>To the extent permitted by law, BetterGov.PH, HealthWatch contributors and volunteers are not liable for any loss or damage arising from the use of, or inability to use, HealthWatch or its data, including decisions made on the basis of its figures.</p>
+
+      <h2 id="law">Changes and governing law</h2>
+      <p>These terms may change; the current version is always on this page, and changes are recorded in the public change history. These terms are governed by the laws of the Republic of the Philippines.</p>
+      <p class="text-[14px] text-ink-3">Last updated 5 December 2026.</p>
+    </LongForm>
+  </Section>
+</Base>

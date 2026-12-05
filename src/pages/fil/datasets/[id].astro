@@ -1,0 +1,8 @@
+---
+import View from '../../../views/DatasetPage.astro';
+import { site } from '../../../lib/site';
+export function getStaticPaths() {
+  return site.datasets.map(d => ({ params: { id: d.id } }));
+}
+---
+<View id={Astro.params.id!} />

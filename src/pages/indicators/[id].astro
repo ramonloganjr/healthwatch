@@ -1,0 +1,8 @@
+---
+import View from '../../views/IndicatorPage.astro';
+import { site } from '../../lib/site';
+export function getStaticPaths() {
+  return site.indicators.map(i => ({ params: { id: i.id } }));
+}
+---
+<View id={Astro.params.id!} />

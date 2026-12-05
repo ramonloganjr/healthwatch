@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import StatTile from '../components/ui/StatTile.astro';
+import Notice from '../components/ui/Notice.astro';
+import TrendChart from '../components/islands/TrendChart';
+import BarList from '../components/islands/BarList';
+import PopulationPyramid from '../components/islands/PopulationPyramid';
+import { getI18n } from '../i18n';
+import { chartMeta, ind, lite, series } from '../lib/site';
+import { countryBars, pyramid, trendSeries } from '../lib/charts';
+
+const { lang, t } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.overview'), href: '/overview/' }];
+
+const pop = ind('household_population_age_sex');
+const pyr = pyramid('household_population_age_sex', 'PH', '2024');
+const cbr = ind('crude_birth_rate');
+const cdr = ind('crude_death_rate');
+const lc = ind('leading_causes_death_rate');
+const lcTop = ['ischaemic-heart-diseases', 'cerebrovascular-diseases', 'neoplasms', 'pneumonia', 'diabetes-mellitus', 'hypertensive-diseases'];
+const le = ind('who_life_expectancy');
+const hale = ind('who_healthy_life_expectancy');
+const u5 = ind('intl_under5_mortality');
+const u5c = countryBars('intl_under5_mortality', lang);
+const mch = ['skilled_birth_attendance', 'facility_births', 'fully_immunized_children', 'family_planning_demand_satisfied'].map(ind);
+const mort = ['under5_mortality_rate', 'infant_mortality_rate', 'neonatal_mortality_rate'].map(ind);
+const che = ind('health_expenditure_share_gdp');
+const oop = ind('out_of_pocket_share');
+const uhc = ind('who_uhc_service_coverage');
+---
+<Base title={t('page.overview.title')} description={t('page.overview.lede')} crumbs={crumbs} pageType="MedicalWebPage" pageLd={{ about: { '@type': 'Place', name: 'Philippines' }, audience: { '@type': 'Audience', audienceType: 'Public, researchers, policymakers' } }}>
+  <PageMasthead slot="masthead" title={t('page.overview.title')} lede={t('page.overview.lede')} crumbs={crumbs} />
+
+  <Section id="headline" title={t('home.latest.title')} lede={t('home.latest.lede')}>
+    <div class="grid grid-cols-4 gap-4 max-xl:grid-cols-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
+      <StatTile id="population" />
+      <StatTile id="crude_birth_rate" />
+      <StatTile id="crude_death_rate" />
+      <StatTile id="who_life_expectancy" b="both" />
+      <StatTile id="who_healthy_life_expectancy" b="both" />
+      <StatTile id="under5_mortality_rate" />
+      <StatTile id="maternal_mortality_ratio" />
+      <StatTile id="who_uhc_service_coverage" />
+    </div>
+  </Section>
+
+  <Section id="population" tint title="Population and vital events" lede="Who lives in the Philippines, and how births and deaths have changed. Census counts are complete enumerations; birth and death rates come from civil registration.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <PopulationPyramid client:visible={{ rootMargin: '600px' }} lang={lang} title="Household population by age and sex, 2024 census" measure={pop.unit} ages={pyr.ages} male={pyr.male} female={pyr.female} noun={lang === 'fil' ? 'Tao' : 'People'} meta={chartMeta(pop, lang)} notes={pop.caveat} />
+      <TrendChart
+        client:visible={{ rootMargin: '600px' }}
+        lang={lang}
+        title="Crude birth and death rates"
+        measure={cbr.unit}
+        ind={lite(cbr)}
+        series={[
+          { id: 'cbr', label: cbr.short, points: series('crude_birth_rate') },
+          { id: 'cdr', label: cdr.short, points: series('crude_death_rate') },
+        ]}
+        meta={{ ...chartMeta(cbr, lang), sources: [...chartMeta(cbr, lang).sources, ...chartMeta(cdr, lang).sources] }}
+        notes="Both rates are per 1,000 population, from registered births and deaths. The 2021 spike in deaths reflects the COVID-19 pandemic; the fall in births from 2020 is in part delayed registration."
+      />
+    </div>
+  </Section>
+
+  <Section id="causes" title="Leading causes of death" lede={lc.caveat}>
+    <TrendChart
+      client:visible={{ rootMargin: '600px' }}
+      lang={lang}
+      title={`${lc.label}, ${lc.coverage?.first}–${lc.coverage?.latest}`}
+      measure={lc.unit}
+      ind={lite(lc)}
+      series={trendSeries('leading_causes_death_rate', lang, { breakdowns: lcTop })}
+      meta={chartMeta(lc, lang)}
+      height={300}
+    />
+  </Section>
+
+  <Section id="life" tint title="Life expectancy" lede="World Health Organization estimates, modelled from national data so that countries and years can be compared. They differ from PSA projections.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={le.label} measure={le.unit} ind={lite(le)} series={trendSeries('who_life_expectancy', lang, { breakdowns: ['female', 'male'] })} meta={chartMeta(le, lang)} zero={false} notes={le.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={hale.label} measure={hale.unit} ind={lite(hale)} series={trendSeries('who_healthy_life_expectancy', lang, { breakdowns: ['female', 'male'] })} meta={chartMeta(hale, lang)} zero={false} notes={hale.caveat} />
+    </div>
+  </Section>
+
+  <Section id="maternal-child" title="Maternal and child health" lede="Survey estimates from the National Demographic and Health Survey (NDHS), compiled as SDG indicators by the PSA. Compare survey rounds, not single years.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title="Early childhood mortality" measure={mort[0]!.unit} ind={lite(mort[0]!)} series={mort.map(i => ({ id: i.id, label: i.short, points: series(i.id) }))} meta={chartMeta(mort[0]!, lang, { datasets: mort.flatMap(i => i.datasets) })} notes={mort[0]!.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title="Births, immunization and family planning" measure="%" ind={lite(mch[0]!)} series={mch.map(i => ({ id: i.id, label: i.short, points: series(i.id) }))} meta={chartMeta(mch[0]!, lang, { datasets: mch.flatMap(i => i.datasets) })} notes={mch[0]!.caveat} />
+    </div>
+  </Section>
+
+  <Section id="international" tint title="The Philippines beside its neighbours" lede="Modelled international estimates (UN IGME via the World Bank), which may differ from national survey figures for the same year.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${u5.label}, ${u5c.period}`} measure={u5.unit} ind={lite(u5)} rows={u5c.rows} highlight="PH" meta={chartMeta(u5, lang, { period: u5c.period })} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={u5.label} measure={u5.unit} ind={lite(u5)} series={trendSeries('intl_under5_mortality', lang, { geos: ['PH', 'IDN', 'VNM', 'THA', 'MYS'] })} meta={chartMeta(u5, lang)} allowIndex />
+    </div>
+  </Section>
+
+  <Section id="financing" title="Health spending" lede="Philippine National Health Accounts (PSA) and WHO estimates of universal health coverage.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={oop.label} measure={oop.unit} ind={lite(oop)} series={trendSeries('out_of_pocket_share', lang)} meta={chartMeta(oop, lang)} notes={oop.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={che.label} measure={che.unit} ind={lite(che)} series={trendSeries('health_expenditure_share_gdp', lang, { breakdowns: ['total', 'current'] })} meta={chartMeta(che, lang)} notes={che.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={uhc.label} measure={uhc.unit} ind={lite(uhc)} series={trendSeries('who_uhc_service_coverage', lang)} meta={chartMeta(uhc, lang)} notes={uhc.caveat} />
+      <Notice tag={t('common.caveat')} class="self-start">
+        <p>National Health Accounts are revised as new data arrive; the latest year is often preliminary. Health spending per person is in current pesos, not adjusted for inflation.</p>
+      </Notice>
+    </div>
+  </Section>
+</Base>

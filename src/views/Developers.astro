@@ -1,0 +1,208 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import Notice from '../components/ui/Notice.astro';
+import DownloadLinks from '../components/ui/DownloadLinks.astro';
+import ApiPlayground from '../components/islands/ApiPlayground';
+import { getI18n } from '../i18n';
+import { API_BASE, API_VERSION, ENDPOINTS, MCP_PATH, MCP_TOOLS, RESPONSE_NOTES } from '../lib/api-spec';
+import { site } from '../lib/site';
+import { RATE_LIMIT } from '../lib/limits';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.developers'), href: '/developers/' }];
+const origin = (Astro.site?.origin ?? 'https://healthwatch.bettergov.ph').replace(/\/$/, '');
+const tags = [...new Set(ENDPOINTS.map(e => e.tag))];
+const mcpUrl = `${origin}${MCP_PATH}`;
+
+const envelope = JSON.stringify(
+  {
+    data: [{ indicator: 'crude_death_rate', geo: 'PH', geo_name: 'Philippines', period: '2023', breakdown: null, value: '…', lower: null, upper: null, unit: 'per 1,000 population', status: 'ok', flags: [], dataset: 'psa-deaths-region', source_symbol: null }],
+    meta: {
+      api_version: API_VERSION,
+      data_version: site.version,
+      generated_at: '…',
+      indicator: { id: 'crude_death_rate', label: 'Crude death rate', unit: 'per 1,000 population', estimate_type: 'administrative' },
+      sources: [{ dataset: 'psa-deaths-region', citation: 'Philippine Statistics Authority (PSA). …', url: 'https://openstat.psa.gov.ph/…', license: 'Philippine Statistics Authority public data', retrieved_at: '…' }],
+      notes: RESPONSE_NOTES,
+      pagination: { page: 1, per_page: 100, total: 1, pages: 1 },
+    },
+    links: { self: `${API_BASE}/statistics?indicator=crude_death_rate&geo=PH&period=2023`, next: null, prev: null },
+  },
+  null,
+  2
+);
+const claudeCode = `claude mcp add --transport http healthwatch ${mcpUrl}`;
+const desktopConfig = JSON.stringify({ mcpServers: { healthwatch: { command: 'npx', args: ['-y', 'mcp-remote', mcpUrl] } } }, null, 2);
+const stdio = `git clone <repository> healthwatch && cd healthwatch
+npm ci && npm run data:build
+npm run mcp:stdio`;
+const examples = {
+  curl: `curl -s "${origin}${API_BASE}/statistics?indicator=under5_mortality_rate&geo=PH,barmm"`,
+  js: `const res = await fetch("${origin}${API_BASE}/trends?indicator=crude_birth_rate&geo=PH");
+const { data, meta } = await res.json();
+console.log(meta.sources[0].citation, data);`,
+  py: `import requests
+r = requests.get("${origin}${API_BASE}/mortality", params={"geo": "PH", "measure": "asdr", "level": "cause"})
+r.raise_for_status()
+for row in r.json()["data"][:10]:
+    print(row["label"], row["value"], row["lower"], row["upper"])`,
+};
+const jsonLd = [
+  {
+    '@type': 'WebAPI',
+    name: 'HealthWatch API',
+    description: t('page.developers.lede'),
+    documentation: new URL(path('/developers/'), Astro.site).toString(),
+    url: `${origin}${API_BASE}/`,
+    termsOfService: new URL(path('/terms/'), Astro.site).toString(),
+    provider: { '@id': 'https://bettergov.ph/#organization' },
+    isAccessibleForFree: true,
+  },
+];
+---
+<Base title={t('page.developers.title')} description={t('page.developers.lede')} crumbs={crumbs} jsonLd={jsonLd} translation="none">
+  <PageMasthead slot="masthead" title={t('page.developers.title')} lede={t('page.developers.lede')} crumbs={crumbs} />
+
+  <Section id="start" title="Start here">
+    <div class="grid grid-cols-3 gap-4 max-lg:grid-cols-1">
+      <div class="card p-5">
+        <h3 class="mt-0 font-display text-[18px] font-bold">REST API</h3>
+        <p class="text-[15px] text-ink-2">JSON (and CSV for observations) over HTTPS at <code>{API_BASE}/</code>. No key, no sign-up. CORS is open, so it works from the browser.</p>
+        <p class="mb-0 text-[14px]"><a href="#endpoints">Endpoints</a> · <a href="/openapi.json">OpenAPI 3.1</a> · <a href="#playground">Playground</a></p>
+      </div>
+      <div class="card p-5">
+        <h3 class="mt-0 font-display text-[18px] font-bold">MCP server</h3>
+        <p class="text-[15px] text-ink-2">A read-only Model Context Protocol server at <code>{MCP_PATH}</code> (Streamable HTTP) with {MCP_TOOLS.length} tools, so AI assistants can answer with sourced figures.</p>
+        <p class="mb-0 text-[14px]"><a href="#mcp">Connect an assistant</a></p>
+      </div>
+      <div class="card p-5">
+        <h3 class="mt-0 font-display text-[18px] font-bold">Static files</h3>
+        <p class="text-[15px] text-ink-2">Every series as a JSON file and the full data in CSV, JSON, Excel and Parquet, served from a CDN. Best for bulk use.</p>
+        <p class="mb-0 text-[14px]"><a href={path('/data/')}>{t('nav.data')}</a></p>
+      </div>
+    </div>
+    <Notice tag={t('common.caveat')} class="mt-6">
+      <ul class="m-0 grid gap-1 pl-5">{RESPONSE_NOTES.map(n => <li>{n}</li>)}</ul>
+    </Notice>
+  </Section>
+
+  <Section id="examples" tint title="Examples">
+    <div class="grid grid-cols-3 gap-4 max-xl:grid-cols-1">
+      {Object.entries({ curl: examples.curl, JavaScript: examples.js, Python: examples.py }).map(([k, v]) => (
+        <figure class="m-0 min-w-0">
+          <figcaption class="hw-label text-ink-3">{k}</figcaption>
+          <pre tabindex="0" class="mt-2 overflow-x-auto bg-surface p-4 text-[13px]"><code>{v}</code></pre>
+        </figure>
+      ))}
+    </div>
+  </Section>
+
+  <Section id="endpoints" title="Endpoints" lede={`Version ${API_VERSION}. All endpoints are GET, read-only and cached. The base URL is ${origin}${API_BASE}.`}>
+    {tags.map(tag => (
+      <section class="mt-8 first:mt-0" aria-labelledby={`tag-${tag.replace(/\s+/g, '-').toLowerCase()}`}>
+        <h3 id={`tag-${tag.replace(/\s+/g, '-').toLowerCase()}`} class="font-display text-[20px] font-bold">{tag}</h3>
+        <div class="mt-3 grid gap-3">
+          {ENDPOINTS.filter(e => e.tag === tag).map(e => (
+            <details id={`ep-${e.id}`} class="card scroll-mt-24 p-0">
+              <summary class="flex cursor-pointer flex-wrap items-center gap-3 p-4">
+                <span class="bg-good-tint px-2 py-0.5 font-mono text-[12px] font-bold text-ink">GET</span>
+                <code class="text-[14px] font-semibold">{API_BASE}{e.path === '/' ? '/' : e.path}</code>
+                <span class="text-[14px] text-ink-2">{e.summary}</span>
+              </summary>
+              <div class="border-t border-rule p-4">
+                <p class="mt-0 text-[15px]">{e.description}</p>
+                {e.params.length > 0 && (
+                  <div class="overflow-x-auto">
+                    <table class="w-full min-w-[36rem] border-collapse text-[14px]">
+                      <caption class="sr-only">Parameters for {e.path}</caption>
+                      <thead><tr class="bg-paper-2"><th scope="col" class="px-3 py-1.5 text-left">Parameter</th><th scope="col" class="px-3 py-1.5 text-left">In</th><th scope="col" class="px-3 py-1.5 text-left">Type</th><th scope="col" class="px-3 py-1.5 text-left">Description</th></tr></thead>
+                      <tbody>
+                        {e.params.map(p => (
+                          <tr class="border-t border-rule align-top">
+                            <td class="px-3 py-1.5 font-mono text-[13px]">{p.name}{(p.required || p.in === 'path') && <span class="text-bad"> *</span>}</td>
+                            <td class="px-3 py-1.5">{p.in}</td>
+                            <td class="px-3 py-1.5">{p.type}</td>
+                            <td class="px-3 py-1.5">{p.description}{p.enum && <span class="block text-[13px] text-ink-3">One of: {p.enum.join(', ')}</span>}{p.default !== undefined && <span class="block text-[13px] text-ink-3">Default: {String(p.default)}</span>}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                <p class="mb-0 mt-3 text-[14px]">Example: <a href={e.example}><code>{e.example}</code></a>{e.mcp && <> · MCP tool <a href={`#tool-${e.mcp}`}><code>{e.mcp}</code></a></>}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+  </Section>
+
+  <Section id="playground" tint title="Playground" lede="Build a request, see the URL, and send it.">
+    <ApiPlayground client:visible={{ rootMargin: '600px' }} lang={lang} endpoints={ENDPOINTS} base={API_BASE} origin={origin} />
+  </Section>
+
+  <Section id="responses" title="Responses, errors and limits">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <div class="min-w-0">
+        <h3 class="mt-0 font-display text-[18px] font-bold">Response envelope</h3>
+        <p class="text-[15px] text-ink-2">Every response has <code>data</code>, and a <code>meta</code> block with the data version, the sources of the figures (citation, URL, licence, retrieval date) and notes; lists add <code>pagination</code> and <code>links</code>. Values are illustrative below.</p>
+        <pre tabindex="0" class="max-h-[28rem] overflow-auto bg-paper-2 p-4 text-[12px]"><code>{envelope}</code></pre>
+      </div>
+      <div>
+        <h3 class="mt-0 font-display text-[18px] font-bold">Status of a value</h3>
+        <p class="text-[15px] text-ink-2"><code>value</code> is <code>null</code> when there is no figure, and <code>status</code> says why: <code>not_available</code>, <code>not_applicable</code>, <code>not_yet_available</code> or <code>suppressed</code>. <code>zero</code> is a real zero. <code>flags</code> may include <code>preliminary</code>, <code>revised</code>, <code>projection</code>, <code>survey</code>, <code>modelled</code>, <code>derived</code>, <code>small_numbers</code> and <code>boundary_change</code>. See the <a href={path('/methodology/')}>methodology</a>.</p>
+        <h3 class="font-display text-[18px] font-bold">Errors</h3>
+        <p class="text-[15px] text-ink-2">Errors return JSON <code>{'{ "error": { "status", "code", "message", "hint" } }'}</code> with HTTP 400 (bad parameter), 404 (unknown indicator, area or path), 405 (not GET), 429 (rate limit) or 500.</p>
+        <h3 class="font-display text-[18px] font-bold">Rate limits and caching</h3>
+        <p class="text-[15px] text-ink-2">Up to {RATE_LIMIT.requests} requests per {RATE_LIMIT.windowSeconds} seconds per IP address, reported in <code>X-RateLimit-*</code> headers; over the limit returns 429 with <code>Retry-After</code>. Responses are cached at the edge and carry an <code>ETag</code>; send <code>If-None-Match</code> to get 304 when nothing changed. For bulk use, download the <a href={path('/data/')}>static files</a> instead.</p>
+        <h3 class="font-display text-[18px] font-bold">Versioning</h3>
+        <p class="mb-0 text-[15px] text-ink-2">The path carries the major version. Within <code>v1</code>, fields may be added but not removed or renamed. A breaking change will get a new version, announced in the changelog with at least six months of overlap.</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="mcp" tint title="MCP server" lede={`Connect an AI assistant to ${mcpUrl}. The server is read-only, needs no key, and every tool answer includes the source, period, unit, method and limitations of its figures.`}>
+    <div class="grid grid-cols-3 gap-4 max-xl:grid-cols-1">
+      <figure class="m-0 min-w-0">
+        <figcaption class="hw-label text-ink-3">Claude Code</figcaption>
+        <pre tabindex="0" class="mt-2 overflow-x-auto bg-surface p-4 text-[13px]"><code>{claudeCode}</code></pre>
+      </figure>
+      <figure class="m-0 min-w-0">
+        <figcaption class="hw-label text-ink-3">Desktop clients (config file)</figcaption>
+        <pre tabindex="0" class="mt-2 overflow-x-auto bg-surface p-4 text-[13px]"><code>{desktopConfig}</code></pre>
+        <p class="text-[13px] text-ink-3">Clients that support remote servers directly can use the URL as a custom connector instead.</p>
+      </figure>
+      <figure class="m-0 min-w-0">
+        <figcaption class="hw-label text-ink-3">Local (stdio)</figcaption>
+        <pre tabindex="0" class="mt-2 overflow-x-auto bg-surface p-4 text-[13px]"><code>{stdio}</code></pre>
+      </figure>
+    </div>
+    <h3 class="mt-10 font-display text-[20px] font-bold">Tools</h3>
+    <div class="mt-3 grid grid-cols-2 gap-4 max-lg:grid-cols-1">
+      {MCP_TOOLS.map(tool => (
+        <article id={`tool-${tool.name}`} class="card scroll-mt-24 p-5">
+          <h4 class="m-0 font-mono text-[15px] font-semibold">{tool.name}</h4>
+          <p class="mb-0 mt-2 text-[15px]">{tool.description}</p>
+          <ul class="mt-3 grid list-none gap-1 p-0 text-[14px]">
+            {tool.params.map(p => <li><code>{p.name}</code>{p.required && <span class="text-bad"> *</span>} <span class="text-ink-3">({p.type})</span> — {p.description}</li>)}
+          </ul>
+          <pre tabindex="0" class="mb-0 mt-3 overflow-x-auto bg-paper-2 p-3 text-[12px]"><code>{JSON.stringify(tool.example)}</code></pre>
+        </article>
+      ))}
+    </div>
+    <p class="mt-6 max-w-[80ch] text-[15px] text-ink-2">The server also exposes resources (<code>healthwatch://methodology</code>, <code>healthwatch://indicators</code>, <code>healthwatch://sources</code>) and a prompt that asks the assistant to cite sources and state limitations. Assistants should present HealthWatch figures as published statistics, not medical advice.</p>
+  </Section>
+
+  <Section id="files" title="Machine-readable files">
+    <DownloadLinks items={[
+      { label: 'OpenAPI 3.1', href: '/openapi.json', format: 'json' },
+      { label: 'Data manifest', href: '/data/v1/manifest.json', format: 'json' },
+      { label: 'Indicator dictionary', href: '/data/v1/indicators.json', format: 'json' },
+      { label: 'llms.txt', href: '/llms.txt', format: 'txt' },
+    ]} />
+    <p class="mt-4 max-w-[80ch] text-[15px] text-ink-2">Using the API or data means accepting the <a href={path('/terms/')}>terms of use</a>: attribute the original publisher, do not present the figures as medical advice or as official government statements, and do not imply endorsement by HealthWatch or BetterGov.PH.</p>
+  </Section>
+</Base>

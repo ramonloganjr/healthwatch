@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import StatTile from '../components/ui/StatTile.astro';
+import TrendChart from '../components/islands/TrendChart';
+import BarList from '../components/islands/BarList';
+import RegionMap from '../components/islands/RegionMap';
+import Stacked from '../components/islands/Stacked';
+import Scatter from '../components/islands/Scatter';
+import SmallMultiples from '../components/islands/SmallMultiples';
+import { getI18n, localizePath } from '../i18n';
+import { chartMeta, ind, lite, observations, regions } from '../lib/site';
+import { countryBars, mapLayer, mapRegions, regionPanels, trendSeries } from '../lib/charts';
+
+const { lang, t } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.capacity'), href: '/healthcare-capacity/' }];
+
+const hosp = ind('hospitals');
+const hospYear = hosp.coverage!.latest!;
+const hospMap = new Map(observations('hospitals', { p: hospYear }).map(o => [`${o.g}|${o.b}`, o.v]));
+const hospRows = regions
+  .map(r => ({ id: r.psgc, label: r.short, href: localizePath(`/regions/${r.slug}/`, lang), values: [hospMap.get(`${r.psgc}|government`) ?? null, hospMap.get(`${r.psgc}|private`) ?? null] }))
+  .filter(r => r.values.some(v => v !== null))
+  .sort((a, b) => (b.values[0] ?? 0) + (b.values[1] ?? 0) - ((a.values[0] ?? 0) + (a.values[1] ?? 0)));
+const beds = ind('hospital_beds');
+const bpk = ind('beds_per_10k');
+const bhs = ind('barangay_health_stations');
+const bhsPanels = regionPanels('barangay_health_stations', lang);
+const ghw = ind('gov_health_workers');
+const ghwd = ind('gov_health_worker_density');
+const ib = ind('intl_hospital_beds');
+const ibc = countryBars('intl_hospital_beds', lang);
+const phy = ind('intl_physicians');
+const phyc = countryBars('intl_physicians', lang);
+const pc = ind('health_expenditure_per_capita');
+const fb = ind('facility_births');
+const fbYear = fb.coverage!.latest!;
+const fbMap = new Map(observations('facility_births', { p: fbYear }).map(o => [o.g, o.v]));
+const bpkMap = new Map(observations('beds_per_10k', { p: '2024', b: 'total' }).map(o => [o.g, o.v]));
+const scatterPts = regions.map(r => ({ id: r.psgc, label: r.short, href: localizePath(`/regions/${r.slug}/`, lang), x: bpkMap.get(r.psgc) ?? null, y: fbMap.get(r.psgc) ?? null }));
+---
+<Base title={t('page.capacity.title')} description={t('page.capacity.lede')} crumbs={crumbs}>
+  <PageMasthead slot="masthead" title={t('page.capacity.title')} lede={t('page.capacity.lede')} crumbs={crumbs} />
+
+  <Section id="headline">
+    <div class="grid grid-cols-4 gap-4 max-xl:grid-cols-2 max-sm:grid-cols-1">
+      <StatTile id="hospitals" />
+      <StatTile id="hospital_beds" />
+      <StatTile id="beds_per_10k" />
+      <StatTile id="barangay_health_stations" />
+      <StatTile id="gov_health_workers" b="doctors" label="Government doctors" />
+      <StatTile id="gov_health_workers" b="nurses" label="Government nurses" />
+      <StatTile id="gov_health_workers" b="midwives" label="Government midwives" />
+      <StatTile id="health_expenditure_per_capita" />
+    </div>
+  </Section>
+
+  <Section id="hospitals" tint title="Hospitals and beds" lede={hosp.caveat}>
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <Stacked client:visible={{ rootMargin: '600px' }} lang={lang} kind="bars" title={`Licensed hospitals by ownership and region, ${hospYear}`} measure={hosp.unit} ind={lite(hosp)} parts={[{ id: 'government', label: 'Government' }, { id: 'private', label: 'Private' }]} rows={hospRows} meta={chartMeta(hosp, lang, { period: hospYear })} rowHeader={t('common.region')} />
+      <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} title="Hospital beds per 10,000 population" regions={mapRegions(lang)} layers={[mapLayer('beds_per_10k', lang), mapLayer('beds_per_10k', lang, { b: 'government', label: `${bpk.label} — government` }), mapLayer('beds_per_10k', lang, { b: 'private', label: `${bpk.label} — private` })]} />
+      <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} mode="bubble" title={`${beds.label} by region`} regions={mapRegions(lang)} layers={[mapLayer('hospital_beds', lang)]} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={`${hosp.label} by ownership`} measure={hosp.unit} ind={lite(hosp)} series={trendSeries('hospitals', lang, { breakdowns: ['government', 'private'] })} meta={chartMeta(hosp, lang)} />
+    </div>
+  </Section>
+
+  <Section id="primary-care" title="Primary care and the health workforce">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={ghw.label} measure={ghw.unit} ind={lite(ghw)} series={trendSeries('gov_health_workers', lang, { breakdowns: ['midwives', 'nurses', 'doctors', 'dentists'] })} meta={chartMeta(ghw, lang)} notes={ghw.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={ghwd.label} measure={ghwd.unit} ind={lite(ghwd)} series={trendSeries('gov_health_worker_density', lang, { breakdowns: ['midwives', 'nurses', 'doctors', 'dentists'] })} meta={chartMeta(ghwd, lang)} notes={ghwd.caveat} />
+      <div class="col-span-full">
+        <SmallMultiples client:visible={{ rootMargin: '600px' }} lang={lang} title={`${bhs.label} by region`} measure={bhs.unit} ind={lite(bhs)} panels={bhsPanels.panels} meta={chartMeta(bhs, lang)} notes={bhs.caveat} />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="international" tint title="Beside the region" lede="World Bank international series, harmonised for comparison; they count all sectors, not only government.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${ib.label}, ${ibc.period}`} measure={ib.unit} ind={lite(ib)} rows={ibc.rows} highlight="PH" meta={chartMeta(ib, lang, { period: ibc.period })} />
+      <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${phy.label}, ${phyc.period}`} measure={phy.unit} ind={lite(phy)} rows={phyc.rows} highlight="PH" meta={chartMeta(phy, lang, { period: phyc.period })} />
+    </div>
+  </Section>
+
+  <Section id="relationships" title="Capacity and use" lede="Do regions with more hospital beds also have more births in health facilities? A scatter shows the pattern; it cannot show cause and effect.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <Scatter client:visible={{ rootMargin: '600px' }} lang={lang} title={`Hospital beds (2024) and facility births (${fbYear}) by region`} xInd={{ ...lite(bpk), period: '2024' }} yInd={{ ...lite(fb), period: fbYear }} points={scatterPts} national={{ x: bpkMap.get('PH') ?? null, y: fbMap.get('PH') ?? null }} meta={chartMeta(bpk, lang, { datasets: [...bpk.datasets, ...fb.datasets] })} notes="Bed figures for 2024 use 17-region hospital tables; the Negros Island Region has no separate bed figure." />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={pc.label} measure={pc.unit} ind={lite(pc)} series={trendSeries('health_expenditure_per_capita', lang)} meta={chartMeta(pc, lang)} notes={pc.caveat} />
+    </div>
+  </Section>
+</Base>

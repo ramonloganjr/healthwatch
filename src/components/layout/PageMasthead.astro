@@ -1,0 +1,31 @@
+---
+/**
+ * Every page opens with a masthead: one display title in plain language and
+ * an optional lede, on one flat band of the masthead colour (#274FD8, the
+ * CrimeWatch / BetterGov masthead), the same on every page. Text, links and
+ * focus rings on it are white (6.6:1). The band is flat: no gradient or
+ * texture behind the text.
+ */
+import Container from '../ui/Container.astro';
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+interface Props {
+  title: string;
+  lede?: string;
+  eyebrow?: string;
+  crumbs?: { label: string; href?: string }[];
+  variant?: 'page' | 'hero';
+  class?: string;
+  /** Language of the title and lede when it differs from the page's (English names on Filipino pages). */
+  textLang?: string;
+}
+const { title, lede, eyebrow, crumbs, variant = 'page', class: className = '', textLang } = Astro.props;
+---
+<section class:list={['on-dark relative border-b border-navy-ink bg-masthead text-white', variant === 'hero' ? 'pb-20 pt-16 max-md:pb-12 max-md:pt-10' : 'pb-14 pt-12 max-md:pb-9 max-md:pt-8', className]} data-page-masthead>
+  <Container>
+    {crumbs && <Breadcrumbs items={crumbs} />}
+    {eyebrow && <p class="hw-label m-0 mb-3 text-white/80">{eyebrow}</p>}
+    <h1 class:list={['m-0 max-w-[24ch] font-display font-bold leading-[1.02] tracking-[-0.025em] text-white', variant === 'hero' ? 'text-[clamp(38px,6vw,72px)]' : 'text-[clamp(32px,4.6vw,54px)]']} lang={textLang}>{title}</h1>
+    {lede && <p class="m-0 mt-5 max-w-[64ch] font-sans text-[18px] leading-relaxed text-white/90 max-md:mt-3 max-md:text-[15px]" lang={textLang}>{lede}</p>}
+    {Astro.slots.has('default') && <div class="mt-8 max-md:mt-5"><slot /></div>}
+  </Container>
+</section>

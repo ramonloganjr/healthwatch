@@ -1,0 +1,126 @@
+---
+/**
+ * Site header, following the BETTERGOV.PH / CrimeWatch masthead pattern —
+ * phase banner, utility row, the official logo (it carries "A project of BetterGov.PH"), search and
+ * one primary action, then navigation — with a Liquid Glass bar that stays
+ * at the top while scrolling. Menus are native <details> elements, so they
+ * work without JavaScript; a small script closes them on Escape, on an
+ * outside click and when another opens.
+ */
+import Container from '../ui/Container.astro';
+import PhaseBanner from './PhaseBanner.astro';
+import Logo from './Logo.astro';
+import LanguageToggle from './LanguageToggle.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import SiteSearch from '../islands/SiteSearch';
+import { NAV, UTILITY } from '../../lib/nav';
+import { freshness } from '../../lib/site';
+import { formatDate } from '../../lib/format';
+import { getI18n, splitLang } from '../../i18n';
+
+const { lang, t, path: localize } = getI18n(Astro.currentLocale);
+const here = splitLang(Astro.url.pathname).path;
+const isActive = (href: string) => here === href || (href !== '/' && here.startsWith(href));
+const groupActive = (g: (typeof NAV)[number]) => g.items.some(i => isActive(i.href));
+const chevron = 'M6 9l6 6 6-6';
+---
+<header role="banner" class="font-sans text-ink">
+  <PhaseBanner />
+  <div class="border-b border-rule bg-paper max-md:hidden">
+    <Container class="flex flex-wrap items-center gap-x-6 gap-y-1 py-2 text-[12px] text-ink-3">
+      <span class="whitespace-nowrap">{t('masthead.updated', { date: formatDate(freshness.sourceLastUpdated, lang) })}</span>
+      <nav aria-label={t('masthead.utilityNav')} class="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
+        {UTILITY.map((u, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true" class="text-rule-strong">|</span>}
+            <a href={localize(u.href)} class="text-ink-3 no-underline hover:text-navy">{t(u.key)}</a>
+          </>
+        ))}
+      </nav>
+      <LanguageToggle class="border-l border-rule pl-6" />
+    </Container>
+  </div>
+  <div class="glass sticky top-0 z-40" data-sticky-header>
+    <Container class="flex items-center gap-6 py-3 max-md:gap-3 max-md:py-2.5">
+      <a href={localize('/')} class="inline-flex shrink-0 no-underline" aria-label={t('masthead.homeLabel')}>
+        <Logo alt="" class="h-12 max-md:h-9 max-[22.5rem]:h-8" />
+      </a>
+      <nav aria-label={t('masthead.primaryNav')} class="max-xl:hidden" data-menus>
+        <ul class="m-0 flex list-none items-center gap-1 p-0">
+          {NAV.map(g => (
+            <li class="relative">
+              <details class="group/menu" data-menu>
+                <summary class:list={['inline-flex h-10 cursor-pointer list-none items-center gap-1.5 px-3.5 text-[15px] font-semibold text-ink-2 transition-colors hover:bg-navy-tint hover:text-navy group-open/menu:bg-navy-tint group-open/menu:text-navy [&::-webkit-details-marker]:hidden', groupActive(g) && 'text-navy shadow-[inset_0_-2px_0_var(--hw-navy)]']}>
+                  {t(g.key)}
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true" class="transition-transform duration-150 group-open/menu:rotate-180"><path d={chevron} /></svg>
+                </summary>
+                <div class="hw-popover hw-rise absolute left-0 top-[calc(100%+8px)] z-50 w-[300px] p-2">
+                  <ul class="m-0 list-none p-0">
+                    {g.items.map(i => (
+                      <li>
+                        <a href={localize(i.href)} aria-current={isActive(i.href) ? 'page' : undefined} class:list={['block px-3.5 py-2.5 text-[15px] font-medium text-ink no-underline transition-colors hover:bg-navy-tint hover:text-navy', isActive(i.href) && 'bg-navy-tint text-navy shadow-[inset_2px_0_0_var(--hw-navy)]']}>{t(i.key)}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="ml-auto flex items-center gap-2.5 max-sm:gap-2">
+        <SiteSearch client:idle lang={lang} />
+        <ThemeToggle class="max-sm:hidden" idPrefix="theme-desktop" />
+        <LanguageToggle compact class="md:hidden" />
+        <a href={localize('/data/')} class="hw-btn hw-btn-primary max-lg:hidden">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" /></svg>
+          {t('masthead.download')}
+        </a>
+        <details class="group/mobile relative xl:hidden" data-menu>
+          <summary class="hw-btn hw-btn-secondary list-none max-[25rem]:w-10 max-[25rem]:px-0 [&::-webkit-details-marker]:hidden">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            <span class="max-[25rem]:sr-only">{t('masthead.menu')}</span>
+          </summary>
+          <div class="hw-popover hw-rise absolute right-0 top-[calc(100%+8px)] z-50 max-h-[calc(100dvh-6rem)] w-[min(92vw,420px)] overflow-y-auto p-3">
+            <div class="mb-2 flex items-center justify-between gap-3 px-2 sm:hidden">
+              <span class="text-[13px] text-ink-3">{t('theme.label')}</span>
+              <ThemeToggle idPrefix="theme-mobile" />
+            </div>
+            <nav aria-label={t('masthead.mobileNav')}>
+              {NAV.map(g => (
+                <div class="mb-2">
+                  <p class="eyebrow m-0 px-3 pb-1 pt-2">{t(g.key)}</p>
+                  <ul class="m-0 list-none p-0">
+                    {g.items.map(i => (
+                      <li><a href={localize(i.href)} aria-current={isActive(i.href) ? 'page' : undefined} class:list={['block px-3 py-2.5 text-[15px] font-medium text-ink no-underline hover:bg-navy-tint', isActive(i.href) && 'bg-navy-tint text-navy shadow-[inset_2px_0_0_var(--hw-navy)]']}>{t(i.key)}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+          </div>
+        </details>
+      </div>
+    </Container>
+  </div>
+</header>
+<script>
+  // One menu open at a time; Escape and outside clicks close them.
+  const menus = () => [...document.querySelectorAll<HTMLDetailsElement>('details[data-menu]')];
+  document.addEventListener('toggle', e => {
+    const d = e.target as HTMLDetailsElement;
+    if (d.matches?.('details[data-menu]') && d.open) menus().forEach(m => m !== d && (m.open = false));
+  }, true);
+  document.addEventListener('click', e => {
+    const inside = (e.target as Element).closest?.('details[data-menu]');
+    menus().forEach(m => m !== inside && (m.open = false));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const open = menus().find(m => m.open);
+    if (open) {
+      open.open = false;
+      open.querySelector('summary')?.focus();
+    }
+  });
+</script>

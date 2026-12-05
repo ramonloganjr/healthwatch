@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import Notice from '../components/ui/Notice.astro';
+import { getI18n } from '../i18n';
+import { ISSUES_URL, site } from '../lib/site';
+import { EXTERNAL_LINK } from '../lib/links';
+
+const { lang, t } = getI18n(Astro.currentLocale);
+const fil = lang === 'fil';
+const crumbs = [{ label: t('nav.report'), href: '/report-issue/' }];
+const kinds = [
+  ['wrong-figure', fil ? 'Maling numero (hindi tugma sa pinagmulan)' : 'A figure does not match its source'],
+  ['missing-data', fil ? 'Kulang na datos o mungkahing source' : 'Missing data or a source to add'],
+  ['broken-link', fil ? 'Sirang link o page' : 'Broken link or page'],
+  ['accessibility', fil ? 'Problema sa accessibility' : 'Accessibility problem'],
+  ['translation', fil ? 'Salin sa Filipino' : 'Filipino translation'],
+  ['other', fil ? 'Iba pa' : 'Something else'],
+] as const;
+---
+<Base title={t('page.report.title')} description={t('page.report.lede')} crumbs={crumbs}>
+  <PageMasthead slot="masthead" title={t('page.report.title')} lede={t('page.report.lede')} crumbs={crumbs} />
+  <Section>
+    <div class="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-8 max-lg:grid-cols-1">
+      <form id="hw-report" class="card grid gap-5 p-6" data-issues={ISSUES_URL} data-version={site.version} novalidate>
+        <label class="grid gap-1.5">
+          <span class="font-semibold">{fil ? 'Uri ng problema' : 'What kind of problem?'}</span>
+          <select name="kind" class="h-10 pl-3 pr-9">
+            {kinds.map(([v, l]) => <option value={v}>{l}</option>)}
+          </select>
+        </label>
+        <label class="grid gap-1.5">
+          <span class="font-semibold">{fil ? 'Page o indicator' : 'Page or indicator'}</span>
+          <input name="page" type="text" inputmode="url" autocomplete="off" placeholder="/indicators/infant_mortality_rate/" class="h-10 px-3" />
+        </label>
+        <label class="grid gap-1.5">
+          <span class="font-semibold">{fil ? 'Ano ang mali?' : 'What is wrong?'} <span class="text-bad">*</span></span>
+          <textarea name="details" required rows="6" class="p-3" aria-describedby="hw-report-details-hint"></textarea>
+          <span id="hw-report-details-hint" class="text-[14px] text-ink-3">{fil ? 'Isama ang area, taon at numerong nakita mo, at ang inaasahan mo.' : 'Include the area, period and figure you saw, and what you expected.'}</span>
+        </label>
+        <label class="grid gap-1.5">
+          <span class="font-semibold">{fil ? 'Link sa pinagmulan (kung mayroon)' : 'Link to the source showing the correct value (if any)'}</span>
+          <input name="source" type="url" autocomplete="off" placeholder="https://openstat.psa.gov.ph/…" class="h-10 px-3" />
+        </label>
+        <p id="hw-report-error" class="m-0 hidden bg-bad-tint p-3 text-[14px]" role="alert">{fil ? 'Pakilarawan ang problema.' : 'Please describe the problem.'}</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="submit" class="hw-btn hw-btn-primary">{fil ? 'Ihanda ang ulat sa GitHub' : 'Prepare the report on GitHub'} ↗</button>
+          <span class="text-[14px] text-ink-3">{fil ? 'Bubukas ang GitHub sa bagong tab; doon mo ito isusumite.' : 'GitHub opens in a new tab, where you review and submit it.'}</span>
+        </div>
+      </form>
+      <div class="grid content-start gap-4">
+        <Notice tag={fil ? 'Pampubliko' : 'Public'} tone="warn">
+          <p>{fil ? 'Pampubliko ang mga ulat sa GitHub. Huwag isama ang personal o pangkalusugang impormasyon tungkol sa iyo o sa iba.' : 'Reports on GitHub are public. Do not include personal or health information about yourself or anyone else.'}</p>
+        </Notice>
+        <div class="card p-5 text-[15px]">
+          <h2 class="mt-0 font-display text-[18px] font-bold">{fil ? 'Ano ang mangyayari' : 'What happens next'}</h2>
+          <ol class="mb-0 grid gap-2 pl-5">
+            <li>{fil ? 'Sinusuri namin ang numero laban sa orihinal na table.' : 'We check the figure against the original source table.'}</li>
+            <li>{fil ? 'Kung mali ang HealthWatch, itatama ito sa susunod na data build at itatala sa changelog.' : 'If HealthWatch is wrong, it is corrected in the next data build and logged in the changelog.'}</li>
+            <li>{fil ? 'Kung ang pinagmulan mismo ang may mali, ipapaalam namin sa naglathala at lalagyan ng tala ang numero.' : 'If the source itself looks wrong, we tell the publisher and add a note to the figure.'}</li>
+          </ol>
+        </div>
+        <p class="text-[14px] text-ink-3">{fil ? 'Walang GitHub account?' : 'No GitHub account?'} <a href={ISSUES_URL} {...EXTERNAL_LINK}>{fil ? 'Tingnan ang mga bukas na ulat' : 'See open reports'}</a>.</p>
+      </div>
+    </div>
+  </Section>
+</Base>
+<script>
+  const form = document.getElementById('hw-report') as HTMLFormElement | null;
+  if (form) {
+    const params = new URLSearchParams(location.search);
+    const pageInput = form.elements.namedItem('page') as HTMLInputElement;
+    const from = params.get('from') || (document.referrer.startsWith(location.origin) ? new URL(document.referrer).pathname : '');
+    if (from && from.startsWith('/')) pageInput.value = from;
+    const kind = params.get('kind');
+    if (kind) (form.elements.namedItem('kind') as HTMLSelectElement).value = kind;
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const details = String(data.get('details') ?? '').trim();
+      const err = document.getElementById('hw-report-error');
+      if (!details) {
+        err?.classList.remove('hidden');
+        (form.elements.namedItem('details') as HTMLTextAreaElement).focus();
+        return;
+      }
+      err?.classList.add('hidden');
+      const select = form.elements.namedItem('kind') as HTMLSelectElement;
+      const kindLabel = select.options[select.selectedIndex]?.text ?? '';
+      const page = String(data.get('page') ?? '').trim();
+      const source = String(data.get('source') ?? '').trim();
+      const title = `[${select.value}] ${page || kindLabel}`.slice(0, 120);
+      const body = [
+        `**Kind:** ${kindLabel}`,
+        `**Page or indicator:** ${page || '—'}`,
+        `**Data version:** ${form.dataset.version}`,
+        '',
+        '**What is wrong**',
+        details,
+        '',
+        `**Source showing the correct value:** ${source || '—'}`,
+      ].join('\n');
+      const url = `${form.dataset.issues}/new?${new URLSearchParams({ title, body, labels: select.value === 'wrong-figure' || select.value === 'missing-data' ? 'data-issue' : select.value })}`;
+      window.open(url, '_blank', 'noopener');
+    });
+  }
+</script>

@@ -1,0 +1,26 @@
+---
+/**
+ * Long-form pages (policies, about, FAQ): a contents list beside readable
+ * text. The list is sticky on wide screens and comes first on narrow ones.
+ */
+import { getI18n } from '../../i18n';
+interface Props {
+  toc?: { id: string; label: string }[];
+  class?: string;
+}
+const { toc = [], class: className = '' } = Astro.props;
+const { t } = getI18n(Astro.currentLocale);
+---
+<div class:list={['grid gap-10', toc.length ? 'grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)] max-lg:grid-cols-1' : '', className]}>
+  {toc.length > 0 && (
+    <nav aria-label={t('common.onThisPage')} class="self-start lg:sticky lg:top-6">
+      <p class="hw-label m-0 text-ink-3">{t('common.onThisPage')}</p>
+      <ol class="mt-3 grid list-none gap-1 p-0 text-[15px]">
+        {toc.map(i => <li><a href={`#${i.id}`} class="block px-2 py-1 no-underline hover:bg-paper-2">{i.label}</a></li>)}
+      </ol>
+    </nav>
+  )}
+  <div class="prose-hw min-w-0 max-w-[72ch]">
+    <slot />
+  </div>
+</div>

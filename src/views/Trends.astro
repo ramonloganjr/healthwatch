@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import TrendExplorer from '../components/islands/TrendExplorer';
+import SmallMultiples from '../components/islands/SmallMultiples';
+import { getI18n } from '../i18n';
+import { chartMeta, ind, lite } from '../lib/site';
+import { regionPanels } from '../lib/charts';
+import { geoNames, trendOptions } from '../lib/explorer';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.trends'), href: '/trends/' }];
+const cdr = ind('crude_death_rate');
+const cdrPanels = regionPanels('crude_death_rate', lang);
+const cbr = ind('crude_birth_rate');
+const cbrPanels = regionPanels('crude_birth_rate', lang);
+---
+<Base title={t('page.trends.title')} description={t('page.trends.lede')} crumbs={crumbs}>
+  <PageMasthead slot="masthead" title={t('page.trends.title')} lede={t('page.trends.lede')} crumbs={crumbs} />
+  <Section id="explore">
+    <TrendExplorer client:load lang={lang} options={trendOptions(lang)} geoNames={geoNames(lang)} initial="crude_death_rate" />
+    <p class="mt-8 max-w-[80ch] text-[15px] text-ink-2">
+      The indexed view sets each line to 100 in the first period they share, so lines with different levels can be compared by their change. Hollow markers are preliminary figures or projections. A break in a line is a missing year, not a zero. How each figure is produced is in the <a href={path('/methodology/')}>methodology</a>.
+    </p>
+  </Section>
+  <Section id="regions" tint title="Regional trends at a glance" lede="Every region on the same scale, with the national figure dashed for reference.">
+    <div class="grid gap-6">
+      <SmallMultiples client:visible={{ rootMargin: '600px' }} lang={lang} title={cdr.label} measure={cdr.unit} ind={lite(cdr)} panels={cdrPanels.panels} national={cdrPanels.national} meta={chartMeta(cdr, lang)} notes={cdr.caveat} />
+      <SmallMultiples client:visible={{ rootMargin: '600px' }} lang={lang} title={cbr.label} measure={cbr.unit} ind={lite(cbr)} panels={cbrPanels.panels} national={cbrPanels.national} meta={chartMeta(cbr, lang)} notes={cbr.caveat} />
+    </div>
+  </Section>
+</Base>

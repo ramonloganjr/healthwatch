@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import StatTile from '../components/ui/StatTile.astro';
+import Notice from '../components/ui/Notice.astro';
+import TrendChart from '../components/islands/TrendChart';
+import BarList from '../components/islands/BarList';
+import RegionMap from '../components/islands/RegionMap';
+import { getI18n } from '../i18n';
+import { chartMeta, conditionBySlug, conditions, ind, indicatorsForCondition, lite, observations, series } from '../lib/site';
+import { causeLabel, mapLayer, mapRegions, regionalBars } from '../lib/charts';
+import { EXTERNAL_LINK } from '../lib/links';
+
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const c = conditionBySlug.get(slug)!;
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [
+  { label: t('nav.conditions'), href: '/conditions/' },
+  { label: c.name, href: `/conditions/${c.slug}/` },
+];
+
+const asdr = ind('age_standardized_death_rate');
+const byCause = ind('deaths_by_cause');
+const causes = (c.causeCodes ?? []).filter(code => observations('deaths_by_cause', { g: 'PH', b: code }).some(o => o.v !== null));
+const asdrCauses = causes.filter(code => observations('age_standardized_death_rate', { g: 'PH', b: code, p: '2024' }).some(o => o.v !== null));
+const mainCause = asdrCauses[0];
+const bars = mainCause ? regionalBars('age_standardized_death_rate', lang, { b: mainCause, period: '2024' }) : null;
+
+// Related indicators with a national time series (two or more periods), first eight.
+const related = indicatorsForCondition(slug).filter(i => i.id !== 'deaths_by_cause' && i.id !== 'age_standardized_death_rate' && i.id !== 'cause_death_rate');
+const relBreakdown = new Map((c.related ?? []).map(r => [r.indicator, r.breakdown]));
+const charts = related
+  .map(i => {
+    const b = relBreakdown.get(i.id);
+    const pts = series(i.id, 'PH', b);
+    return { i, b, pts, label: b ? `${i.label} — ${i.breakdown?.values.find(v => v.id === b)?.label ?? b}` : i.label };
+  })
+  .filter(x => x.pts.filter(p => p.v !== null).length >= 2)
+  .slice(0, 8);
+const others = conditions.filter(x => x.category === c.category && x.slug !== slug);
+
+const code = [
+  ...(c.icd10 ? [{ '@type': 'MedicalCode', codeValue: c.icd10, codingSystem: 'ICD-10' }] : []),
+  ...(c.icd11 ? [{ '@type': 'MedicalCode', codeValue: c.icd11, codingSystem: 'ICD-11' }] : []),
+];
+const conditionLd = {
+  '@type': 'MedicalCondition',
+  '@id': `${new URL(path(`/conditions/${c.slug}/`), Astro.site).toString()}#condition`,
+  name: c.name,
+  description: c.summary,
+  ...(code.length ? { code } : {}),
+  ...(c.whoFactSheet ? { sameAs: c.whoFactSheet } : {}),
+};
+---
+<Base title={`${c.name}: Philippine data`} description={`${c.summary} What the published Philippine data show, and what they cannot.`} crumbs={crumbs} pageType="MedicalWebPage" pageLd={{ about: { '@id': conditionLd['@id'] } }} jsonLd={[conditionLd]}>
+  <PageMasthead slot="masthead" eyebrow={[c.icd10 && `ICD-10 ${c.icd10}`, c.icd11 && `ICD-11 ${c.icd11}`].filter(Boolean).join(' · ') || undefined} title={c.name} lede={c.summary} crumbs={crumbs} textLang={lang === 'fil' ? 'en' : undefined} />
+
+  <Section id="gaps">
+    <Notice tag={t('common.limitations')} title={lang === 'fil' ? 'Ang hindi maipapakita ng datos' : 'What the data cannot show'}>
+      <p>{c.gaps}</p>
+      {c.notifiable && <p>{lang === 'fil' ? 'Ito ay isang notifiable disease sa ilalim ng RA 11332: dapat iulat ng mga health facility ang mga kaso sa DOH.' : 'This is a notifiable disease under Republic Act No. 11332: health facilities must report cases to the Department of Health.'}</p>}
+    </Notice>
+    {c.whoFactSheet && <p class="mt-4 text-[15px]"><a href={c.whoFactSheet} {...EXTERNAL_LINK}>{lang === 'fil' ? 'WHO fact sheet (sa Ingles)' : 'WHO fact sheet'} ↗</a></p>}
+  </Section>
+
+  {causes.length > 0 && (
+    <Section id="deaths" tint title={lang === 'fil' ? 'Mga namatay' : 'Deaths'} lede={`Registered deaths coded to ${causes.map(x => causeLabel('deaths_by_cause', x)).join('; ')} in the PSA cause-of-death tables (ICD-10 Mortality Tabulation List 1).`}>
+      <div class="grid grid-cols-4 gap-4 max-xl:grid-cols-2 max-sm:grid-cols-1">
+        {causes.map(x => <StatTile id="deaths_by_cause" b={x} label={`${lang === 'fil' ? 'Namatay' : 'Registered deaths'}: ${causeLabel('deaths_by_cause', x)}`} />)}
+        {asdrCauses.map(x => <StatTile id="age_standardized_death_rate" b={x} label={`${lang === 'fil' ? 'Age-standardised rate' : 'Age-standardised death rate'}: ${causeLabel('age_standardized_death_rate', x)}`} />)}
+      </div>
+      {mainCause && bars && (
+        <div class="mt-6 grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+          <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} title={`${causeLabel('age_standardized_death_rate', mainCause)}: age-standardised death rate, 2024`} regions={mapRegions(lang)} layers={asdrCauses.map(x => mapLayer('age_standardized_death_rate', lang, { b: x, label: causeLabel('age_standardized_death_rate', x) }))} />
+          <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${causeLabel('age_standardized_death_rate', mainCause)}: age-standardised death rate by region, 2024`} measure={asdr.unit} ind={lite(asdr)} rows={bars.rows} reference={bars.reference} meta={chartMeta(asdr, lang, { period: '2024' })} notes={asdr.caveat} />
+        </div>
+      )}
+      <p class="mt-4 text-[14px] text-ink-2">{byCause.caveat}</p>
+    </Section>
+  )}
+
+  {charts.length > 0 && (
+    <Section id="trends" title={lang === 'fil' ? 'Mga kaugnay na indikador' : 'Related indicators'}>
+      <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+        {charts.map(x => (
+          <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={x.label} measure={x.i.unit} ind={lite(x.i)} series={[{ id: x.i.id, label: t('common.philippines'), points: x.pts }]} meta={chartMeta(x.i, lang)} notes={(c.related ?? []).find(r => r.indicator === x.i.id)?.note ?? x.i.caveat} />
+        ))}
+      </div>
+    </Section>
+  )}
+
+  {related.length > 0 && (
+    <Section id="indicators" tint title={t('nav.indicators')}>
+      <ul class="grid list-none grid-cols-2 gap-2 p-0 max-md:grid-cols-1">
+        {related.map(i => <li><a href={path(`/indicators/${i.id}/`)}>{i.label}</a> <span class="text-[13px] text-ink-3">· {i.unit}</span></li>)}
+      </ul>
+    </Section>
+  )}
+
+  <Section id="more" title={lang === 'fil' ? 'Iba pang kondisyon' : 'Other conditions'}>
+    <ul class="flex list-none flex-wrap gap-2 p-0">
+      {others.map(o => <li><a href={path(`/conditions/${o.slug}/`)} class="inline-flex min-h-10 items-center border border-rule-strong px-4 text-[14px] font-medium no-underline hover:border-navy">{o.name}</a></li>)}
+    </ul>
+  </Section>
+</Base>

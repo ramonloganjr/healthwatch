@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import Notice from '../components/ui/Notice.astro';
+import RegionMap from '../components/islands/RegionMap';
+import BarList from '../components/islands/BarList';
+import { getI18n } from '../i18n';
+import { chartMeta, ind, latest, lite, regions } from '../lib/site';
+import { mapLayer, mapRegions, regionalBars } from '../lib/charts';
+import { formatPeriod, formatValue, unitSuffix } from '../lib/format';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.regions'), href: '/regions/' }];
+
+const facts = ['population', 'crude_death_rate', 'under5_mortality_rate', 'beds_per_10k'].map(ind);
+const islandGroups = [...new Set(regions.map(r => r.islandGroup))];
+const cards = regions.map(r => ({
+  region: r,
+  facts: facts.map(i => {
+    const o = latest(i.id, r.psgc);
+    return { i, o, text: o ? formatValue(o.v, i, lang, i.measure === 'count' && (o.v ?? 0) >= 1e6 ? { compact: true } : {}) : '—' };
+  }),
+}));
+
+const layers = [
+  mapLayer('under5_mortality_rate', lang),
+  mapLayer('facility_births', lang),
+  mapLayer('fully_immunized_children', lang),
+  mapLayer('crude_death_rate', lang),
+  mapLayer('age_standardized_death_rate', lang, { label: 'Age-standardised death rate, all causes' }),
+  mapLayer('beds_per_10k', lang),
+  mapLayer('malaria_incidence', lang),
+];
+const pop = ind('population');
+const popBars = regionalBars('population', lang);
+const nir = regions.find(r => !r.mapped);
+---
+<Base title={t('page.regions.title')} description={t('page.regions.lede')} crumbs={crumbs} pageLd={{ about: { '@type': 'Country', name: 'Philippines' } }}>
+  <PageMasthead slot="masthead" title={t('page.regions.title')} lede={t('page.regions.lede')} crumbs={crumbs} />
+
+  <Section id="map">
+    <div class="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6 max-lg:grid-cols-1">
+      <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} title="Regions compared" regions={mapRegions(lang)} layers={layers} />
+      <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${pop.label}, ${formatPeriod(popBars.period, lang)}`} measure={pop.unit} ind={lite(pop)} rows={popBars.rows} meta={chartMeta(pop, lang, { period: popBars.period })} notes={pop.caveat} />
+    </div>
+    {nir?.note && (
+      <Notice tag={nir.short} class="mt-6"><p>{nir.note}</p></Notice>
+    )}
+  </Section>
+
+  {islandGroups.map((group, n) => (
+    <Section id={group.toLowerCase()} tint={n % 2 === 0} title={group}>
+      <ul class="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1" role="list">
+        {cards.filter(c => c.region.islandGroup === group).map(c => (
+          <li>
+            <a href={path(`/regions/${c.region.slug}/`)} class="card card-hover group flex h-full flex-col p-5 text-ink no-underline">
+              <span class="hw-label text-ink-3">{c.region.short}</span>
+              <span class="mt-1 font-display text-[18px] font-bold leading-snug text-ink group-hover:text-navy">{c.region.name}</span>
+              <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-[13px]">
+                {c.facts.map(f => (
+                  <div class="min-w-0">
+                    <dt class="truncate text-ink-3" title={f.i.label}>{f.i.short}</dt>
+                    <dd class="mt-0.5 font-semibold tabular-nums text-ink">
+                      {f.text}
+                      {f.o && unitSuffix(f.i) && <span class="ml-1 font-normal text-ink-3">{unitSuffix(f.i)}</span>}
+                      {f.o && <span class="block text-[12px] font-normal text-ink-3">{formatPeriod(f.o.p, lang)}</span>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  ))}
+</Base>

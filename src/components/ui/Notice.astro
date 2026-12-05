@@ -1,0 +1,20 @@
+---
+/** A boxed note: limitations, translation status, offline state. Never decorative. */
+interface Props {
+  tag?: string;
+  title?: string;
+  tone?: 'info' | 'warn' | 'bad';
+  class?: string;
+}
+const { tag, title, tone = 'info', class: className = '' } = Astro.props;
+const tones = {
+  info: 'border-navy bg-navy-tint/60',
+  warn: 'border-warn-rule bg-warn-bg',
+  bad: 'border-bad bg-bad-tint',
+};
+---
+<aside class:list={['border-l-4 px-5 py-4 text-[15px] leading-relaxed text-ink-2', tones[tone], className]} role="note">
+  {tag && <p class="hw-label m-0 mb-1 text-ink">{tag}</p>}
+  {title && <p class="m-0 mb-1 font-display text-[17px] font-semibold text-ink">{title}</p>}
+  <div class="[&_a]:underline [&>p+p]:mt-2 [&>p]:m-0"><slot /></div>
+</aside>

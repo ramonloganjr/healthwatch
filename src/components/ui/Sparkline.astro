@@ -1,0 +1,31 @@
+---
+/** A tiny static trend line (no axes, decorative): the tile's figure and table carry the data. */
+import type { Point } from '../../lib/types';
+import { isNum, periodStart } from '../../lib/stats';
+interface Props {
+  points: Point[];
+  class?: string;
+}
+const { points, class: className = '' } = Astro.props;
+const pts = points.filter(p => isNum(p.v));
+const W = 120;
+const H = 32;
+let d = '';
+let last: [number, number] | null = null;
+if (pts.length >= 2) {
+  const xs = pts.map(p => periodStart(p.p));
+  const vs = pts.map(p => p.v!);
+  const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+  const [v0, v1] = [Math.min(...vs), Math.max(...vs)];
+  const sx = (x: number) => 2 + ((x - x0) / (x1 - x0 || 1)) * (W - 6);
+  const sy = (v: number) => H - 3 - ((v - v0) / (v1 - v0 || 1)) * (H - 6);
+  d = pts.map((p, i) => `${i ? 'L' : 'M'}${sx(periodStart(p.p)).toFixed(1)},${sy(p.v!).toFixed(1)}`).join('');
+  last = [sx(periodStart(pts.at(-1)!.p)), sy(pts.at(-1)!.v!)];
+}
+---
+{d && (
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" class:list={['block overflow-visible', className]}>
+    <path d={d} fill="none" stroke="var(--hw-series-1)" stroke-width="2" stroke-linejoin="round" />
+    {last && <rect x={last[0] - 3} y={last[1] - 3} width="6" height="6" fill="var(--hw-series-1)" stroke="var(--hw-surface)" stroke-width="1.5" />}
+  </svg>
+)}

@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import { getI18n } from '../i18n';
+import { conditions, organisations, publisherName, site } from '../lib/site';
+import { EXTERNAL_LINK } from '../lib/links';
+import { SITE_NAME } from '../lib/brand';
+
+const { t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.research'), href: '/research/' }];
+// Only links held in the source registry (verified when each source was added).
+const byPublisher = [...new Set(site.datasets.map(d => d.originator))]
+  .map(o => ({ id: o, name: publisherName(o), items: site.datasets.filter(d => d.originator === o) }))
+  .sort((a, b) => b.items.length - a.items.length);
+const factSheets = conditions.filter(c => c.whoFactSheet).map(c => ({ name: c.name, href: c.whoFactSheet! }));
+const reference = organisations.filter(o => o.status === 'reference');
+const year = new Date(site.generatedAt).getFullYear();
+const origin = (Astro.site?.origin ?? 'https://healthwatch.bettergov.ph').replace(/\/$/, '');
+const citation = `${SITE_NAME} by BetterGov.PH. Philippine health statistics, open data version ${site.version} [Internet]. ${year}. Available from: ${origin}/`;
+const bibtex = `@misc{healthwatch${year},
+  title        = {{HealthWatch}: Philippine health statistics, open data version ${site.version}},
+  author       = {{BetterGov.PH}},
+  year         = {${year}},
+  howpublished = {\\url{${origin}/}},
+  note         = {Cite the original publisher of each figure as well}
+}`;
+const methods = [
+  'Ahmad OB, Boschi-Pinto C, Lopez AD, Murray CJL, Lozano R, Inoue M. Age standardization of rates: a new WHO standard. GPE Discussion Paper Series No. 31. Geneva: World Health Organization; 2001.',
+  'World Health Organization. International Statistical Classification of Diseases and Related Health Problems, 10th Revision (ICD-10). Geneva: WHO.',
+  'World Health Organization. International Classification of Diseases, 11th Revision (ICD-11). Geneva: WHO; 2019.',
+];
+---
+<Base title={t('page.research.title')} description={t('page.research.lede')} crumbs={crumbs} pageType="CollectionPage" translation="none">
+  <PageMasthead slot="masthead" title={t('page.research.title')} lede={t('page.research.lede')} crumbs={crumbs} />
+  <Section id="sources" title="Statistical releases behind the figures" lede="Every table HealthWatch uses, by the organisation that produced the data. Each links to the publisher’s own page.">
+    <div class="grid gap-4">
+      {byPublisher.map(g => (
+        <details class="card p-0">
+          <summary class="cursor-pointer p-4 font-semibold">{g.name} <span class="font-normal text-ink-3">· {g.items.length} {g.items.length === 1 ? 'table' : 'tables'}</span></summary>
+          <ul class="m-0 grid list-none gap-2 border-t border-rule p-4 text-[15px]">
+            {g.items.map(d => <li><a href={d.webUrl} {...EXTERNAL_LINK}>{d.title}</a> <span class="text-[13px] text-ink-3">· <a href={path(`/datasets/${d.id}/`)}>provenance</a></span></li>)}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </Section>
+  <Section id="fact-sheets" tint title="WHO fact sheets" lede="Background on each disease from the World Health Organization, linked from the condition pages.">
+    <ul class="grid list-none grid-cols-3 gap-2 p-0 text-[15px] max-lg:grid-cols-2 max-sm:grid-cols-1">
+      {factSheets.map(f => <li><a href={f.href} {...EXTERNAL_LINK}>{f.name} ↗</a></li>)}
+    </ul>
+  </Section>
+  <Section id="reference" title="Reference organisations" lede="Organisations whose definitions, methods or publications HealthWatch relies on without reproducing their data.">
+    <ul class="grid list-none grid-cols-2 gap-3 p-0 max-lg:grid-cols-1">
+      {reference.map(o => <li class="card p-4"><a href={o.url} {...EXTERNAL_LINK} class="font-semibold">{o.name}</a><p class="mb-0 mt-1 text-[14px] text-ink-2">{o.offers}</p></li>)}
+    </ul>
+  </Section>
+  <Section id="methods" tint title="Methods references">
+    <ol class="max-w-[80ch] text-[15px]">{methods.map(m => <li>{m}</li>)}</ol>
+    <p class="text-[15px]">How these are applied is described in the <a href={path('/methodology/')}>statistical methodology</a>.</p>
+  </Section>
+  <Section id="cite" title="How to cite HealthWatch">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <div>
+        <p class="mt-0 text-[15px]">Cite the original publisher and table for each figure you use (given with every figure). To cite the compilation, for example in Vancouver style:</p>
+        <blockquote class="m-0 border-l-4 border-navy bg-surface p-4 text-[14px]"><p class="m-0">{citation}</p></blockquote>
+      </div>
+      <figure class="m-0 min-w-0">
+        <figcaption class="hw-label text-ink-3">BibTeX</figcaption>
+        <pre tabindex="0" class="mt-2 overflow-x-auto bg-paper-2 p-4 text-[13px]"><code>{bibtex}</code></pre>
+      </figure>
+    </div>
+  </Section>
+  <Section id="uses" tint title="Research using HealthWatch">
+    <p class="mt-0 max-w-[80ch] text-[15px]">None listed yet. If you have published work that uses HealthWatch data, <a href={path('/contribute/')}>let us know</a> and it will be listed here.</p>
+  </Section>
+</Base>

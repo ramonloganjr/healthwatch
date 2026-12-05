@@ -1,0 +1,232 @@
+---
+/**
+ * First-visit medical and data disclaimer. It must be acknowledged before any
+ * page is shown, in both languages, once per DISCLAIMER_VERSION.
+ *
+ * How it holds (adapted from CrimeWatch by BetterGov.PH):
+ * - Fail closed. global.css hides everything in <body> except this gate until
+ *   <html data-gate="granted">, which only the <head> script in Base.astro
+ *   sets, before first paint, when a valid acknowledgment of the current
+ *   version is stored. No JavaScript, a script error, or a missing or
+ *   outdated acknowledgment all leave the content hidden. While hidden, the
+ *   content also carries `hidden`, so reader and unstyled views show nothing.
+ * - A native modal <dialog>: focus stays inside, the page behind is inert,
+ *   and Escape does not dismiss it (if a browser closes it anyway, it opens
+ *   again). The four statements are shown in full, the complete disclaimer
+ *   can be expanded in place, and "Agree and continue" is enabled only once
+ *   the checkbox is ticked.
+ * - Declining stores nothing and replaces the page with about:blank.
+ * - Re-checked when the page is shown again from the back/forward cache and
+ *   when another tab changes the acknowledgment.
+ * The acknowledgment (version and time only) never leaves the browser.
+ * Limits: this is enforced in the browser; the open-data files and the API
+ * remain public (each response carries the disclaimer in its metadata).
+ */
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import Logo from './Logo.astro';
+import DisclaimerTerms from './DisclaimerTerms.astro';
+import { DISCLAIMER_STORAGE_KEY, DISCLAIMER_VERSION } from '../../lib/disclaimer';
+import { formatDate } from '../../lib/format';
+import { getI18n, type Key } from '../../i18n';
+
+const { lang, t, html } = getI18n(Astro.currentLocale);
+const points: Key[] = ['gate.point.1', 'gate.point.2', 'gate.point.3', 'gate.point.4'];
+const config = { key: DISCLAIMER_STORAGE_KEY, version: DISCLAIMER_VERSION };
+const translationNote = lang === 'fil' ? t('gate.translationNote') : '';
+---
+<div class="hw-gate-keep">
+  <noscript>
+    <div class="min-h-screen bg-paper-2 py-16 font-sans max-md:py-10">
+      <Container>
+        <div class="max-w-(--container-measure)">
+          <Logo alt="HealthWatch" class="h-9" />
+          <p class="eyebrow mt-8">{t('gate.eyebrow')}</p>
+          <h2 class="mt-2 text-[clamp(26px,4vw,36px)] font-bold">{t('gate.noscript.title')}</h2>
+          <p class="mt-4 text-[17px] leading-relaxed">{t('gate.noscript.body')}</p>
+          <ul class="mt-6 list-none space-y-3 p-0 text-[15px] leading-relaxed [&_strong]:text-ink">
+            {points.map(k => <li class="border-l-2 border-navy pl-3" set:html={html(k)} />)}
+          </ul>
+        </div>
+      </Container>
+    </div>
+  </noscript>
+
+  <dialog
+    id="hw-gate"
+    aria-labelledby="hw-gate-title"
+    aria-describedby="hw-gate-intro"
+    class="hw-popover m-auto max-h-[calc(100dvh-2rem)] w-[min(44rem,calc(100vw-2rem))] overflow-y-auto p-0 text-ink backdrop:bg-[rgb(8_20_48/0.55)] backdrop:backdrop-blur-md"
+  >
+    <div class="p-8 font-sans max-md:p-5">
+      <div class="flex items-center justify-between gap-4">
+        <Logo alt="HealthWatch" class="h-8 max-md:h-7" />
+        <span class="hw-badge border-navy text-navy">{t('gate.eyebrow')}</span>
+      </div>
+      <h2 id="hw-gate-title" tabindex="-1" autofocus class="mt-6 text-[30px] font-bold leading-tight tracking-[-0.015em] outline-none max-md:text-[24px]">{t('gate.title')}</h2>
+      <p id="hw-gate-intro" class="mt-2 text-[17px] leading-relaxed text-ink-2">{t('gate.intro')}</p>
+
+      <ul class="mt-5 list-none space-y-3 p-0 text-[15px] leading-relaxed text-ink-2 [&_strong]:font-semibold [&_strong]:text-ink">
+        {points.map(k => <li class="border border-rule bg-surface/70 px-4 py-3" set:html={html(k)} />)}
+      </ul>
+
+      <p class="mt-4 flex items-start gap-2 border-l-4 border-bad bg-bad-tint px-4 py-3 text-[14px] font-medium leading-snug text-ink">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true" class="mt-px shrink-0 text-bad"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+        {t('gate.emergency')}
+      </p>
+
+      <details class="group mt-5 border border-rule bg-surface/60">
+        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-[14px] font-semibold text-navy hover:bg-navy-tint [&::-webkit-details-marker]:hidden">
+          {t('gate.fullTerms')}
+          <span aria-hidden="true" class="text-ink-3 transition-transform duration-150 group-open:rotate-180">▾</span>
+        </summary>
+        <div class="border-t border-rule px-4 pb-4 pt-3 text-[14px] leading-relaxed text-ink-2 [&_strong]:font-semibold [&_strong]:text-ink">
+          <DisclaimerTerms variant="dialog" />
+        </div>
+      </details>
+
+      {translationNote && <p class="mt-4 text-[13px] text-ink-3">{translationNote}</p>}
+
+      <div class="mt-6 border-t border-rule pt-5">
+        <label for="hw-gate-check" class="flex cursor-pointer items-start gap-3 text-[15px] font-medium leading-snug text-ink">
+          <input id="hw-gate-check" type="checkbox" class="mt-0.5 size-5 shrink-0 cursor-pointer accent-navy" />
+          <span>{t('gate.checkbox')}</span>
+        </label>
+        <div class="mt-5 flex flex-wrap items-center gap-3 max-md:flex-col max-md:items-stretch">
+          <Button id="hw-gate-agree" disabled aria-describedby="hw-gate-hint" class="disabled:cursor-not-allowed disabled:border-rule-strong disabled:bg-paper-3 disabled:text-ink-3">{t('gate.agree')}</Button>
+          <Button id="hw-gate-decline" variant="ghost" aria-describedby="hw-gate-decline-hint">{t('gate.decline')}</Button>
+          <span id="hw-gate-hint" class="text-[13px] text-ink-3 max-md:order-first">{t('gate.hint')}</span>
+        </div>
+        <p id="hw-gate-decline-hint" class="m-0 mt-3 text-[13px] leading-relaxed text-ink-3">{t('gate.declineHint')}</p>
+      </div>
+
+      <p class="mt-5 text-[12px] leading-relaxed text-ink-3">{t('gate.version', { date: formatDate(DISCLAIMER_VERSION, lang) })}</p>
+    </div>
+  </dialog>
+  <script is:inline define:vars={{ config }}>
+    (function () {
+      var root = document.documentElement;
+      function store(name) {
+        try {
+          var s = window[name];
+          s.setItem('__hw', '1');
+          s.removeItem('__hw');
+          return s;
+        } catch (e) {
+          return null;
+        }
+      }
+      var local = store('localStorage');
+      var session = store('sessionStorage');
+      function granted() {
+        var stores = [local, session];
+        for (var i = 0; i < stores.length; i++) {
+          if (!stores[i]) continue;
+          try {
+            var rec = JSON.parse(stores[i].getItem(config.key) || 'null');
+            if (rec && rec.version === config.version && typeof rec.acceptedAt === 'string') return true;
+          } catch (e) {}
+        }
+        return false;
+      }
+      function setContent(show) {
+        var kids = document.body ? document.body.children : [];
+        for (var i = 0; i < kids.length; i++) {
+          var el = kids[i];
+          if (el.classList.contains('hw-gate-keep') || el.tagName === 'SCRIPT') continue;
+          if (show) {
+            if (el.hasAttribute('data-hw-hidden')) {
+              el.removeAttribute('hidden');
+              el.removeAttribute('data-hw-hidden');
+            }
+          } else if (!el.hasAttribute('hidden')) {
+            el.setAttribute('hidden', '');
+            el.setAttribute('data-hw-hidden', '');
+          }
+        }
+      }
+      function apply(ok) {
+        root.setAttribute('data-gate', ok ? 'granted' : 'pending');
+        setContent(ok);
+      }
+      var dlg = document.getElementById('hw-gate');
+      try {
+        var box = document.getElementById('hw-gate-check');
+        var agree = document.getElementById('hw-gate-agree');
+        var decline = document.getElementById('hw-gate-decline');
+        var hint = document.getElementById('hw-gate-hint');
+        var accepting = false;
+        function sync() {
+          agree.disabled = !box.checked;
+          hint.style.visibility = box.checked ? 'hidden' : '';
+        }
+        function openGate() {
+          apply(false);
+          box.checked = false;
+          sync();
+          if (dlg.open) return;
+          try {
+            dlg.showModal();
+          } catch (e) {
+            dlg.setAttribute('open', '');
+          }
+        }
+        function closeGate() {
+          apply(true);
+          if (dlg.open) dlg.close();
+        }
+        function check() {
+          if (granted()) closeGate();
+          else openGate();
+        }
+        box.addEventListener('change', sync);
+        dlg.addEventListener('cancel', function (e) {
+          e.preventDefault();
+        });
+        dlg.addEventListener('close', function () {
+          if (!accepting && !granted()) setTimeout(openGate, 0);
+        });
+        agree.addEventListener('click', function () {
+          if (!box.checked) return;
+          var rec = JSON.stringify({ version: config.version, acceptedAt: new Date().toISOString() });
+          var saved = false;
+          try {
+            if (local) {
+              local.setItem(config.key, rec);
+              saved = true;
+            }
+          } catch (e) {}
+          try {
+            if (!saved && session) session.setItem(config.key, rec);
+          } catch (e) {}
+          accepting = true;
+          closeGate();
+          accepting = false;
+          var main = document.getElementById('main');
+          if (main) main.focus();
+        });
+        decline.addEventListener('click', function () {
+          try {
+            window.location.replace('about:blank');
+          } catch (e) {
+            window.location.href = 'about:blank';
+          }
+        });
+        window.addEventListener('pageshow', function (e) {
+          if (e.persisted) check();
+        });
+        window.addEventListener('storage', function (e) {
+          if (e.key === config.key || e.key === null) check();
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+          setContent(root.getAttribute('data-gate') === 'granted');
+        });
+        if (granted()) apply(true);
+        else openGate();
+      } catch (err) {
+        root.setAttribute('data-gate', 'pending');
+        if (dlg && !dlg.open) dlg.setAttribute('open', '');
+      }
+    })();
+  </script>
+</div>

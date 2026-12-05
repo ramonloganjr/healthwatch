@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import EstimateBadge from '../components/ui/EstimateBadge.astro';
+import { getI18n } from '../i18n';
+import { TOPIC_LABEL, site } from '../lib/site';
+import { formatPeriod } from '../lib/format';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.indicators'), href: '/indicators/' }];
+const topics = Object.keys(TOPIC_LABEL).filter(k => site.indicators.some(i => i.topic === k));
+const byTopic = topics.map(k => ({ id: k, label: TOPIC_LABEL[k]!, items: site.indicators.filter(i => i.topic === k).sort((a, b) => a.label.localeCompare(b.label)) }));
+const span = (i: (typeof site.indicators)[number]) => (i.coverage?.first ? (i.coverage.first === i.coverage.latest ? formatPeriod(i.coverage.first, lang) : `${formatPeriod(i.coverage.first, lang)} – ${formatPeriod(i.coverage.latest!, lang)}`) : '—');
+const areas = (i: (typeof site.indicators)[number]) => {
+  const g = i.coverage?.geos ?? [];
+  const r = g.filter(x => /^\d{10}$/.test(x)).length;
+  const c = g.filter(x => /^[A-Z]{3}$/.test(x)).length;
+  return [g.includes('PH') ? t('common.national') : '', r ? `${r} ${lang === 'fil' ? 'rehiyon' : 'regions'}` : '', c ? `${c} ${lang === 'fil' ? 'bansa' : 'countries'}` : ''].filter(Boolean).join(' · ');
+};
+---
+<Base title={t('page.indicators.title')} description={t('page.indicators.lede')} crumbs={crumbs} pageType="CollectionPage">
+  <PageMasthead slot="masthead" title={t('page.indicators.title')} lede={t('page.indicators.lede')} crumbs={crumbs} />
+  <Section id="list">
+    <div class="hw-toolbar flex flex-wrap items-end gap-4 p-4">
+      <label class="flex min-w-[16rem] flex-1 flex-col">
+        <span class="hw-label mb-1.5 text-ink-3">{lang === 'fil' ? 'Salain' : 'Filter'}</span>
+        <input id="hw-ind-filter" type="search" autocomplete="off" placeholder={lang === 'fil' ? 'hal. dengue, beds, mortality' : 'e.g. dengue, beds, immunization'} class="h-10 px-3 text-[15px] text-ink max-md:text-[17px]" />
+      </label>
+      <p id="hw-ind-count" class="m-0 pb-2 text-[14px] text-ink-3" aria-live="polite">{site.indicators.length} {t('home.stats.indicators').toLowerCase()}</p>
+    </div>
+    <nav aria-label={t('common.onThisPage')} class="mt-6 flex flex-wrap gap-2">
+      {byTopic.map(g => <a href={`#${g.id}`} class="inline-flex min-h-10 items-center border border-rule-strong px-4 text-[14px] font-medium no-underline hover:border-navy">{g.label} <span class="ml-1.5 text-ink-3">{g.items.length}</span></a>)}
+    </nav>
+    {byTopic.map(g => (
+      <section id={g.id} class="hw-ind-group mt-10 scroll-mt-28" aria-labelledby={`${g.id}-h`}>
+        <h2 id={`${g.id}-h`} class="font-display text-[24px] font-bold">{g.label}</h2>
+        <ul class="mt-4 grid list-none gap-3 p-0">
+          {g.items.map(i => (
+            <li class="hw-ind" data-text={`${i.label} ${i.short} ${i.id} ${i.description} ${i.unit}`.toLowerCase()}>
+              <a href={path(`/indicators/${i.id}/`)} class="card card-hover group grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-2 p-4 text-ink no-underline max-md:grid-cols-1">
+                <span>
+                  <span class="block font-semibold group-hover:text-navy">{i.label}{i.parent && <span class="font-normal text-ink-3"> · {lang === 'fil' ? 'ayon sa pangkat' : 'by population group'}</span>}</span>
+                  <span class="mt-1 block text-[14px] text-ink-2">{i.description}</span>
+                </span>
+                <span class="flex flex-col items-end gap-1 text-right text-[13px] text-ink-3 max-md:items-start max-md:text-left">
+                  <EstimateBadge type={i.estimateType} />
+                  <span>{i.unit}</span>
+                  <span class="tabular-nums">{span(i)}</span>
+                  <span>{areas(i)}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </Section>
+</Base>
+<script>
+  const input = document.getElementById('hw-ind-filter') as HTMLInputElement | null;
+  const count = document.getElementById('hw-ind-count');
+  const items = [...document.querySelectorAll<HTMLElement>('.hw-ind')];
+  const groups = [...document.querySelectorAll<HTMLElement>('.hw-ind-group')];
+  const total = count?.textContent ?? '';
+  input?.addEventListener('input', () => {
+    const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const el of items) {
+      const show = terms.every(t => (el.dataset.text ?? '').includes(t));
+      el.hidden = !show;
+      if (show) n++;
+    }
+    for (const g of groups) g.hidden = !g.querySelector('.hw-ind:not([hidden])');
+    if (count) count.textContent = terms.length ? `${n} / ${items.length}` : total;
+  });
+</script>

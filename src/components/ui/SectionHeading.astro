@@ -1,0 +1,21 @@
+---
+/** A section title with an optional eyebrow, lede and right-hand action. */
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title: string;
+  lede?: string;
+  level?: 2 | 3;
+  class?: string;
+}
+const { id, eyebrow, title, lede, level = 2, class: className = '' } = Astro.props;
+const H = level === 2 ? 'h2' : 'h3';
+---
+<div class:list={['mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3', className]}>
+  <div class="max-w-[72ch]">
+    {eyebrow && <p class="eyebrow m-0 mb-2">{eyebrow}</p>}
+    <H id={id} class:list={['m-0 font-display font-bold tracking-[-0.015em] text-ink', level === 2 ? 'text-[clamp(24px,3vw,32px)]' : 'text-[20px]']}>{title}</H>
+    {lede && <p class="m-0 mt-2 text-[17px] leading-relaxed text-ink-3">{lede}</p>}
+  </div>
+  <slot name="action" />
+</div>

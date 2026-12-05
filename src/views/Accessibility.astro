@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import LongForm from '../components/layout/LongForm.astro';
+import { getI18n } from '../i18n';
+
+const { t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.accessibility'), href: '/accessibility/' }];
+const toc = [
+  ['commitment', 'Our commitment'],
+  ['charts', 'Charts and maps'],
+  ['navigation', 'Navigation and reading'],
+  ['testing', 'How we test'],
+  ['limitations', 'Known limitations'],
+  ['feedback', 'Feedback'],
+].map(([id, label]) => ({ id: id!, label: label! }));
+---
+<Base title={t('page.accessibility.title')} description={t('page.accessibility.lede')} crumbs={crumbs} translation="none">
+  <PageMasthead slot="masthead" title={t('page.accessibility.title')} lede={t('page.accessibility.lede')} crumbs={crumbs} />
+  <Section>
+    <LongForm toc={toc}>
+      <h2 id="commitment">Our commitment</h2>
+      <p>Public health information should be usable by everyone, including people who use screen readers, keyboards, magnification, voice control or slow connections. HealthWatch aims to conform to the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.</p>
+
+      <h2 id="charts">Charts and maps</h2>
+      <ul>
+        <li>Every chart has a data table view with the same figures, which can be downloaded as CSV, and an “About this chart” block giving the source, period, unit and limitations.</li>
+        <li>Colour is never the only cue: series are also identified by legends and labels, missing values by hatching and text, and preliminary or projected values by hollow markers.</li>
+        <li>Chart colours are checked for contrast and colour-vision-deficiency separation in light and dark themes.</li>
+        <li>Map regions are links that can be reached with the keyboard and are named for screen readers; the table under each map lists every region, including the Negros Island Region, which is not drawn.</li>
+        <li>Line charts can be read point by point with the arrow keys once focused.</li>
+      </ul>
+
+      <h2 id="navigation">Navigation and reading</h2>
+      <ul>
+        <li>A “skip to content” link, landmarks, breadcrumbs and a single heading structure on every page; search opens with <kbd>/</kbd> or <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>.</li>
+        <li>Visible focus indicators, touch targets of at least 24 by 24 pixels (most are 44), and no content that relies on hover alone.</li>
+        <li>Text reflows at 400% zoom and on narrow screens; light and dark themes follow your system setting or your choice; animations respect “reduce motion”.</li>
+        <li>Pages state their language, and pages of the Filipino edition that are still in English are marked as English for screen readers.</li>
+        <li>Pages work offline once visited, and figures are server-rendered so text loads before any chart script.</li>
+      </ul>
+
+      <h2 id="testing">How we test</h2>
+      <p>Automated accessibility checks (axe-core) run on key pages in light and dark themes as part of the end-to-end test suite, together with keyboard checks of the disclaimer dialog and search. Manual checks with the keyboard, at 400% zoom and with a screen reader are part of the release checklist in the contributing guide.</p>
+
+      <h2 id="limitations">Known limitations</h2>
+      <ul>
+        <li>Small regions on the map are hard to select by touch; use the table under the map or the regional profiles.</li>
+        <li>Some data tables are wide; they scroll horizontally within their own box.</li>
+        <li>Filipino translation covers the interface, navigation and key text; chart titles, data labels and long-form pages such as this one are in English for now.</li>
+        <li>Publisher notes on dataset pages are reproduced as published and may contain jargon.</li>
+      </ul>
+
+      <h2 id="feedback">Feedback</h2>
+      <p>If something is hard to use, please tell us through the <a href={path('/report-issue/')}>report page</a> (choose “Accessibility problem”), saying which page and what assistive technology you use. We aim to respond within ten working days.</p>
+      <p class="text-[14px] text-ink-3">Statement prepared on 5 December 2026.</p>
+    </LongForm>
+  </Section>
+</Base>

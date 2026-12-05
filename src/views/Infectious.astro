@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import StatTile from '../components/ui/StatTile.astro';
+import CardLink from '../components/ui/CardLink.astro';
+import TrendChart from '../components/islands/TrendChart';
+import BarList from '../components/islands/BarList';
+import RegionMap from '../components/islands/RegionMap';
+import SmallMultiples from '../components/islands/SmallMultiples';
+import { getI18n } from '../i18n';
+import { chartMeta, conditions, ind, lite, observations, series } from '../lib/site';
+import { countryBars, mapLayer, mapRegions, regionPanels, trendSeries } from '../lib/charts';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.infectious'), href: '/infectious-diseases/' }];
+
+const byCause = ind('deaths_by_cause');
+const infKids = byCause.breakdown!.values.filter(v => v.parent === '1-001');
+const infRows = observations('deaths_by_cause', { g: 'PH', p: '2024' })
+  .filter(o => infKids.some(k => k.id === o.b) && (o.v ?? 0) > 0)
+  .map(o => ({ id: o.b!, label: infKids.find(k => k.id === o.b)!.label, v: o.v, s: o.s }))
+  .sort((a, b) => (b.v ?? 0) - (a.v ?? 0))
+  .slice(0, 12);
+
+const tb = ind('intl_tb_incidence');
+const tbc = countryBars('intl_tb_incidence', lang);
+const tbs = ind('intl_tb_treatment_success');
+const mal = ind('malaria_incidence');
+const malPanels = regionPanels('malaria_incidence', lang);
+const imm = ['fully_immunized_children', 'dtp3_coverage', 'mcv2_coverage', 'pcv3_coverage'].map(ind);
+const fic = ind('fully_immunized_children_by_group');
+const ficYear = fic.coverage!.latest!;
+const ficRows = observations('fully_immunized_children_by_group', { g: 'PH', p: ficYear }).map(o => ({ id: o.b!, label: fic.breakdown!.values.find(v => v.id === o.b)?.label ?? o.b!, v: o.v, s: o.s }));
+const ficNational = observations('fully_immunized_children', { g: 'PH', p: ficYear })[0]?.v ?? null;
+const infConditions = conditions.filter(c => c.category === 'infectious');
+---
+<Base title={t('page.infectious.title')} description={t('page.infectious.lede')} crumbs={crumbs} pageType="MedicalWebPage">
+  <PageMasthead slot="masthead" title={t('page.infectious.title')} lede={t('page.infectious.lede')} crumbs={crumbs} />
+
+  <Section id="headline">
+    <div class="grid grid-cols-4 gap-4 max-xl:grid-cols-2 max-sm:grid-cols-1">
+      <StatTile id="tb_incidence" />
+      <StatTile id="hiv_new_infections" />
+      <StatTile id="malaria_incidence" />
+      <StatTile id="fully_immunized_children" />
+    </div>
+  </Section>
+
+  <Section id="deaths" tint title="Deaths from infectious diseases, 2024" lede="Registered deaths in ICD-10 chapter A00–B99 (certain infectious and parasitic diseases). Pneumonia and other respiratory infections are counted in the respiratory chapter, and COVID-19 under special-purpose codes.">
+    <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title="Registered deaths, infectious and parasitic diseases, 2024" measure={byCause.unit} ind={lite(byCause)} rows={infRows} meta={chartMeta(byCause, lang, { period: '2024' })} allowSort={false} />
+  </Section>
+
+  <Section id="tb" title="Tuberculosis" lede="The Philippines has one of the highest tuberculosis burdens in the world. WHO estimates include cases that are never diagnosed or notified.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={tb.label} measure={tb.unit} ind={lite(tb)} series={trendSeries('intl_tb_incidence', lang, { geos: ['PH', 'IDN', 'VNM', 'MMR', 'THA'] })} meta={chartMeta(tb, lang)} notes={tb.caveat} />
+      <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${tb.label}, ${tbc.period}`} measure={tb.unit} ind={lite(tb)} rows={tbc.rows} highlight="PH" meta={chartMeta(tb, lang, { period: tbc.period })} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={tbs.label} measure={tbs.unit} ind={lite(tbs)} series={trendSeries('intl_tb_treatment_success', lang)} meta={chartMeta(tbs, lang)} notes={tbs.caveat} />
+    </div>
+  </Section>
+
+  <Section id="malaria" tint title="Malaria" lede={mal.caveat}>
+    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6 max-lg:grid-cols-1">
+      <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} title={mal.label} regions={mapRegions(lang)} layers={[mapLayer('malaria_incidence', lang)]} />
+      <SmallMultiples client:visible={{ rootMargin: '600px' }} lang={lang} title={`${mal.label} by region`} measure={mal.unit} ind={lite(mal)} panels={malPanels.panels} national={malPanels.national} meta={chartMeta(mal, lang)} />
+    </div>
+  </Section>
+
+  <Section id="immunization" title="Immunization" lede="Coverage among young children from the National Demographic and Health Survey, based on vaccination cards and mothers' reports.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title="Childhood immunization coverage" measure="% of children" ind={lite(imm[0]!)} series={imm.map(i => ({ id: i.id, label: i.short, points: series(i.id) }))} meta={chartMeta(imm[0]!, lang, { datasets: imm.flatMap(i => i.datasets) })} notes="Age groups differ: DTP3, PCV3 and full immunization refer to children aged 12–23 months; MCV2 to children aged 24–35 months." />
+      <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${fic.label}, ${ficYear}`} measure={fic.unit} ind={lite(fic)} rows={ficRows} reference={{ label: t('chart.nationalRef'), v: ficNational }} sort="given" meta={chartMeta(fic, lang, { period: ficYear })} notes={fic.caveat} />
+      <div class="col-span-full">
+        <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} title="Immunization coverage by region" regions={mapRegions(lang)} layers={imm.map(i => mapLayer(i.id, lang))} />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="conditions" tint title={t('nav.conditions')}>
+    <div class="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+      {infConditions.map(c => <CardLink href={path(`/conditions/${c.slug}/`)} title={c.name} body={c.summary} meta={c.icd10 ? `ICD-10 ${c.icd10}` : undefined} />)}
+    </div>
+  </Section>
+</Base>

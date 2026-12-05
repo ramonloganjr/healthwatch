@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import { getI18n } from '../i18n';
+import { licenses, publisherName, site } from '../lib/site';
+import { formatDate, formatNumber } from '../lib/format';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.datasets'), href: '/datasets/' }];
+const publishers = [...new Set(site.datasets.map(d => d.publisher))];
+const groups = publishers
+  .map(p => ({ id: p, name: publisherName(p), items: site.datasets.filter(d => d.publisher === p).sort((a, b) => a.title.localeCompare(b.title)) }))
+  .sort((a, b) => b.items.length - a.items.length);
+const span = (ps?: string[]) => (ps?.length ? (ps.length === 1 ? ps[0] : `${ps[0]} – ${ps.at(-1)}`) : '—');
+const catalogUrl = new URL(path('/datasets/'), Astro.site).toString();
+const jsonLd = [
+  {
+    '@type': 'DataCatalog',
+    '@id': `${new URL('/datasets/', Astro.site).toString()}#catalog`,
+    name: 'HealthWatch open data catalogue',
+    description: t('page.datasets.lede'),
+    url: catalogUrl,
+    inLanguage: ['en', 'fil'],
+    publisher: { '@id': 'https://bettergov.ph/#organization' },
+    dataset: site.datasets.map(d => ({ '@type': 'Dataset', '@id': `${new URL(`/datasets/${d.id}/`, Astro.site).toString()}#dataset`, name: d.title, url: new URL(`/datasets/${d.id}/`, Astro.site).toString() })),
+  },
+];
+---
+<Base title={t('page.datasets.title')} description={t('page.datasets.lede')} crumbs={crumbs} pageType="CollectionPage" jsonLd={jsonLd}>
+  <PageMasthead slot="masthead" title={t('page.datasets.title')} lede={t('page.datasets.lede')} crumbs={crumbs} />
+  <Section id="list">
+    <p class="mt-0 max-w-[80ch] text-[15px] text-ink-2">{site.datasets.length} source tables from {publishers.length} publishers. Each was downloaded from the publisher, archived with a SHA-256 checksum and its retrieval time, and parsed without editing the figures. The <a href={path('/sources/')}>{t('nav.sources')}</a> page describes each organisation.</p>
+    <nav aria-label={t('common.onThisPage')} class="mt-6 flex flex-wrap gap-2">
+      {groups.map(g => <a href={`#${g.id}`} class="inline-flex min-h-10 items-center border border-rule-strong px-4 text-[14px] font-medium no-underline hover:border-navy">{g.name} <span class="ml-1.5 text-ink-3">{g.items.length}</span></a>)}
+    </nav>
+    {groups.map(g => (
+      <section id={g.id} class="mt-10 scroll-mt-24" aria-labelledby={`${g.id}-h`}>
+        <h2 id={`${g.id}-h`} class="font-display text-[24px] font-bold">{g.name}</h2>
+        <div class="mt-4 overflow-x-auto border border-rule" role="region" aria-labelledby={`${g.id}-h`} tabindex="0">
+          <table class="w-full min-w-[44rem] border-collapse text-[14px]">
+            <thead class="bg-paper-2">
+              <tr>
+                <th scope="col" class="px-4 py-2 text-left font-semibold">{t('common.dataset')}</th>
+                <th scope="col" class="px-4 py-2 text-left font-semibold">{t('common.period')}</th>
+                <th scope="col" class="px-4 py-2 text-right font-semibold">{lang === 'fil' ? 'Halaga' : 'Values'}</th>
+                <th scope="col" class="px-4 py-2 text-left font-semibold">{lang === 'fil' ? 'Lisensya' : 'Licence'}</th>
+                <th scope="col" class="px-4 py-2 text-left font-semibold">{lang === 'fil' ? 'Kinuha' : 'Retrieved'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {g.items.map(d => (
+                <tr class="border-t border-rule align-top">
+                  <td class="px-4 py-2.5"><a href={path(`/datasets/${d.id}/`)} class="font-medium">{d.title}</a><span class="block font-mono text-[12px] text-ink-3">{d.id}</span></td>
+                  <td class="whitespace-nowrap px-4 py-2.5 tabular-nums">{span(d.periods)}</td>
+                  <td class="px-4 py-2.5 text-right tabular-nums">{formatNumber(d.observations ?? 0, 0, lang)}</td>
+                  <td class="px-4 py-2.5">{licenses[d.license]?.name}</td>
+                  <td class="whitespace-nowrap px-4 py-2.5">{formatDate(d.retrievedAt, lang, { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+  </Section>
+</Base>

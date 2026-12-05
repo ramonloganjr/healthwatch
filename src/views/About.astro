@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import LongForm from '../components/layout/LongForm.astro';
+import { getI18n } from '../i18n';
+import { PUBLISHER, TAGLINE } from '../lib/brand';
+import { REPO_URL, site } from '../lib/site';
+import { EXTERNAL_LINK } from '../lib/links';
+
+const { t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.about'), href: '/about/' }];
+const toc = [
+  ['mission', 'Why HealthWatch exists'],
+  ['what', 'What it is, and what it is not'],
+  ['principles', 'Principles'],
+  ['governance', 'Data governance'],
+  ['who', 'Who is behind it'],
+  ['open', 'Open source'],
+].map(([id, label]) => ({ id: id!, label: label! }));
+const organisations = site.sources.organisations.filter(o => o.status === 'ingested').length;
+---
+<Base title={t('page.about.title')} description={t('page.about.lede')} crumbs={crumbs} pageType="AboutPage" translation="none">
+  <PageMasthead slot="masthead" eyebrow={TAGLINE} title={t('page.about.title')} lede={t('page.about.lede')} crumbs={crumbs} />
+  <Section>
+    <LongForm toc={toc}>
+      <h2 id="mission">Why HealthWatch exists</h2>
+      <p>Philippine health statistics are published by many agencies, in many formats, in many places. Finding a figure, knowing where it came from and how far it can be trusted takes time that journalists, students, researchers, local officials and the public rarely have. HealthWatch brings those published figures together, explains them in plain language, and keeps every figure tied to its source.</p>
+
+      <h2 id="what">What it is, and what it is not</h2>
+      <p>HealthWatch is a public health intelligence and open-data platform: {site.indicators.length} indicators and {site.datasets.length} source tables from {organisations} organisations, with dashboards, maps, an API and an MCP server for AI assistants.</p>
+      <p>It is <strong>not</strong> an official government source, not a real-time surveillance or outbreak-alert system, and not medical advice. It does not collect data from patients or health facilities. Read the <a href={path('/disclaimer/')}>medical and data disclaimer</a>.</p>
+
+      <h2 id="principles">Principles</h2>
+      <ul>
+        <li><strong>Verified data only.</strong> Every figure comes from a published, attributable source. Nothing is estimated to fill gaps or typed in by hand.</li>
+        <li><strong>Provenance always.</strong> Each figure shows its publisher, table, period, unit, kind of estimate and retrieval date.</li>
+        <li><strong>Honest about limits.</strong> Survey, model-based and registered figures are labelled and not mixed; missing values are never shown as zero; small numbers are flagged.</li>
+        <li><strong>Nonpartisan.</strong> HealthWatch presents data without political framing and does not rank or grade agencies or officials.</li>
+        <li><strong>Open.</strong> Code, data, methods and corrections are public.</li>
+        <li><strong>Private and accessible.</strong> No tracking; designed to meet WCAG 2.2 AA; works offline and on slow connections.</li>
+      </ul>
+
+      <h2 id="governance">Data governance</h2>
+      <p>A source is added only if its owner publishes it, it can be downloaded in a machine-readable form, and its terms allow reuse. Each table is archived with a checksum, parsed without editing, and checked on every build; the <a href={path('/data/#quality')}>data quality report</a> lists every warning and every row left out. Figures HealthWatch computes are documented in the <a href={path('/methodology/')}>methodology</a> with their formulas. Errors reported by users are checked against the source and corrected in the open.</p>
+
+      <h2 id="who">Who is behind it</h2>
+      <p>HealthWatch is a project of <a href={PUBLISHER.url} {...EXTERNAL_LINK}>{PUBLISHER.name}</a>, a volunteer initiative for better digital public services in the Philippines. HealthWatch is independent of the Department of Health, the Philippine Statistics Authority and the other agencies whose data it uses.</p>
+      <p>Public health professionals, statisticians, developers, designers and translators are welcome: see <a href={path('/contribute/')}>how to contribute</a> or <a href={PUBLISHER.volunteerUrl} {...EXTERNAL_LINK}>volunteer with BetterGov.PH</a>.</p>
+
+      <h2 id="open">Open source</h2>
+      <p>The code is MIT-licensed and on <a href={REPO_URL} {...EXTERNAL_LINK}>GitHub</a>, together with the data pipeline, the source registry and the archived source files. Figures computed by HealthWatch and the compilation are released under CC BY 4.0.</p>
+    </LongForm>
+  </Section>
+</Base>

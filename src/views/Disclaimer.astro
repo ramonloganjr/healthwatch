@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import LongForm from '../components/layout/LongForm.astro';
+import DisclaimerTerms from '../components/layout/DisclaimerTerms.astro';
+import { getI18n, type Key } from '../i18n';
+import { DISCLAIMER_SECTIONS, DISCLAIMER_VERSION } from '../lib/disclaimer';
+import { formatDate } from '../lib/format';
+
+const { lang, t, html } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.disclaimer'), href: '/disclaimer/' }];
+const toc = [{ id: 'summary', label: lang === 'fil' ? 'Buod' : 'Summary' }, ...DISCLAIMER_SECTIONS.map(([id, key]) => ({ id, label: t(key as Key) }))];
+---
+<Base title={t('page.disclaimer.title')} description={t('page.disclaimer.lede')} crumbs={crumbs} pageType="MedicalWebPage" translation="full">
+  <PageMasthead slot="masthead" title={t('page.disclaimer.title')} lede={t('page.disclaimer.lede')} crumbs={crumbs} />
+  <Section>
+    <LongForm toc={toc}>
+      <section id="summary" class="scroll-mt-24">
+        <h2>{lang === 'fil' ? 'Buod' : 'Summary'}</h2>
+        {[1, 2, 3, 4].map(n => <p set:html={html(`gate.point.${n}` as Key)} />)}
+        <p class="border border-bad bg-bad-tint p-4 font-semibold">{t('gate.emergency')}</p>
+      </section>
+      <DisclaimerTerms variant="page" />
+      <p class="text-[14px] text-ink-3">{t('gate.version', { date: formatDate(DISCLAIMER_VERSION, lang) })}</p>
+      <p><button type="button" id="hw-gate-review" class="hw-btn hw-btn-secondary">{lang === 'fil' ? 'Ipakita muli ang paalala' : 'Show the disclaimer dialog again'}</button></p>
+    </LongForm>
+  </Section>
+</Base>
+<script>
+  document.getElementById('hw-gate-review')?.addEventListener('click', () => {
+    const d = document.getElementById('hw-gate') as HTMLDialogElement | null;
+    if (d && !d.open) d.showModal();
+  });
+</script>

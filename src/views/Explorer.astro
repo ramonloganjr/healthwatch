@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import GeoExplorer from '../components/islands/GeoExplorer';
+import { getI18n } from '../i18n';
+import { mapRegions } from '../lib/charts';
+import { explorerOptions } from '../lib/explorer';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.explorer'), href: '/explorer/' }];
+const options = explorerOptions(lang);
+---
+<Base title={t('page.explorer.title')} description={t('page.explorer.lede')} crumbs={crumbs} pageLd={{ about: { '@type': 'Country', name: 'Philippines' } }}>
+  <PageMasthead slot="masthead" title={t('page.explorer.title')} lede={t('page.explorer.lede')} crumbs={crumbs} />
+  <Section id="explore">
+    <GeoExplorer client:load lang={lang} regions={mapRegions(lang)} options={options} initial="under5_mortality_rate" />
+    <p class="mt-8 max-w-[80ch] text-[15px] text-ink-2">
+      {options.length} indicators can be mapped: rates and shares only, because counts mostly reflect population size. Regions without a published figure are hatched, never shown as zero. Survey estimates for regions have wide margins of error; see the <a href={path('/methodology/#surveys')}>methodology</a>. To map a figure over time, use <a href={path('/trends/')}>{t('nav.trends')}</a>.
+    </p>
+  </Section>
+</Base>

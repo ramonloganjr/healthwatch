@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import { getI18n } from '../i18n';
+import { METHODOLOGY } from '../lib/methodology';
+import { WHO_STANDARD_POPULATION } from '../lib/stats';
+import { formatNumber } from '../lib/format';
+import { site } from '../lib/site';
+
+const { t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.methodology'), href: '/methodology/' }];
+const total = WHO_STANDARD_POPULATION.reduce((s, [, w]) => s + w, 0);
+const derived = site.indicators.filter(i => i.formula);
+const jsonLd = [
+  {
+    '@type': 'TechArticle',
+    headline: t('page.methodology.title'),
+    description: t('page.methodology.lede'),
+    inLanguage: 'en',
+    about: METHODOLOGY.map(m => ({ '@type': 'Thing', name: m.title })),
+    publisher: { '@id': 'https://bettergov.ph/#organization' },
+    dateModified: site.generatedAt,
+  },
+];
+---
+<Base title={t('page.methodology.title')} description={t('page.methodology.lede')} crumbs={crumbs} translation="none" jsonLd={jsonLd}>
+  <PageMasthead slot="masthead" title={t('page.methodology.title')} lede={t('page.methodology.lede')} crumbs={crumbs} />
+  <Section>
+    <div class="grid grid-cols-[minmax(13rem,16rem)_minmax(0,1fr)] gap-10 max-lg:grid-cols-1">
+      <nav aria-label={t('common.onThisPage')} class="self-start lg:sticky lg:top-6">
+        <p class="hw-label m-0 text-ink-3">{t('common.onThisPage')}</p>
+        <ol class="mt-3 grid list-none gap-1 p-0 text-[15px]">
+          {METHODOLOGY.map(m => <li><a href={`#${m.id}`} class="block px-2 py-1 no-underline hover:bg-paper-2">{m.title}</a></li>)}
+          <li><a href="#derived-list" class="block px-2 py-1 no-underline hover:bg-paper-2">Figures computed by HealthWatch</a></li>
+        </ol>
+      </nav>
+      <div class="prose-hw min-w-0 max-w-[72ch]">
+        {METHODOLOGY.map(m => (
+          <section id={m.id} class="scroll-mt-24 border-b border-rule pb-8 pt-2 last:border-0" aria-labelledby={`${m.id}-h`}>
+            <h2 id={`${m.id}-h`} class="font-display text-[24px] font-bold">{m.title}</h2>
+            <p class="text-[17px] font-medium text-ink">{m.summary}</p>
+            {m.body.map(p => <p class="text-[17px] text-ink-2">{p}</p>)}
+            {m.formula && (
+              <figure class="m-0 mt-4 border border-rule bg-paper-2 p-4">
+                <figcaption class="hw-label text-ink-3">{t('common.formula')}</figcaption>
+                <p class="mb-0 mt-2 font-mono text-[14px] text-ink">{m.formula}</p>
+              </figure>
+            )}
+            {m.id === 'asdr' && (
+              <details class="mt-4">
+                <summary class="cursor-pointer font-semibold">WHO World Standard Population weights used</summary>
+                <table class="mt-3 w-full max-w-md border-collapse text-[14px]">
+                  <caption class="sr-only">WHO World Standard Population (2000–2025), per 100,000, with ages 85 and over combined</caption>
+                  <thead><tr><th scope="col" class="border-b border-rule px-2 py-1 text-left">Age group</th><th scope="col" class="border-b border-rule px-2 py-1 text-right">Weight per 100,000</th><th scope="col" class="border-b border-rule px-2 py-1 text-right">Share</th></tr></thead>
+                  <tbody>
+                    {WHO_STANDARD_POPULATION.map(([a, w]) => (
+                      <tr><td class="px-2 py-1">{a.replace('-plus', '+').replace('-', '–')}</td><td class="px-2 py-1 text-right tabular-nums">{formatNumber(w, 0, 'en')}</td><td class="px-2 py-1 text-right tabular-nums">{((w / total) * 100).toFixed(2)}%</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p class="text-[14px] text-ink-3">Ages 85–89, 90–94, 95–99 and 100+ are combined because the census tables stop at 85 and over. Weights are divided by their sum ({formatNumber(total, 0, 'en')}).</p>
+              </details>
+            )}
+          </section>
+        ))}
+        <section id="derived-list" class="scroll-mt-24 pt-2" aria-labelledby="derived-list-h">
+          <h2 id="derived-list-h" class="font-display text-[24px] font-bold">Figures computed by HealthWatch</h2>
+          <ul class="grid list-none gap-3 p-0">
+            {derived.map(i => (
+              <li class="card p-4">
+                <a href={path(`/indicators/${i.id}/`)} class="font-semibold">{i.label}</a>
+                <p class="mb-0 mt-1 text-[14px] text-ink-2">{i.formula}</p>
+              </li>
+            ))}
+          </ul>
+          <p class="text-[15px]">The code is open: <code>scripts/build-data.ts</code> in the source repository computes every derived figure, and the same methodology is served to software through the <a href={path('/developers/')}>API and MCP server</a>.</p>
+        </section>
+      </div>
+    </div>
+  </Section>
+</Base>

@@ -1,0 +1,56 @@
+---
+/**
+ * A headline figure with everything needed to read it: what it is, the
+ * value and unit, the period and area, what kind of estimate it is, the
+ * change since the previous published period, a sparkline, and the source.
+ * A missing figure says why it is missing; it is never shown as zero.
+ */
+import EstimateBadge from './EstimateBadge.astro';
+import Sparkline from './Sparkline.astro';
+import { datasets, defaultBreakdown, ind, latest, previous, publisherName, series } from '../../lib/site';
+import { formatChange, formatPeriod, formatPoints, formatValue, unitSuffix } from '../../lib/format';
+import { pctChange } from '../../lib/stats';
+import { getI18n } from '../../i18n';
+
+interface Props {
+  id: string;
+  g?: string;
+  b?: string;
+  label?: string;
+  /** Show the change since the previous period. */
+  change?: boolean;
+  spark?: boolean;
+  class?: string;
+}
+const { id, g = 'PH', b, label, change = true, spark = true, class: className = '' } = Astro.props;
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const i = ind(id);
+const bd = b ?? defaultBreakdown(i);
+const o = latest(id, g, bd);
+const prev = o ? previous(id, g, o.p, bd) : undefined;
+const pts = series(id, g, bd);
+const value = o ? formatValue(o.v, i, lang, i.measure === 'count' && (o.v ?? 0) >= 1e6 ? { compact: true } : {}) : '—';
+const unit = unitSuffix(i);
+const delta = o && prev && o.v !== null && prev.v !== null ? (i.measure === 'percent' ? formatPoints(o.v - prev.v, lang) : (() => { const c = pctChange(prev.v, o.v); return c === null ? null : formatChange(c, lang); })()) : null;
+const ds = o ? datasets.get(o.d) : undefined;
+const source = ds ? publisherName(ds.originator) : '';
+const bdLabel = bd && i.breakdown && bd !== i.breakdown.total ? i.breakdown.values.find(v => v.id === bd)?.label : undefined;
+---
+<a href={path(`/indicators/${i.id}/`)} class:list={['card card-hover group flex min-w-0 flex-col p-5 text-ink no-underline', className]}>
+  <span class="flex items-start justify-between gap-3">
+    <span class="text-[14px] font-semibold leading-snug text-ink-2 group-hover:text-navy">{label ?? i.short}{bdLabel && <span class="font-normal text-ink-3"> · {bdLabel}</span>}</span>
+    {spark && pts.length > 2 && <Sparkline points={pts} class="mt-1 h-6 w-20 shrink-0" />}
+  </span>
+  <span class="mt-3 flex flex-wrap items-baseline gap-x-2">
+    <span class="font-display text-[clamp(28px,3vw,36px)] font-bold leading-none tracking-[-0.02em] text-ink tabular-nums">{value}</span>
+    {o && unit && <span class="text-[13px] text-ink-3">{unit}</span>}
+  </span>
+  <span class="mt-2 text-[13px] text-ink-3">
+    {o ? `${formatPeriod(o.p, lang)}` : t('chart.noValue')}
+    {delta && change && <span class="ml-1.5 whitespace-nowrap bg-paper-2 px-2 py-0.5 tabular-nums text-ink-2" title={t('common.change')}>{delta} {lang === 'fil' ? 'mula' : 'vs'} {formatPeriod(prev!.p, lang)}</span>}
+  </span>
+  <span class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+    <EstimateBadge type={i.estimateType} flags={o?.f} />
+    {source && <span class="truncate text-[12px] text-ink-3">{t('common.source')}: {source}</span>}
+  </span>
+</a>

@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Variant = 'primary' | 'secondary' | 'ghost';
+type Props = (HTMLAttributes<'button'> & { href?: undefined; variant?: Variant }) | (HTMLAttributes<'a'> & { href: string; variant?: Variant });
+const { class: className = '', variant = 'primary', href, ...rest } = Astro.props as Record<string, unknown> & { variant?: 'primary' | 'secondary' | 'ghost'; class?: string; href?: string };
+const styles = {
+  primary: 'hw-btn-primary',
+  secondary: 'hw-btn-secondary',
+  ghost: '',
+};
+const cls = ['hw-btn', styles[variant as keyof typeof styles], className];
+---
+{href ? <a href={href} class:list={cls} {...rest}><slot /></a> : <button type="button" class:list={cls} {...rest}><slot /></button>}

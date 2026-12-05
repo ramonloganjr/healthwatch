@@ -1,0 +1,57 @@
+---
+/**
+ * Light / dark / automatic theme. The choice is kept in this browser only
+ * (localStorage "healthwatch.theme"); "Auto" follows the system setting.
+ * The <head> script in Base.astro applies it before first paint, so there is
+ * no flash. Native radio buttons: keyboard and screen-reader friendly.
+ */
+import { getI18n } from '../../i18n';
+interface Props {
+  class?: string;
+  idPrefix?: string;
+}
+const { class: className = '', idPrefix = 'theme' } = Astro.props;
+const { t } = getI18n(Astro.currentLocale);
+const options = [
+  { value: 'light', label: t('theme.light'), icon: 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z' },
+  { value: 'dark', label: t('theme.dark'), icon: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z' },
+  { value: 'system', label: t('theme.system'), icon: 'M4 5h16v11H4zM8 20h8M12 16v4' },
+];
+---
+<fieldset class:list={['m-0 inline-flex items-center border border-rule p-0.5', className]} data-theme-toggle>
+  <legend class="visually-hidden">{t('theme.label')}</legend>
+  {options.map(o => (
+    <label class="relative inline-flex size-8 cursor-pointer items-center justify-center text-ink-3 transition-colors hover:text-ink has-[:checked]:bg-navy-tint has-[:checked]:text-navy has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-navy" title={o.label}>
+      <input type="radio" name={`${idPrefix}-choice`} value={o.value} class="visually-hidden" />
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d={o.icon} /></svg>
+      <span class="visually-hidden">{o.label}</span>
+    </label>
+  ))}
+</fieldset>
+<script>
+  const KEY = 'healthwatch.theme';
+  function read(): string {
+    try {
+      return localStorage.getItem(KEY) || 'system';
+    } catch {
+      return 'system';
+    }
+  }
+  function apply(choice: string) {
+    const dark = choice === 'dark' || (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.querySelectorAll<HTMLInputElement>('[data-theme-toggle] input').forEach(i => (i.checked = i.value === choice));
+    document.dispatchEvent(new CustomEvent('hw:theme', { detail: { dark } }));
+  }
+  apply(read());
+  document.querySelectorAll<HTMLInputElement>('[data-theme-toggle] input').forEach(i =>
+    i.addEventListener('change', () => {
+      try {
+        if (i.value === 'system') localStorage.removeItem(KEY);
+        else localStorage.setItem(KEY, i.value);
+      } catch {}
+      apply(i.value);
+    })
+  );
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => apply(read()));
+</script>

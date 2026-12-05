@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import LongForm from '../components/layout/LongForm.astro';
+import { getI18n } from '../i18n';
+import { PUBLISHER } from '../lib/brand';
+import { REPO_URL } from '../lib/site';
+import { EXTERNAL_LINK } from '../lib/links';
+import { RATE_LIMIT } from '../lib/limits';
+
+const { t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.privacy'), href: '/privacy/' }];
+const toc = [
+  ['summary', 'In short'],
+  ['health-data', 'Health data'],
+  ['browser', 'What is stored in your browser'],
+  ['servers', 'What our servers receive'],
+  ['third-parties', 'Third parties'],
+  ['reports', 'Reports and contributions'],
+  ['rights', 'Your rights'],
+  ['changes', 'Changes and contact'],
+].map(([id, label]) => ({ id: id!, label: label! }));
+---
+<Base title={t('page.privacy.title')} description={t('page.privacy.lede')} crumbs={crumbs} translation="none">
+  <PageMasthead slot="masthead" title={t('page.privacy.title')} lede={t('page.privacy.lede')} crumbs={crumbs} />
+  <Section>
+    <LongForm toc={toc}>
+      <h2 id="summary">In short</h2>
+      <ul>
+        <li>HealthWatch publishes aggregate statistics only. It holds no records about individual patients or people.</li>
+        <li>There are no accounts, no advertising, no analytics or tracking scripts, and no third-party cookies.</li>
+        <li>Two preferences are kept in your own browser: your colour theme and your acknowledgment of the disclaimer. They are never sent to us.</li>
+        <li>Like any website, the hosting provider receives your IP address and request details in order to serve pages and protect the service.</li>
+      </ul>
+      <p>This policy follows the Data Privacy Act of 2012 (Republic Act No. 10173) and its implementing rules.</p>
+
+      <h2 id="health-data">Health data</h2>
+      <p>Every figure on HealthWatch is an aggregate (a count, rate or estimate for the whole country, a region or a population group) already published by a government agency or international organisation. HealthWatch does not collect, receive or hold personal or sensitive personal information about anyone’s health.</p>
+      <p>Rates based on very small numbers are flagged. If finer-grained data are ever added (province, city or facility), counts from 1 to 4 will be suppressed so that no individual can be identified, and attempts to re-identify individuals from HealthWatch data are prohibited by the <a href={path('/terms/')}>terms of use</a>.</p>
+
+      <h2 id="browser">What is stored in your browser</h2>
+      <ul>
+        <li><strong>Theme</strong> (<code>healthwatch.theme</code>): light or dark, if you choose one.</li>
+        <li><strong>Disclaimer acknowledgment</strong> (<code>healthwatch.disclaimer</code>): the disclaimer version and the time you agreed, so you are not asked again until the disclaimer changes. Declining stores nothing.</li>
+        <li><strong>Offline copies</strong>: a service worker saves pages, scripts and data files you open so the site works offline. They hold only public content.</li>
+      </ul>
+      <p>These stay on your device. You can remove them at any time by clearing this site’s data in your browser settings.</p>
+
+      <h2 id="servers">What our servers receive</h2>
+      <p>The site and API are served by Vercel. When your browser or software requests a page, file or API response, the hosting platform receives the request, including your IP address, the address requested, the time and your browser’s user agent, and keeps request logs for a limited period for operation and security. HealthWatch does not combine these logs with any other information or use them to profile visitors.</p>
+      <p>To keep the free API available to everyone, it counts requests per IP address over short windows ({RATE_LIMIT.requests} requests per {RATE_LIMIT.windowSeconds} seconds). These counts are held in memory only for the length of the window and are not stored.</p>
+
+      <h2 id="third-parties">Third parties</h2>
+      <p>Pages load no third-party scripts, fonts or images: fonts and assets are served from HealthWatch itself. Links to source agencies, social media and GitHub take you to sites with their own privacy policies.</p>
+
+      <h2 id="reports">Reports and contributions</h2>
+      <p>Data-issue reports and contributions are made on GitHub, where they are public. The <a href={path('/report-issue/')}>report form</a> only prepares the text in your browser and opens GitHub; nothing is sent until you submit it there. Do not include personal or health information about yourself or anyone else.</p>
+
+      <h2 id="rights">Your rights</h2>
+      <p>Under the Data Privacy Act you have the right to be informed, to access, to object, to erasure or blocking, to rectification and to data portability, and to complain to the National Privacy Commission. Because HealthWatch does not hold personal information about visitors beyond the hosting logs described above, most requests can be met by clearing your browser’s data for this site.</p>
+
+      <h2 id="changes">Changes and contact</h2>
+      <p>Changes to this policy are recorded in the public <a href={`${REPO_URL}/commits/main`} {...EXTERNAL_LINK}>change history</a>. For privacy questions, open an issue on the <a href={`${REPO_URL}/issues`} {...EXTERNAL_LINK}>issue tracker</a> (without personal details) or contact {PUBLISHER.name} through <a href={PUBLISHER.aboutUrl} {...EXTERNAL_LINK}>its website</a>.</p>
+      <p class="text-[14px] text-ink-3">Last updated 5 December 2026.</p>
+    </LongForm>
+  </Section>
+</Base>

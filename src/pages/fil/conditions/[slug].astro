@@ -1,0 +1,8 @@
+---
+import View from '../../../views/ConditionPage.astro';
+import { conditions } from '../../../lib/site';
+export function getStaticPaths() {
+  return conditions.map(c => ({ params: { slug: c.slug } }));
+}
+---
+<View slug={Astro.params.slug!} />

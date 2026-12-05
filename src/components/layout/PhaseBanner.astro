@@ -1,0 +1,15 @@
+---
+/** Top-of-page disclosure: beta status, independence from government, not medical advice. */
+import Container from '../ui/Container.astro';
+import { getI18n } from '../../i18n';
+const { t, path } = getI18n(Astro.currentLocale);
+---
+<div class="on-dark bg-navy-2 text-white [:root[data-theme=dark]_&]:bg-[#0f2a6b]">
+  <Container class="flex items-start gap-3 py-2 font-sans text-[13px] leading-snug md:items-center max-md:text-[12px]">
+    <span class="hw-badge shrink-0 border-white bg-white text-[#0a44bd]">{t('phase.beta')}</span>
+    <p class="m-0">
+      {t('phase.disclaimer')}
+      <a href={path('/about/')} class="ml-1 inline-block whitespace-nowrap font-semibold text-white underline underline-offset-2 hover:text-white">{t('phase.howWeWork')}</a>
+    </p>
+  </Container>
+</div>

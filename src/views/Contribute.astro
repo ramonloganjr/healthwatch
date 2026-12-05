@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import { getI18n } from '../i18n';
+import { PUBLISHER } from '../lib/brand';
+import { ISSUES_URL, REPO_URL } from '../lib/site';
+import { EXTERNAL_LINK } from '../lib/links';
+
+const { t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.contribute'), href: '/contribute/' }];
+const ways = [
+  { title: 'Report and check data', body: 'Compare figures with their sources and report anything that does not match. Every correction makes the data more trustworthy for everyone.', href: path('/report-issue/'), cta: 'Report a data issue', ext: false },
+  { title: 'Suggest a source', body: 'Know an official, openly licensed, machine-readable dataset that is missing? Propose it with its link, publisher and licence.', href: `${ISSUES_URL}/new?labels=source&title=${encodeURIComponent('[source] ')}`, cta: 'Suggest a source', ext: true },
+  { title: 'Review methods', body: 'Epidemiologists, demographers and statisticians: review the methodology, the derived figures and the caveats, and tell us what to improve.', href: path('/methodology/'), cta: 'Read the methodology', ext: false },
+  { title: 'Translate', body: 'Help review and extend the Filipino translation, and add other Philippine languages. Translations live in plain text files that need no coding.', href: `${REPO_URL}/tree/main/src/i18n`, cta: 'See the translation files', ext: true },
+  { title: 'Write code', body: 'Astro, React and TypeScript, with a TypeScript data pipeline. Pick an issue, read the contributing guide, and open a pull request.', href: `${REPO_URL}/blob/main/CONTRIBUTING.md`, cta: 'Contributing guide', ext: true },
+  { title: 'Design and accessibility', body: 'Test with assistive technology, improve charts and maps on small screens, and help keep the design consistent with the BetterGov.PH family.', href: path('/accessibility/'), cta: 'Accessibility statement', ext: false },
+];
+---
+<Base title={t('page.contribute.title')} description={t('page.contribute.lede')} crumbs={crumbs}>
+  <PageMasthead slot="masthead" title={t('page.contribute.title')} lede={t('page.contribute.lede')} crumbs={crumbs} />
+  <Section>
+    <ul class="grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1">
+      {ways.map(w => (
+        <li class="card flex flex-col p-5">
+          <h2 class="mt-0 font-display text-[18px] font-bold">{w.title}</h2>
+          <p class="text-[15px] text-ink-2">{w.body}</p>
+          <p class="mb-0 mt-auto pt-2"><a href={w.href} {...(w.ext ? EXTERNAL_LINK : {})}>{w.cta}{w.ext ? ' ↗' : ' →'}</a></p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+  <Section tint title="Ground rules">
+    <ul class="max-w-[75ch] text-[17px]">
+      <li>Only verified, attributable data. Never add estimates to fill gaps, and never remove a caveat to make a chart look cleaner.</li>
+      <li>Be respectful: the project follows a code of conduct, and discussions about health data involve real people and communities.</li>
+      <li>No personal health information, ever, in issues, pull requests or data.</li>
+    </ul>
+    <p class="text-[17px]"><a href={`${REPO_URL}/blob/main/CODE_OF_CONDUCT.md`} {...EXTERNAL_LINK}>Code of conduct ↗</a> · <a href={PUBLISHER.volunteerUrl} {...EXTERNAL_LINK}>Volunteer with BetterGov.PH ↗</a></p>
+  </Section>
+</Base>

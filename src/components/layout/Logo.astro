@@ -1,0 +1,36 @@
+---
+/**
+ * The HealthWatch wordmark, from the official artwork in branding/ (used as
+ * supplied: not redrawn, recoloured or cropped). The header artwork has a
+ * dark wordmark for light backgrounds; on the dark theme, and in the footer,
+ * the official footer artwork (white wordmark) is used instead. Width and
+ * height come from the artwork's viewBox (944.89 × 225.38), so the logo keeps
+ * its proportions and never shifts the layout.
+ */
+import header from '../../../branding/healthwatch_healthwatch-logo.svg?url';
+import footerArt from '../../../branding/healthwatch_healthwatch-logo-footer.svg?url';
+import { SITE_NAME } from '../../lib/brand';
+
+interface Props {
+  /** Always the white artwork (footer, dark bands). */
+  footer?: boolean;
+  alt?: string;
+  class?: string;
+  loading?: 'eager' | 'lazy';
+}
+const { footer = false, alt = SITE_NAME, class: className = '', loading = 'eager' } = Astro.props;
+const W = 945;
+const H = 225;
+const common = { width: W, height: H, loading, decoding: 'async' as const };
+// A height passed in replaces the default; both in one class list would leave
+// the one later in the stylesheet (h-10 over h-9 and h-8) in charge.
+const size = /(^|\s)h-/.test(className) ? className : `h-10 ${className}`;
+---
+{footer ? (
+  <img src={footerArt} alt={alt} {...common} class:list={['block w-auto', size]} />
+) : (
+  <>
+    <img src={header} alt={alt} {...common} fetchpriority={loading === 'eager' ? 'high' : undefined} class:list={['only-light block w-auto', size]} />
+    <img src={footerArt} alt={alt} {...common} class:list={['only-dark block w-auto', size]} />
+  </>
+)}

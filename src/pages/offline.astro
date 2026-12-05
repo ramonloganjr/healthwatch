@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Container from '../components/ui/Container.astro';
+import Button from '../components/ui/Button.astro';
+import { getI18n } from '../i18n';
+const { t, path } = getI18n(Astro.currentLocale);
+---
+<Base title={t('page.offline.title')} description={t('page.offline.lede')} noindex translation="full">
+  <PageMasthead slot="masthead" title={t('page.offline.title')} lede={t('page.offline.lede')} />
+  <Container class="py-12"><Button href={path('/')}>{t('nav.home')}</Button></Container>
+</Base>

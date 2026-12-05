@@ -1,0 +1,20 @@
+---
+/** A navigational card: title, short description, optional eyebrow and meta line. */
+interface Props {
+  href: string;
+  title: string;
+  body?: string;
+  eyebrow?: string;
+  meta?: string;
+  external?: boolean;
+  class?: string;
+}
+const { href, title, body, eyebrow, meta, external = false, class: className = '' } = Astro.props;
+---
+<a href={href} class:list={['card card-hover group flex flex-col p-5 text-ink no-underline', className]} {...(external ? { target: '_blank', rel: 'noopener noreferrer external' } : {})}>
+  {eyebrow && <span class="eyebrow mb-2">{eyebrow}</span>}
+  <span class="font-display text-[18px] font-semibold leading-snug text-ink group-hover:text-navy">{title}{external && <span aria-hidden="true"> ↗</span>}</span>
+  {body && <span class="mt-2 text-[14px] leading-relaxed text-ink-3">{body}</span>}
+  <slot />
+  {meta && <span class="hw-label mt-auto pt-3 text-ink-3">{meta}</span>}
+</a>

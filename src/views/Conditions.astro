@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import { getI18n } from '../i18n';
+import { conditions } from '../lib/site';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.conditions'), href: '/conditions/' }];
+const CATEGORY: Record<string, string> = {
+  infectious: 'Infectious diseases',
+  ncd: 'Non-communicable diseases',
+  'maternal-child': 'Maternal and newborn health',
+  nutrition: 'Nutrition',
+  injury: 'Injuries',
+};
+const groups = Object.keys(CATEGORY).map(k => ({ id: k, label: CATEGORY[k]!, items: conditions.filter(c => c.category === k) })).filter(g => g.items.length);
+const jsonLd = [
+  {
+    '@type': 'ItemList',
+    name: t('page.conditions.title'),
+    itemListElement: conditions.map((c, n) => ({ '@type': 'ListItem', position: n + 1, url: new URL(path(`/conditions/${c.slug}/`), Astro.site).toString(), name: c.name })),
+  },
+];
+---
+<Base title={t('page.conditions.title')} description={t('page.conditions.lede')} crumbs={crumbs} pageType="CollectionPage" jsonLd={jsonLd}>
+  <PageMasthead slot="masthead" title={t('page.conditions.title')} lede={t('page.conditions.lede')} crumbs={crumbs} />
+  {groups.map((g, n) => (
+    <Section id={g.id} tint={n % 2 === 1} title={g.label}>
+      <ul class="grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1">
+        {g.items.map(c => (
+          <li>
+            <a href={path(`/conditions/${c.slug}/`)} class="card card-hover group flex h-full flex-col p-5 text-ink no-underline">
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="font-display text-[18px] font-bold group-hover:text-navy">{c.name}</span>
+                {c.notifiable && <span class="hw-badge border-navy text-navy">{lang === 'fil' ? 'Notifiable' : 'Notifiable'}</span>}
+              </span>
+              <span class="mt-2 text-[14px] text-ink-2">{c.summary}</span>
+              {c.icd10 && <span class="mt-auto pt-3 font-mono text-[12px] text-ink-3">ICD-10 {c.icd10}{c.icd11 && ` · ICD-11 ${c.icd11}`}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  ))}
+</Base>

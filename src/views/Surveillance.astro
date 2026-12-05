@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import Notice from '../components/ui/Notice.astro';
+import TrendChart from '../components/islands/TrendChart';
+import BarList from '../components/islands/BarList';
+import WeeklyCases from '../components/islands/WeeklyCases';
+import SmallMultiples from '../components/islands/SmallMultiples';
+import { getI18n } from '../i18n';
+import { chartMeta, datasets, ind, lite, licenses, observations, organisations, series } from '../lib/site';
+import { trendSeries } from '../lib/charts';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.surveillance'), href: '/surveillance/' }];
+
+const weekly = ind('dengue_cases_weekly');
+const annual = ind('dengue_cases_annual');
+const openDengue = datasets.get(weekly.datasets[0]!);
+const licenceNote = openDengue ? licenses[openDengue.license]?.note : '';
+
+const nd = ind('notifiable_disease_cases');
+const ndPanels = nd.breakdown!.values
+  .map(v => ({ id: v.id, label: v.label, points: series('notifiable_disease_cases', 'PH', v.id) }))
+  .filter(p => p.points.some(q => q.v !== null))
+  .sort((a, b) => Math.max(...b.points.map(q => q.v ?? 0)) - Math.max(...a.points.map(q => q.v ?? 0)));
+
+const morb = ind('morbidity_leading_causes_rate');
+const morbYear = morb.coverage!.latest!;
+const morbRows = observations('morbidity_leading_causes_rate', { g: 'PH', p: morbYear })
+  .map(o => ({ id: o.b!, label: morb.breakdown!.values.find(v => v.id === o.b)?.label ?? o.b!, v: o.v, s: o.s }));
+
+const tb = ind('tb_incidence');
+const hiv = ind('hiv_new_infections');
+---
+<Base title={t('page.surveillance.title')} description={t('page.surveillance.lede')} crumbs={crumbs} pageType="MedicalWebPage">
+  <PageMasthead slot="masthead" title={t('page.surveillance.title')} lede={t('page.surveillance.lede')} crumbs={crumbs} />
+
+  <Section id="status">
+    <Notice tag={t('common.caveat')} title="What this page can and cannot show">
+      <p>The Department of Health Epidemiology Bureau runs the Philippine Integrated Disease Surveillance and Response system (PIDSR) and publishes weekly reports as documents, not as open data, so official weekly counts by region are not yet on HealthWatch. The series below are the latest machine-readable data published by the PSA and DOH, a research compilation of dengue counts (OpenDengue), and WHO model-based estimates. For outbreak alerts, follow the <a href={organisations.find(o => o.id === 'doh')!.url} rel="noopener noreferrer external" target="_blank">Department of Health</a>.</p>
+    </Notice>
+  </Section>
+
+  <Section id="dengue" tint title="Dengue" lede="Dengue follows the rainy season, peaking from about July to October, with large epidemic years every few years.">
+    <WeeklyCases client:visible={{ rootMargin: '600px' }} lang={lang} title={weekly.label} measure={weekly.unit} ind={lite(weekly)} points={series('dengue_cases_weekly')} meta={chartMeta(weekly, lang)} notes={`${weekly.caveat ?? ''} ${licenceNote ?? ''}`.trim()} />
+    <div class="mt-6">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={annual.label} measure={annual.unit} ind={lite(annual)} series={trendSeries('dengue_cases_annual', lang)} meta={chartMeta(annual, lang)} movingAverage={5} notes={`${annual.caveat ?? ''} ${licenceNote ?? ''}`.trim()} />
+    </div>
+  </Section>
+
+  <Section id="notifiable" title="Notifiable diseases" lede={nd.description}>
+    <SmallMultiples client:visible={{ rootMargin: '600px' }} lang={lang} title={`${nd.label}, ${nd.coverage?.first}–${nd.coverage?.latest}`} measure={nd.unit} ind={lite(nd)} panels={ndPanels} meta={chartMeta(nd, lang)} notes={`${nd.caveat ?? ''} Panels share one scale, so small counts look flat; read exact values in the table.`} />
+  </Section>
+
+  <Section id="morbidity" tint title="Why people seek care" lede={morb.description}>
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${morb.label}, ${morbYear}`} measure={morb.unit} ind={lite(morb)} rows={morbRows} meta={chartMeta(morb, lang, { period: morbYear })} allowSort={false} notes={morb.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={`${morb.label}, ${morb.coverage?.first}–${morbYear}`} measure={morb.unit} ind={lite(morb)} series={trendSeries('morbidity_leading_causes_rate', lang, { breakdowns: morbRows.slice(0, 5).map(r => r.id) })} meta={chartMeta(morb, lang)} />
+    </div>
+  </Section>
+
+  <Section id="burden" title="Estimated burden" lede="WHO and UNAIDS model-based estimates include cases never diagnosed or reported, so they are higher than notified counts and are revised as models improve.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={tb.label} measure={tb.unit} ind={lite(tb)} series={trendSeries('tb_incidence', lang)} meta={chartMeta(tb, lang)} notes={tb.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={hiv.label} measure={hiv.unit} ind={lite(hiv)} series={trendSeries('hiv_new_infections', lang)} meta={chartMeta(hiv, lang)} notes={hiv.caveat} />
+    </div>
+    <p class="mt-6 text-[15px]"><a href={path('/infectious-diseases/')}>{t('nav.infectious')} →</a></p>
+  </Section>
+</Base>

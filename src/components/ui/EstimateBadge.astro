@@ -1,0 +1,27 @@
+---
+/** What kind of figure this is: administrative records, a survey, a census, a model… Always shown beside a headline figure. */
+import type { EstimateType, Flag } from '../../lib/types';
+import { getI18n, type Key } from '../../i18n';
+interface Props {
+  type: EstimateType;
+  flags?: Flag[];
+  class?: string;
+}
+const { type, flags = [], class: className = '' } = Astro.props;
+const { t } = getI18n(Astro.currentLocale);
+const tone: Record<string, string> = {
+  administrative: 'border-rule-strong text-ink-2',
+  census: 'border-rule-strong text-ink-2',
+  survey: 'border-[var(--hw-series-3)] text-ink-2',
+  modelled: 'border-[var(--hw-series-7)] text-ink-2',
+  projection: 'border-[var(--hw-series-7)] border-dashed text-ink-2',
+  derived: 'border-navy text-navy',
+  accounts: 'border-rule-strong text-ink-2',
+  mixed: 'border-warn-rule text-ink-2',
+};
+const extra = flags.filter(f => f === 'preliminary' || f === 'small_numbers' || f === 'boundary_change');
+---
+<span class:list={['inline-flex flex-wrap items-center gap-1', className]}>
+  <span class:list={['hw-badge', tone[type]]}>{t(`estimate.${type}` as Key)}</span>
+  {extra.map(f => <span class="hw-badge border-warn-rule bg-warn-bg text-ink">{t(`flag.${f}` as Key)}</span>)}
+</span>

@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import Notice from '../components/ui/Notice.astro';
+import DownloadLinks from '../components/ui/DownloadLinks.astro';
+import { getI18n } from '../i18n';
+import { datasets, indicators, licenses, organisations, publisherName, site } from '../lib/site';
+import { sourceDatasetLd } from '../lib/ld';
+import { fileSize } from '../lib/files';
+import { formatBytes, formatDate, formatNumber } from '../lib/format';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const d = datasets.get(id)!;
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [
+  { label: t('nav.datasets'), href: '/datasets/' },
+  { label: d.id, href: `/datasets/${d.id}/` },
+];
+const lic = licenses[d.license]!;
+const org = organisations.find(o => o.id === d.publisher);
+const inds = (d.indicators ?? []).map(x => indicators.get(x)).filter(x => !!x);
+const issues = site.quality.issues.filter(q => q.dataset === d.id);
+const skipped = site.quality.skipped.filter(s => s.dataset === d.id);
+const csv = `/data/v1/datasets/${d.id}.csv`;
+const size = fileSize(csv);
+const span = d.periods?.length ? (d.periods.length === 1 ? d.periods[0] : `${d.periods[0]} – ${d.periods.at(-1)}`) : '—';
+const rows: [string, string | undefined, string?][] = [
+  [lang === 'fil' ? 'Naglathala' : 'Publisher', publisherName(d.publisher), org?.url],
+  [lang === 'fil' ? 'Pinagmulan ng datos' : 'Data originator', publisherName(d.originator)],
+  [lang === 'fil' ? 'Uri ng tantiya' : 'Kind of estimate', d.estimateType],
+  [lang === 'fil' ? 'Heograpiya' : 'Geography', d.geography],
+  [lang === 'fil' ? 'Dalas' : 'Frequency', d.frequency],
+  [t('common.period'), span],
+  [lang === 'fil' ? 'Mga halaga' : 'Values', formatNumber(d.observations ?? 0, 0, lang)],
+  [lang === 'fil' ? 'Yunit' : 'Units (as published)', d.units],
+  [lang === 'fil' ? 'Lisensya' : 'Licence', lic.name, lic.url ?? undefined],
+  [t('common.originalTable'), d.webUrl, d.webUrl],
+  ...(d.apiUrl && d.apiUrl !== d.webUrl ? [[lang === 'fil' ? 'Pinagkunang file' : 'Source file / API', d.apiUrl, d.apiUrl] as [string, string, string]] : []),
+  [lang === 'fil' ? 'Huling update ng pinagmulan' : 'Last updated by source', d.sourceLastUpdated ? formatDate(d.sourceLastUpdated, lang) : (lang === 'fil' ? 'Hindi sinabi' : 'Not stated')],
+  [lang === 'fil' ? 'Kinuha' : 'Retrieved', d.retrievedAt ? formatDate(d.retrievedAt, lang, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Manila', timeZoneName: 'short' }) : '—'],
+  ['SHA-256', d.sha256],
+  [lang === 'fil' ? 'Laki' : 'Size', d.bytes ? formatBytes(d.bytes) : undefined],
+];
+const desc = `${d.sourceLine ?? d.title} Provenance, licence, coverage and download.`;
+---
+<Base title={d.title} description={desc} crumbs={crumbs} jsonLd={[sourceDatasetLd(d, Astro.site, path(`/datasets/${d.id}/`))]}>
+  <PageMasthead slot="masthead" eyebrow={publisherName(d.publisher)} title={d.title} lede={d.sourceLine} crumbs={crumbs} textLang={lang === 'fil' ? 'en' : undefined} />
+  <Section id="facts">
+    <div class="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-6 max-lg:grid-cols-1">
+      <dl class="card m-0 grid grid-cols-[minmax(10rem,auto)_minmax(0,1fr)] gap-x-6 gap-y-3 p-5 text-[15px] max-sm:grid-cols-1">
+        {rows.filter(r => r[1]).map(([k, v, href]) => (
+          <>
+            <dt class="text-ink-3">{k}</dt>
+            <dd class:list={['m-0 min-w-0 break-words', k === 'SHA-256' && 'font-mono text-[12px]']}>{href ? <a href={href} rel="noopener noreferrer external" target="_blank">{v}</a> : v}</dd>
+          </>
+        ))}
+      </dl>
+      <div>
+        <h2 class="mt-0 font-display text-[20px] font-bold">{t('common.download')}</h2>
+        {lic.bulk && size ? <DownloadLinks items={[{ label: d.id, href: csv, format: 'csv', size }]} /> : <p class="text-[15px]">{lic.note}</p>}
+        <p class="text-[14px] text-ink-2">{lic.note}</p>
+        <h2 class="mt-8 font-display text-[20px] font-bold">{t('nav.indicators')}</h2>
+        <ul class="grid list-none gap-1 p-0 text-[15px]">
+          {inds.map(i => <li><a href={path(`/indicators/${i!.id}/`)}>{i!.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </Section>
+  {(d.notes || issues.length > 0 || skipped.length > 0) && (
+    <Section id="notes" tint title={lang === 'fil' ? 'Mga tala' : 'Notes'}>
+      {issues.map(q => <Notice tag={q.severity === 'warning' ? t('common.caveat') : lang === 'fil' ? 'Tala' : 'Note'} class="mb-4"><p>{q.message}</p></Notice>)}
+      {skipped.length > 0 && (
+        <details class="mb-6">
+          <summary class="cursor-pointer font-semibold">{lang === 'fil' ? 'Mga hilerang hindi isinama' : 'Rows left out'} ({skipped.length})</summary>
+          <ul class="mt-2 text-[14px]">{skipped.map(s => <li>“{s.label}”: {s.reason}</li>)}</ul>
+        </details>
+      )}
+      {d.notes && (
+        <div lang="en">
+          <h3 class="font-display text-[18px] font-bold">{lang === 'fil' ? 'Mga tala ng naglathala' : "Publisher's notes"}</h3>
+          <div class="max-w-[80ch] whitespace-pre-line text-[14px] text-ink-2">{d.notes}</div>
+        </div>
+      )}
+    </Section>
+  )}
+</Base>

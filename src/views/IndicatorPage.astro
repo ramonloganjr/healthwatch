@@ -1,0 +1,165 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import StatTile from '../components/ui/StatTile.astro';
+import Notice from '../components/ui/Notice.astro';
+import EstimateBadge from '../components/ui/EstimateBadge.astro';
+import DownloadLinks from '../components/ui/DownloadLinks.astro';
+import TrendChart from '../components/islands/TrendChart';
+import BarList from '../components/islands/BarList';
+import RegionMap from '../components/islands/RegionMap';
+import { getI18n } from '../i18n';
+import { TOPIC_LABEL, chartMeta, conditionBySlug, conditions, datasets, defaultBreakdown, ind, indicators, licenses, lite, observations, publisherName, site } from '../lib/site';
+import { countryBars, mapLayer, mapRegions, regionalBars, regionalPeriods, trendSeries } from '../lib/charts';
+import { indicatorLd } from '../lib/ld';
+import { fileSize } from '../lib/files';
+import { formatPeriod } from '../lib/format';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const i = ind(id);
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [
+  { label: t('nav.indicators'), href: '/indicators/' },
+  { label: i.short, href: `/indicators/${i.id}/` },
+];
+const cov = i.coverage!;
+const bd = defaultBreakdown(i);
+const lt = lite(i);
+const meta = chartMeta(i, lang);
+const ds = i.datasets.map(d => datasets.get(d)).filter(d => !!d);
+const parent = i.parent ? indicators.get(i.parent) : undefined;
+const children = site.indicators.filter(x => x.parent === i.id);
+
+// Which charts fit this indicator.
+const nationalPeriods = new Set(observations(i.id, { g: 'PH' }).filter(o => o.v !== null).map(o => o.p)).size;
+const small = i.breakdown && i.breakdown.values.length <= 6 && i.breakdown.dimension !== 'cause';
+const trend = nationalPeriods >= 2 ? (small ? trendSeries(i.id, lang, { breakdowns: i.breakdown!.values.map(v => v.id) }) : trendSeries(i.id, lang)) : null;
+const regional = !i.international && regionalPeriods(i.id, bd, 5).length > 0;
+const bars = regional ? regionalBars(i.id, lang, { period: regionalPeriods(i.id, bd, 5).at(-1)! }) : null;
+const intl = i.international ? countryBars(i.id, lang) : null;
+const intlTrend = i.international ? trendSeries(i.id, lang, { geos: ['PH', ...cov.geos.filter(g => g !== 'PH').slice(0, 4)], reference: false }) : null;
+
+// For breakdowns with many values (causes, groups): the latest national figure for each.
+const latestP = cov.latest!;
+const many = i.breakdown && !small ? observations(i.id, { g: 'PH', p: latestP }).filter(o => o.b && o.b !== i.breakdown!.total && o.v !== null) : [];
+const manyRows = many
+  .map(o => ({ id: o.b!, label: i.breakdown!.values.find(v => v.id === o.b)?.label ?? o.b!, v: o.v, s: o.s, ...(o.lo !== undefined ? { lo: o.lo, hi: o.hi } : {}), ...(o.f ? { f: o.f } : {}) }))
+  .sort((a, b) => (b.v ?? 0) - (a.v ?? 0))
+  .slice(0, 25);
+
+const rel = conditions.filter(c => c.related?.some(r => r.indicator === i.id) || i.conditions?.includes(c.slug));
+const issues = site.quality.issues.filter(q => q.indicator === i.id || (q.dataset && i.datasets.includes(q.dataset) && !q.indicator));
+const restricted = ds.some(d => !licenses[d!.license]?.bulk);
+const seriesHref = `/data/v1/series/${i.id}.json`;
+const downloads = [
+  { label: lang === 'fil' ? 'Buong serye' : 'Full series', href: seriesHref, format: 'json', ...(fileSize(seriesHref) ? { size: fileSize(seriesHref)! } : {}) },
+  ...ds.filter(d => licenses[d!.license]?.bulk).map(d => ({ label: d!.id, href: `/data/v1/datasets/${d!.id}.csv`, format: 'csv', ...(fileSize(`/data/v1/datasets/${d!.id}.csv`) ? { size: fileSize(`/data/v1/datasets/${d!.id}.csv`)! } : {}) })),
+];
+const apiExample = `/api/v1/statistics?indicator=${i.id}&geo=PH${bd ? `&breakdown=${bd}` : ''}`;
+const mcpExample = JSON.stringify({ name: 'get_historical_health_trends', arguments: { indicator: i.id, geo: 'PH', ...(bd ? { breakdown: bd } : {}) } }, null, 2);
+const geoCount = { regions: cov.geos.filter(g => /^\d{10}$/.test(g)).length, countries: cov.geos.filter(g => /^[A-Z]{3}$/.test(g)).length };
+const desc = `${i.description} ${i.unit}. ${cov.first === cov.latest ? formatPeriod(cov.first!, 'en') : `${formatPeriod(cov.first!, 'en')}–${formatPeriod(cov.latest!, 'en')}`}.`;
+---
+<Base title={`${i.label}: Philippines`} description={desc} crumbs={crumbs} jsonLd={[indicatorLd(i, Astro.site, path(`/indicators/${i.id}/`))]}>
+  <PageMasthead slot="masthead" eyebrow={TOPIC_LABEL[i.topic] ?? i.topic} title={i.label} lede={i.description} crumbs={crumbs} textLang={lang === 'fil' ? 'en' : undefined} />
+
+  <Section id="summary">
+    <div class="grid grid-cols-[minmax(0,20rem)_minmax(0,1fr)] gap-6 max-lg:grid-cols-1">
+      <StatTile id={i.id} b={bd} />
+      <dl class="card m-0 grid grid-cols-[minmax(9rem,auto)_minmax(0,1fr)] gap-x-6 gap-y-3 p-5 text-[15px] max-sm:grid-cols-1">
+        <dt class="text-ink-3">{t('common.unit')}</dt><dd class="m-0">{i.unit}</dd>
+        <dt class="text-ink-3">{lang === 'fil' ? 'Uri ng tantiya' : 'Kind of estimate'}</dt><dd class="m-0"><EstimateBadge type={i.estimateType} /></dd>
+        <dt class="text-ink-3">{t('common.coverage')}</dt>
+        <dd class="m-0">
+          {cov.first === cov.latest ? formatPeriod(cov.first!, lang) : `${formatPeriod(cov.first!, lang)} – ${formatPeriod(cov.latest!, lang)}`} · {cov.periods.length} {lang === 'fil' ? 'panahon' : cov.periods.length === 1 ? 'period' : 'periods'}
+          <span class="block text-[14px] text-ink-3">{[cov.geos.includes('PH') ? t('common.national') : '', geoCount.regions ? `${geoCount.regions} regions (${cov.regionsLatest} in the latest period)` : '', geoCount.countries ? `${geoCount.countries} countries` : ''].filter(Boolean).join(' · ')}</span>
+        </dd>
+        {i.breakdown && <><dt class="text-ink-3">{t('common.breakdown')}</dt><dd class="m-0">{i.breakdown.dimension} · {i.breakdown.values.length} {lang === 'fil' ? 'halaga' : 'values'}</dd></>}
+        {i.sdg && <><dt class="text-ink-3">SDG</dt><dd class="m-0">{lang === 'fil' ? 'Indikador' : 'Indicator'} {i.sdg}</dd></>}
+        {(i.icd10 || i.icd11) && <><dt class="text-ink-3">ICD</dt><dd class="m-0">{i.icd10 && `ICD-10 ${i.icd10}`}{i.icd10 && i.icd11 && ' · '}{i.icd11 && `ICD-11 ${i.icd11}`}</dd></>}
+        {i.formula && <><dt class="text-ink-3">{t('common.formula')}</dt><dd class="m-0">{i.formula} <a href={path('/methodology/#rates')} class="whitespace-nowrap">{t('common.method')} →</a></dd></>}
+        <dt class="text-ink-3">{t('common.sources')}</dt>
+        <dd class="m-0">
+          <ul class="m-0 grid list-none gap-1 p-0">
+            {ds.map(d => <li><a href={path(`/datasets/${d!.id}/`)}>{d!.title}</a> <span class="text-[13px] text-ink-3">· {publisherName(d!.originator)}</span></li>)}
+          </ul>
+        </dd>
+        {parent && <><dt class="text-ink-3">{lang === 'fil' ? 'Kabuuan' : 'Overall figure'}</dt><dd class="m-0"><a href={path(`/indicators/${parent.id}/`)}>{parent.label}</a></dd></>}
+        {children.length > 0 && <><dt class="text-ink-3">{lang === 'fil' ? 'Ayon sa pangkat' : 'By population group'}</dt><dd class="m-0">{children.map(c => <a href={path(`/indicators/${c.id}/`)} class="block">{c.label}</a>)}</dd></>}
+      </dl>
+    </div>
+    {i.caveat && <Notice tag={t('common.caveat')} class="mt-6"><p>{i.caveat}</p></Notice>}
+  </Section>
+
+  {(trend || intlTrend) && (
+    <Section id="trend" tint title={lang === 'fil' ? 'Sa paglipas ng panahon' : 'Over time'}>
+      <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+        {trend && <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={i.label} measure={i.unit} ind={lt} series={trend} meta={meta} allowIndex={trend.length > 1} movingAverage={trend.length === 1 && nationalPeriods >= 8 ? 3 : undefined} file={`healthwatch-${i.id}`} />}
+        {intlTrend && <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={`${i.label}: the Philippines and neighbours`} measure={i.unit} ind={lt} series={intlTrend} meta={meta} allowIndex file={`healthwatch-${i.id}-asean`} />}
+        {intl && intl.rows.length > 0 && <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${i.label}, ${intl.period}`} measure={i.unit} ind={lt} rows={intl.rows} highlight="PH" meta={chartMeta(i, lang, { period: intl.period })} />}
+      </div>
+    </Section>
+  )}
+
+  {regional && bars && (
+    <Section id="regions" title={t('common.regions')}>
+      <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-6 max-lg:grid-cols-1">
+        {i.mappable ? (
+          <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} title={i.label} regions={mapRegions(lang)} layers={[mapLayer(i.id, lang)]} />
+        ) : (
+          <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} mode="bubble" title={i.label} regions={mapRegions(lang)} layers={[mapLayer(i.id, lang)]} />
+        )}
+        <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${i.label}, ${formatPeriod(bars.period, lang)}`} measure={i.unit} ind={lt} rows={bars.rows} reference={bars.reference} meta={chartMeta(i, lang, { period: bars.period })} file={`healthwatch-${i.id}-regions-${bars.period}`} />
+      </div>
+    </Section>
+  )}
+
+  {manyRows.length > 0 && (
+    <Section id="breakdown" tint title={`${i.label} by ${i.breakdown!.dimension}, ${formatPeriod(latestP, lang)}`} lede={many.length > manyRows.length ? `The ${manyRows.length} highest of ${many.length} values. All values are in the downloads.` : undefined}>
+      <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${i.label}, ${t('common.philippines')}, ${formatPeriod(latestP, lang)}`} measure={i.unit} ind={lt} rows={manyRows} meta={chartMeta(i, lang, { period: latestP })} allowSort={false} />
+    </Section>
+  )}
+
+  <Section id="data" title={lang === 'fil' ? 'Datos at access' : 'Data and access'}>
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <div>
+        <h3 class="mt-0 font-display text-[18px] font-bold">{t('common.downloads')}</h3>
+        <DownloadLinks items={downloads} />
+        {restricted && <p class="mt-3 text-[14px] text-ink-2">{licenses.unverified?.note}</p>}
+        <p class="mt-4 text-[14px] text-ink-2">{lang === 'fil' ? 'O salain muna sa' : 'Or filter it first in the'} <a href={path(`/data/#explore`)}>{t('nav.data')}</a> · <a href={path(`/trends/?i=${i.id}`)}>{t('nav.trends')}</a>{regional && i.mappable && <> · <a href={path(`/explorer/?i=${i.id}`)}>{t('nav.explorer')}</a></>}</p>
+      </div>
+      <div>
+        <h3 class="mt-0 font-display text-[18px] font-bold">API</h3>
+        <pre tabindex="0" class="overflow-x-auto bg-paper-2 p-4 text-[13px]"><code>GET {apiExample}</code></pre>
+        <h3 class="font-display text-[18px] font-bold">MCP</h3>
+        <pre tabindex="0" class="overflow-x-auto bg-paper-2 p-4 text-[13px]"><code>{mcpExample}</code></pre>
+        <p class="text-[14px]"><a href={path('/developers/')}>{t('nav.developers')} →</a></p>
+      </div>
+    </div>
+  </Section>
+
+  {(issues.length > 0 || rel.length > 0) && (
+    <Section id="notes" tint>
+      <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+        {issues.length > 0 && (
+          <div>
+            <h3 class="mt-0 font-display text-[18px] font-bold">{lang === 'fil' ? 'Mga tala sa kalidad ng datos' : 'Data quality notes'}</h3>
+            <ul class="grid list-none gap-2 p-0">{issues.map(q => <li class="card p-4 text-[14px]">{q.message}</li>)}</ul>
+          </div>
+        )}
+        {rel.length > 0 && (
+          <div>
+            <h3 class="mt-0 font-display text-[18px] font-bold">{t('nav.conditions')}</h3>
+            <ul class="flex list-none flex-wrap gap-2 p-0">
+              {rel.map(c => <li><a href={path(`/conditions/${c.slug}/`)} class="inline-flex min-h-10 items-center border border-rule-strong px-4 text-[14px] font-medium no-underline hover:border-navy">{conditionBySlug.get(c.slug)?.name}</a></li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    </Section>
+  )}
+</Base>

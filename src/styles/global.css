@@ -1,0 +1,983 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/*
+  HealthWatch design tokens.
+
+  The identity follows CrimeWatch by BetterGov.PH (crimewatch.bettergov.ph),
+  which in turn uses the BETTERGOV.PH national design tokens: Republic Blue
+  #0B4FD9, the #274FD8 masthead band, navy ink, Figtree display type over
+  Inter text. HealthWatch adds:
+  - a square-edged component language: no rounded corners anywhere (cards,
+    controls, menus, dialogs, badges, chart marks). Structure comes from 1px
+    rules and alignment; shadows only lift layers that float over content;
+  - an adaptive dark theme, chosen (not inverted): its own surfaces, inks and
+    chart palettes, each validated for contrast and colour-vision separation;
+  - translucent "glass" only for the sticky navigation bar, with solid
+    fallbacks for reduced transparency, forced colours and browsers without
+    backdrop-filter; menus, dialogs and tooltips are solid surfaces;
+  - one motion system for charts (below): marks grow in once when a chart
+    first scrolls into view and move, rather than jump, when the data change.
+    Marks move by transform and opacity (composited); lines and areas morph
+    through the CSS d property; map fills cross-fade. Nothing moves under
+    prefers-reduced-motion, and the server render is the final state.
+
+  Type: Figtree for display (headings, headline figures), Inter for text and
+  interface, JetBrains Mono only for code and identifiers. Sizes come from one
+  scale (12, 13, 14, 15, 17, 18, 20, 24, 30 px and the fluid display sizes);
+  tests/design-system.test.ts rejects other sizes and any rounded corner.
+
+  Colours are CSS variables so the theme switches without re-rendering
+  charts; Tailwind utilities read them through @theme inline.
+  Fonts are self-hosted: no third-party font requests.
+*/
+
+:root {
+  color-scheme: light;
+  --hw-paper: #ffffff;
+  --hw-paper-2: #f4f7fc;
+  --hw-paper-3: #e6ecf5;
+  --hw-surface: #ffffff;
+  --hw-ink: #0c1b33;
+  --hw-ink-2: #2b3a55;
+  --hw-ink-3: #4a5670;
+  --hw-ink-4: #5e6a80;
+  --hw-rule: #dbe3ef;
+  --hw-rule-strong: #9fb2cc;
+  /* Borders that identify a control (inputs, checkboxes): 3:1 or more on every surface (WCAG 1.4.11). */
+  --hw-control: #7a889f;
+  --hw-navy: #0b4fd9;
+  --hw-navy-2: #0a44bd;
+  --hw-navy-ink: #08286e;
+  --hw-navy-tint: #e8efff;
+  --hw-masthead: #274fd8;
+  --hw-footer: #08286e;
+  --hw-accent: #e0002a;
+  --hw-good: #006939;
+  --hw-good-tint: #e5f4ec;
+  --hw-warn: #8a5a00;
+  --hw-warn-bg: #fff8e6;
+  --hw-warn-rule: #ffb900;
+  --hw-bad: #b42525;
+  --hw-bad-tint: #fdecec;
+
+  /* Glass: translucent white over content, with a hairline and soft depth. */
+  --hw-glass: rgb(255 255 255 / 0.72);
+  --hw-glass-rule: rgb(255 255 255 / 0.6);
+  --hw-glass-edge: rgb(12 27 51 / 0.08);
+  --hw-shadow: 0 1px 0 rgb(8 40 110 / 0.06), 0 10px 28px -6px rgb(8 40 110 / 0.16);
+  --hw-shadow-lg: 0 1px 0 rgb(8 40 110 / 0.08), 0 24px 48px -12px rgb(8 40 110 / 0.26);
+
+  /* Motion: one easing for things that settle into place. */
+  --hw-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --hw-dur: 460ms;
+
+  /* Charts — validated with the dataviz palette checks against #ffffff.
+     Categorical: fixed order, never cycled (slots 3–5 below 3:1, so charts
+     using them label marks or offer a table). Sequential: one hue,
+     light → dark. Diverging: blue = lower, orange = higher, gray midpoint. */
+  --hw-series-1: #0b4fd9;
+  --hw-series-2: #eb6834;
+  --hw-series-3: #1baf7a;
+  --hw-series-4: #eda100;
+  --hw-series-5: #e87ba4;
+  --hw-series-6: #008300;
+  --hw-series-7: #6250d6;
+  --hw-series-8: #e34948;
+  /* Text on a filled mark of each series (treemap tiles): the darker or lighter ink with 4.5:1 or more. */
+  --hw-series-ink-1: #ffffff;
+  --hw-series-ink-2: #0c1b33;
+  --hw-series-ink-3: #0c1b33;
+  --hw-series-ink-4: #0c1b33;
+  --hw-series-ink-5: #0c1b33;
+  --hw-series-ink-6: #ffffff;
+  --hw-series-ink-7: #ffffff;
+  --hw-muted-ink: #0c1b33;
+  --hw-seq-1: #93b1f1;
+  --hw-seq-2: #5e8dea;
+  --hw-seq-3: #2f68df;
+  --hw-seq-4: #0a44bd;
+  --hw-seq-5: #08286e;
+  /* Text on each sequential class. */
+  --hw-seq-ink-1: #0c1b33;
+  --hw-seq-ink-2: #0c1b33;
+  --hw-seq-ink-3: #ffffff;
+  --hw-seq-ink-4: #ffffff;
+  --hw-seq-ink-5: #ffffff;
+  --hw-div-low: #0b4fd9;
+  --hw-div-high: #eb6834;
+  --hw-div-mid: #c9d3e3;
+  --hw-chart-grid: #e6ecf5;
+  --hw-chart-axis: #9fb2cc;
+  --hw-chart-ref: #0c1b33;
+  --hw-chart-muted: #b9c6da;
+  --hw-nodata: #9fb2cc;
+}
+
+/* Dark theme: its own steps, not an inversion. Surfaces are deep navy; the
+   chart palettes are the dark-mode steps validated against #0f1729. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --hw-paper: #0b1220;
+  --hw-paper-2: #111b2e;
+  --hw-paper-3: #18253d;
+  --hw-surface: #0f1729;
+  --hw-ink: #eef3fb;
+  --hw-ink-2: #c8d2e4;
+  --hw-ink-3: #9eabc3;
+  --hw-ink-4: #8a97b0;
+  --hw-rule: #22314c;
+  --hw-rule-strong: #3b4d70;
+  --hw-control: #62759a;
+  --hw-navy: #7ea6f8;
+  --hw-navy-2: #a3c0fb;
+  --hw-navy-ink: #c9dafd;
+  --hw-navy-tint: #16264a;
+  --hw-masthead: #1f43c0;
+  --hw-footer: #070e1c;
+  --hw-good: #4cc38a;
+  --hw-good-tint: #0f2a20;
+  --hw-warn: #f3c25a;
+  --hw-warn-bg: #2a2008;
+  --hw-warn-rule: #c98c06;
+  --hw-bad: #f28b8b;
+  --hw-bad-tint: #2f1416;
+
+  --hw-glass: rgb(15 23 41 / 0.66);
+  --hw-glass-rule: rgb(255 255 255 / 0.08);
+  --hw-glass-edge: rgb(0 0 0 / 0.4);
+  --hw-shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 10px 28px -6px rgb(0 0 0 / 0.55);
+  --hw-shadow-lg: 0 1px 0 rgb(0 0 0 / 0.45), 0 24px 48px -12px rgb(0 0 0 / 0.7);
+
+  --hw-series-1: #5b8cf2;
+  --hw-series-2: #e5692f;
+  --hw-series-3: #1fae7d;
+  --hw-series-4: #c98c06;
+  --hw-series-5: #e0558f;
+  --hw-series-6: #2fa83a;
+  --hw-series-7: #9384f2;
+  --hw-series-8: #ee6464;
+  --hw-series-ink-1: #0c1b33;
+  --hw-series-ink-2: #0c1b33;
+  --hw-series-ink-3: #0c1b33;
+  --hw-series-ink-4: #0c1b33;
+  --hw-series-ink-5: #0c1b33;
+  --hw-series-ink-6: #0c1b33;
+  --hw-series-ink-7: #0c1b33;
+  --hw-muted-ink: #ffffff;
+  --hw-seq-1: #1d4fb8;
+  --hw-seq-2: #3a6fe0;
+  --hw-seq-3: #6b93ee;
+  --hw-seq-4: #a3bdf5;
+  --hw-seq-5: #d6e2fb;
+  --hw-seq-ink-1: #ffffff;
+  --hw-seq-ink-2: #ffffff;
+  --hw-seq-ink-3: #0c1b33;
+  --hw-seq-ink-4: #0c1b33;
+  --hw-seq-ink-5: #0c1b33;
+  --hw-div-low: #5b8cf2;
+  --hw-div-high: #e5692f;
+  --hw-div-mid: #3b4d70;
+  --hw-chart-grid: #1c2942;
+  --hw-chart-axis: #3b4d70;
+  --hw-chart-ref: #eef3fb;
+  --hw-chart-muted: #33425f;
+  --hw-nodata: #3b4d70;
+}
+
+@theme inline {
+  --font-display: 'Figtree Variable', 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+  --color-paper: var(--hw-paper);
+  --color-paper-2: var(--hw-paper-2);
+  --color-paper-3: var(--hw-paper-3);
+  --color-surface: var(--hw-surface);
+  --color-ink: var(--hw-ink);
+  --color-ink-2: var(--hw-ink-2);
+  --color-ink-3: var(--hw-ink-3);
+  --color-ink-4: var(--hw-ink-4);
+  --color-rule: var(--hw-rule);
+  --color-rule-strong: var(--hw-rule-strong);
+  --color-control: var(--hw-control);
+  --color-navy: var(--hw-navy);
+  --color-navy-2: var(--hw-navy-2);
+  --color-navy-ink: var(--hw-navy-ink);
+  --color-navy-tint: var(--hw-navy-tint);
+  --color-masthead: var(--hw-masthead);
+  --color-footer: var(--hw-footer);
+  --color-accent: var(--hw-accent);
+  --color-good: var(--hw-good);
+  --color-good-tint: var(--hw-good-tint);
+  --color-warn: var(--hw-warn);
+  --color-warn-bg: var(--hw-warn-bg);
+  --color-warn-rule: var(--hw-warn-rule);
+  --color-bad: var(--hw-bad);
+  --color-bad-tint: var(--hw-bad-tint);
+  --color-series-1: var(--hw-series-1);
+  --color-series-2: var(--hw-series-2);
+  --color-series-3: var(--hw-series-3);
+  --color-series-4: var(--hw-series-4);
+  --color-seq-1: var(--hw-seq-1);
+  --color-seq-3: var(--hw-seq-3);
+  --color-seq-5: var(--hw-seq-5);
+}
+
+@theme {
+  --container-page: 92rem;
+  /* Reading measure for running text (≈ 75 characters a line). */
+  --container-measure: 72ch;
+  /* Square-edged everywhere: every radius token is zero, so a stray
+     rounded-* utility still renders square. */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--hw-rule);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--hw-paper);
+    color: var(--hw-ink-2);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--hw-ink);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--hw-navy);
+    text-underline-offset: 2px;
+  }
+
+  a:hover {
+    color: var(--hw-navy-2);
+  }
+
+  /* Links inside running text are underlined, not told apart by colour alone (WCAG 1.4.1). */
+  :where(p, dd, td, figcaption, blockquote, small) a:not(.inline-flex) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  /* Charts scale down to their container before they hydrate and measure it. */
+  svg.hw-chart-svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Visible focus for every interactive element (WCAG 2.2 SC 2.4.7, 2.4.11). */
+  :focus-visible {
+    outline: 2px solid var(--hw-navy);
+    outline-offset: 2px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Form controls: one square field style for every input, select and
+     textarea. Sizes come from utilities (h-10 by default in components). */
+  :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), select, textarea) {
+    appearance: none;
+    border-radius: 0;
+    border: 1px solid var(--hw-control);
+    background-color: var(--hw-surface);
+    color: var(--hw-ink);
+    font: inherit;
+    transition: border-color 120ms ease;
+  }
+  :where(input:not([type='checkbox'], [type='radio']), select, textarea):hover {
+    border-color: var(--hw-navy);
+  }
+  :where(input, textarea)::placeholder {
+    color: var(--hw-ink-4);
+    opacity: 1;
+  }
+  :where(input[type='search'])::-webkit-search-decoration {
+    appearance: none;
+  }
+  /* Native selects keep their keyboard and screen-reader behaviour; only the
+     box is redrawn, with a chevron in the ink colour of each theme. */
+  :where(select) {
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%232b3a55' stroke-width='2.5' stroke-linecap='square'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 12px;
+  }
+  :root[data-theme='dark'] :where(select) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c8d2e4' stroke-width='2.5' stroke-linecap='square'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  }
+  :where(select) option,
+  :where(select) optgroup {
+    background: var(--hw-surface);
+    color: var(--hw-ink);
+  }
+  /* Square checkboxes. */
+  :where(input[type='checkbox']) {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    border: 1.5px solid var(--hw-control);
+    border-radius: 0;
+    background: var(--hw-surface) center / 0.8rem no-repeat;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  :where(input[type='checkbox']):hover {
+    border-color: var(--hw-navy);
+  }
+  :where(input[type='checkbox']):checked {
+    border-color: var(--hw-navy);
+    background-color: var(--hw-navy);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='square'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  }
+  :root[data-theme='dark'] :where(input[type='checkbox']):checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1220' stroke-width='3.5' stroke-linecap='square'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  }
+  :where(input[type='checkbox']):disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  @media (forced-colors: active) {
+    :where(input[type='checkbox']) {
+      appearance: auto;
+    }
+  }
+
+  ::selection {
+    background: var(--hw-navy-tint);
+    color: var(--hw-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Cross-document page transitions (progressive: browsers without support
+   navigate normally; reduced motion turns them off). */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@layer components {
+  /* ------------------------------------------------------------- glass */
+  /* The sticky navigation bar: translucent over the page it scrolls above. */
+  .glass {
+    background: var(--hw-glass);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--hw-rule);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--hw-surface);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--hw-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  /* Menus and dialogs: solid reading surfaces that float, so they carry the
+     strong rule and the large shadow. Solid on purpose: a menu inside the
+     translucent bar cannot blur the page (a nested backdrop sees only the
+     bar), and text must never sit over other text. */
+  .hw-popover {
+    background: var(--hw-surface);
+    border: 1px solid var(--hw-rule-strong);
+    box-shadow: var(--hw-shadow-lg);
+  }
+  @media (forced-colors: active) {
+    .glass,
+    .hw-popover {
+      background: Canvas;
+      backdrop-filter: none;
+      border: 1px solid CanvasText;
+    }
+  }
+
+  /* Solid panel for reading surfaces, charts and tables: square, 1px rule. */
+  .card {
+    background: var(--hw-surface);
+    border: 1px solid var(--hw-rule);
+  }
+  /* A card that is a link: the frame turns blue (2px, drawn inside so
+     nothing shifts) and the title follows. No lift, no shadow. */
+  .card-hover {
+    transition:
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      background-color 140ms ease;
+  }
+  .card-hover:hover {
+    border-color: var(--hw-navy);
+    box-shadow: inset 0 0 0 1px var(--hw-navy);
+  }
+  .card-hover:active {
+    background-color: var(--hw-paper-2);
+  }
+
+  /* Small labels: what a figure, control or group is. Sentence case, Inter. */
+  .hw-label,
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    color: var(--hw-ink-3);
+  }
+  .eyebrow {
+    color: var(--hw-navy);
+  }
+
+  /* Badges: the kind of estimate, flags, formats. Square, outlined. */
+  .hw-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 0 7px;
+    border: 1px solid var(--hw-rule-strong);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    color: var(--hw-ink-2);
+    white-space: nowrap;
+  }
+
+  /* Buttons and button-like links. Two heights: 40px (default) and 32px
+     (compact, inside charts and toolbars). */
+  .hw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--hw-control);
+    background: transparent;
+    color: var(--hw-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+  }
+  .hw-btn:hover {
+    border-color: var(--hw-navy);
+    color: var(--hw-navy);
+  }
+  .hw-btn:active {
+    background-color: var(--hw-navy-tint);
+  }
+  .hw-btn:disabled,
+  .hw-btn[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .hw-btn-primary {
+    border-color: var(--hw-navy);
+    background: var(--hw-navy);
+    color: var(--hw-paper);
+  }
+  .hw-btn-primary:hover {
+    border-color: var(--hw-navy-2);
+    background: var(--hw-navy-2);
+    color: var(--hw-paper);
+  }
+  .hw-btn-primary:active {
+    background: var(--hw-navy-ink);
+  }
+  .hw-btn-secondary {
+    border-color: var(--hw-navy);
+    color: var(--hw-navy);
+  }
+  .hw-btn-secondary:hover {
+    background: var(--hw-navy-tint);
+  }
+  .hw-btn-sm {
+    min-height: 2rem;
+    padding: 0 0.75rem;
+    gap: 0.375rem;
+    font-size: 13px;
+    font-weight: 500;
+    border-color: var(--hw-rule-strong);
+    color: var(--hw-ink-2);
+  }
+  /* On the masthead band. */
+  .on-dark .hw-btn {
+    border-color: rgb(255 255 255 / 0.7);
+    color: #fff;
+  }
+  .on-dark .hw-btn:hover {
+    border-color: #fff;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+  }
+  .on-dark .hw-btn-primary {
+    border-color: #fff;
+    background: #fff;
+    color: var(--hw-navy-ink);
+  }
+  :root[data-theme='dark'] .on-dark .hw-btn-primary {
+    color: #08286e;
+  }
+  .on-dark .hw-btn-primary:hover {
+    background: #e8efff;
+    color: #08286e;
+  }
+
+  /* Filter bar above an explorer's charts: a solid panel, one row of controls. */
+  .hw-toolbar {
+    background: var(--hw-paper-2);
+    border: 1px solid var(--hw-rule);
+    border-top: 2px solid var(--hw-ink);
+  }
+
+  /* Segmented control (one choice of a few): square segments in one frame. */
+  .hw-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--hw-rule-strong);
+    background: var(--hw-surface);
+  }
+  .hw-seg > label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0 0.875rem;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--hw-ink-2);
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+  .hw-seg > label + label {
+    box-shadow: inset 1px 0 0 var(--hw-rule);
+  }
+  .hw-seg > label:hover {
+    color: var(--hw-navy);
+    background: var(--hw-navy-tint);
+  }
+  .hw-seg > label:has(:checked) {
+    background: var(--hw-navy);
+    color: var(--hw-paper);
+    box-shadow: none;
+  }
+  .hw-seg > label:has(:focus-visible) {
+    outline: 2px solid var(--hw-navy);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+  @media (forced-colors: active) {
+    .hw-seg > label:has(:checked) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  /* Long-form reading text (methodology, about…). */
+  .prose-hw {
+    font-size: 17px;
+    line-height: 1.75;
+    color: var(--hw-ink-2);
+  }
+  .prose-hw > :is(p, ul, ol, dl, h2, h3, h4, blockquote) {
+    max-width: var(--container-measure);
+  }
+  .prose-hw > * + * {
+    margin-top: 1.1em;
+  }
+  .prose-hw > :first-child {
+    margin-top: 0;
+  }
+  .prose-hw h2 {
+    margin-top: 2.2em;
+    font-size: 24px;
+    font-weight: 650;
+  }
+  .prose-hw h3 {
+    margin-top: 1.8em;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .prose-hw ul {
+    list-style: disc;
+    padding-left: 1.3em;
+  }
+  .prose-hw ol {
+    list-style: decimal;
+    padding-left: 1.3em;
+  }
+  .prose-hw li + li {
+    margin-top: 0.4em;
+  }
+  .prose-hw a {
+    text-decoration: underline;
+  }
+  .prose-hw strong {
+    color: var(--hw-ink);
+    font-weight: 600;
+  }
+  .prose-hw code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--hw-paper-2);
+    padding: 0.1em 0.35em;
+  }
+  .prose-hw pre {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    background: var(--hw-paper-2);
+    border: 1px solid var(--hw-rule);
+    padding: 1em 1.2em;
+    overflow-x: auto;
+  }
+  .prose-hw pre code {
+    background: none;
+    padding: 0;
+  }
+  .prose-hw blockquote {
+    border-left: 3px solid var(--hw-navy);
+    padding-left: 1em;
+    color: var(--hw-ink);
+  }
+  .prose-hw table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .prose-hw th,
+  .prose-hw td {
+    border-bottom: 1px solid var(--hw-rule);
+    padding: 0.5em 0.75em 0.5em 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-hw th {
+    color: var(--hw-ink);
+    font-weight: 600;
+  }
+
+  /* Data tables. */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .data-table th {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--hw-ink-2);
+    text-align: left;
+    padding: 0.55rem 1rem 0.55rem 0;
+    border-bottom: 1px solid var(--hw-ink);
+    white-space: nowrap;
+  }
+  .data-table tbody tr:hover > * {
+    background: var(--hw-paper-2);
+  }
+  .data-table td {
+    padding: 0.4rem 1rem 0.4rem 0;
+    border-bottom: 1px solid var(--hw-rule);
+    color: var(--hw-ink);
+    vertical-align: top;
+  }
+  .data-table tbody th {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--hw-ink-2);
+    border-bottom: 1px solid var(--hw-rule);
+    white-space: normal;
+  }
+  .data-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Menus and popovers open with a short drop (answers a click; nothing
+     else on a page moves by itself). */
+  .hw-rise {
+    animation: hw-rise 160ms var(--hw-ease) both;
+  }
+  @keyframes hw-rise {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Skeleton placeholder while a browser-drawn view loads. */
+  .skeleton {
+    background: linear-gradient(90deg, var(--hw-paper-2) 0%, var(--hw-paper-3) 50%, var(--hw-paper-2) 100%);
+    background-size: 200% 100%;
+    animation: hw-shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes hw-shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  /* ------------------------------------------------------- chart motion
+     Mark geometry is set with CSS variables and drawn with transforms, so a
+     change of data animates on transform (no layout, no re-measure):
+       .hw-bar-x  rect 0..1 wide:  translateX(--b) scaleX(--w)  (w signed px)
+       .hw-bar-y  rect 0..1 tall:  translateY(--b) scaleY(--h)  (h signed px)
+       .hw-dot    centred symbol:  translate(--x, --y) scale(--k)
+       .hw-row    a row of marks:  translateY(--y)
+       .hw-move   any group:       translate(--x, --y)
+     The server render already has every mark in place, so charts read
+     correctly before and without JavaScript. ChartFrame sets data-reveal on
+     the figure: "armed" (off-screen at load: marks collapsed to their
+     baseline), "in" (scrolled into view: marks grow once, lines draw) and
+     "live" (afterwards: data changes ease into place). Nothing is armed under
+     prefers-reduced-motion, in print, or when the chart is already visible. */
+  .hw-bar-x {
+    transform: translateX(var(--b)) scaleX(var(--w));
+  }
+  .hw-bar-y {
+    transform: translateY(var(--b)) scaleY(var(--h));
+  }
+  .hw-dot {
+    transform: translate(var(--x), var(--y)) scale(var(--k, 1));
+  }
+  .hw-row {
+    transform: translateY(var(--y));
+  }
+  /* A mark moved as a whole (reference lines, labels that follow a value). */
+  .hw-move {
+    transform: translate(var(--x, 0px), var(--y, 0px));
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-reveal='armed'] .hw-bar-x {
+      transform: translateX(var(--b0, var(--b))) scaleX(0);
+    }
+    [data-reveal='armed'] .hw-bar-y {
+      transform: translateY(var(--b0, var(--b))) scaleY(0);
+    }
+    [data-reveal='armed'] .hw-dot {
+      transform: translate(var(--x), var(--y)) scale(0);
+    }
+    [data-reveal='armed'] :is(.hw-fade, .hw-fill, .hw-line, .hw-area, .hw-move) {
+      opacity: 0;
+    }
+    [data-reveal='in'] :is(.hw-bar-x, .hw-bar-y, .hw-dot) {
+      transition: transform 720ms var(--hw-ease) calc(min(var(--i, 0), 30) * 16ms);
+    }
+    [data-reveal='in'] :is(.hw-fade, .hw-fill, .hw-area, .hw-move) {
+      transition: opacity 520ms ease calc(min(var(--i, 0), 30) * 12ms);
+    }
+    [data-reveal='in'] .hw-line {
+      transition: opacity 240ms ease;
+    }
+    [data-reveal='in'] .hw-line.hw-draw {
+      stroke-dasharray: 1;
+      animation: hw-draw 1100ms var(--hw-ease) both;
+    }
+    [data-reveal='live'] :is(.hw-bar-x, .hw-bar-y, .hw-dot, .hw-row, .hw-move) {
+      transition: transform var(--hw-dur) var(--hw-ease);
+    }
+    [data-reveal='live'] .hw-fill {
+      transition:
+        fill 320ms ease,
+        opacity 160ms ease;
+    }
+    [data-reveal='live'] .hw-fade {
+      transition: opacity 160ms ease;
+    }
+    [data-reveal='live'] :is(.hw-line, .hw-area) {
+      transition:
+        d var(--hw-dur) var(--hw-ease),
+        opacity 160ms ease;
+    }
+  }
+  @keyframes hw-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Chart tooltip: placed with a transform (no layout), fades in on hover. */
+  .hw-tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 20;
+    width: 248px;
+    padding: 10px 12px;
+    pointer-events: none;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--hw-ink);
+    background: var(--hw-surface);
+    border: 1px solid var(--hw-rule-strong);
+    border-top: 2px solid var(--hw-ink);
+    box-shadow: var(--hw-shadow);
+    will-change: transform;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hw-tip {
+      animation: hw-tip 120ms ease-out;
+      transition: transform 90ms ease-out;
+    }
+  }
+  @keyframes hw-tip {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Hatched fill for "no data": never a colour that could be read as a low value. */
+  .no-data-swatch {
+    background-color: var(--hw-surface);
+    background-image: repeating-linear-gradient(45deg, var(--hw-nodata) 0 1.5px, transparent 1.5px 6px);
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Theme-specific artwork (logos): the official light and dark variants. */
+  :root:not([data-theme='dark']) .only-dark,
+  :root[data-theme='dark'] .only-light {
+    display: none !important;
+  }
+}
+
+@media print {
+  .no-print,
+  header[role='banner'] nav,
+  footer[role='contentinfo'] {
+    display: none !important;
+  }
+  body {
+    font-size: 11pt;
+    background: #fff;
+    color: #000;
+  }
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 9pt;
+    color: #444;
+  }
+  section {
+    break-inside: avoid;
+  }
+}
+
+/* Disclaimer gate (DisclaimerGate.astro). Nothing but the gate is shown until
+   <html data-gate="granted">, which the <head> script sets before first paint
+   only for a stored acknowledgment of the current disclaimer. Fails closed:
+   no attribute (no JavaScript, a script error) or "pending" keeps every
+   page's header, content and footer hidden. */
+html:not([data-gate='granted']) body > :not(.hw-gate-keep) {
+  display: none !important;
+}
+html[data-gate='pending'] body {
+  overflow: hidden;
+}
+@media print {
+  html:not([data-gate='granted']) body > * {
+    display: none !important;
+  }
+}

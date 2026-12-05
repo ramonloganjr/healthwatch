@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import StatTile from '../components/ui/StatTile.astro';
+import CardLink from '../components/ui/CardLink.astro';
+import Notice from '../components/ui/Notice.astro';
+import TrendChart from '../components/islands/TrendChart';
+import BarList from '../components/islands/BarList';
+import RegionMap from '../components/islands/RegionMap';
+import Heatmap from '../components/islands/Heatmap';
+import { getI18n } from '../i18n';
+import { chartMeta, conditions, ind, lite, observations, regions } from '../lib/site';
+import { causeLabel, countryBars, mapLayer, mapRegions, trendSeries } from '../lib/charts';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.ncd'), href: '/non-communicable-diseases/' }];
+
+const n3070 = ind('ncd_mortality_30_70');
+const ncdCauses = ['1-067', '1-069', '1-066', '1-026', '1-052', '1-076', '1-080'];
+const asdr = ind('age_standardized_death_rate');
+const asdrMap = new Map(observations('age_standardized_death_rate', { p: '2024' }).map(o => [`${o.g}|${o.b}`, o.v]));
+const heat = {
+  rows: ncdCauses.map(c => ({ id: c, label: causeLabel('age_standardized_death_rate', c) })),
+  cols: [{ id: 'PH', label: 'PH' }, ...regions.map(r => ({ id: r.psgc, label: r.short }))],
+};
+const heatValues = heat.rows.map(r => heat.cols.map(c => asdrMap.get(`${c.id}|${r.id}`) ?? null));
+const ncdLayers = ncdCauses.map(c => mapLayer('age_standardized_death_rate', lang, { b: c, label: causeLabel('age_standardized_death_rate', c) }));
+
+const ob = ind('who_obesity_adults');
+const ht = ind('who_hypertension_adults');
+const tob = ind('tobacco_use_15plus');
+const intl = ind('intl_ncd_mortality_probability');
+const intlc = countryBars('intl_ncd_mortality_probability', lang);
+const ncdConditions = conditions.filter(c => c.category === 'ncd');
+---
+<Base title={t('page.ncd.title')} description={t('page.ncd.lede')} crumbs={crumbs} pageType="MedicalWebPage">
+  <PageMasthead slot="masthead" title={t('page.ncd.title')} lede={t('page.ncd.lede')} crumbs={crumbs} />
+
+  <Section id="headline">
+    <div class="grid grid-cols-4 gap-4 max-xl:grid-cols-2 max-sm:grid-cols-1">
+      <StatTile id="age_standardized_death_rate" b="1-067" label="Ischaemic heart disease, age-standardised death rate" />
+      <StatTile id="age_standardized_death_rate" b="1-069" label="Stroke, age-standardised death rate" />
+      <StatTile id="age_standardized_death_rate" b="1-026" label="Neoplasms, age-standardised death rate" />
+      <StatTile id="age_standardized_death_rate" b="1-052" label="Diabetes, age-standardised death rate" />
+    </div>
+  </Section>
+
+  <Section id="regions" tint title="NCD death rates by region, 2024" lede={`${asdr.description} Five major non-communicable causes, by region.`}>
+    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-6 max-lg:grid-cols-1">
+      <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} title="Age-standardised death rate by cause, 2024" regions={mapRegions(lang)} layers={ncdLayers} />
+      <Heatmap client:visible={{ rootMargin: '600px' }} lang={lang} title="Age-standardised death rate, NCD causes × region, 2024" measure={asdr.unit} ind={lite(asdr)} rows={heat.rows} cols={heat.cols} values={heatValues} meta={chartMeta(asdr, lang, { period: '2024' })} rowHeader={t('chart.select.cause')} notes={asdr.caveat} />
+    </div>
+  </Section>
+
+  <Section id="premature" title="Premature deaths from NCDs" lede={n3070.description}>
+    <Notice tag={t('common.caveat')} class="mb-6"><p>{n3070.caveat}</p></Notice>
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={n3070.label} measure={n3070.unit} ind={lite(n3070)} series={trendSeries('ncd_mortality_30_70', lang, { breakdowns: ['cardiovascular-disease-both', 'cancer-both', 'diabetes-both', 'chronic-respiratory-disease-both'] })} meta={chartMeta(n3070, lang)} />
+      <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} title={`${n3070.short} by region`} regions={mapRegions(lang)} layers={[mapLayer('ncd_mortality_30_70', lang, { b: 'all-both', label: n3070.label })]} />
+      <BarList client:visible={{ rootMargin: '600px' }} lang={lang} title={`${intl.label}, ${intlc.period}`} measure={intl.unit} ind={lite(intl)} rows={intlc.rows} highlight="PH" meta={chartMeta(intl, lang, { period: intlc.period })} notes={intl.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={intl.label} measure={intl.unit} ind={lite(intl)} series={trendSeries('intl_ncd_mortality_probability', lang, { geos: ['PH', 'IDN', 'VNM', 'THA', 'MYS'] })} meta={chartMeta(intl, lang)} />
+    </div>
+  </Section>
+
+  <Section id="risk" tint title="Risk factors" lede="WHO model-based prevalence estimates and national survey figures. Model-based estimates are built for international comparison and can differ from national surveys.">
+    <div class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={tob.label} measure={tob.unit} ind={lite(tob)} series={trendSeries('tobacco_use_15plus', lang, { breakdowns: ['male', 'female', 'both'] })} meta={chartMeta(tob, lang)} notes={tob.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={ob.label} measure={ob.unit} ind={lite(ob)} series={trendSeries('who_obesity_adults', lang, { breakdowns: ['female', 'male'] })} meta={chartMeta(ob, lang)} notes={ob.caveat} />
+      <TrendChart client:visible={{ rootMargin: '600px' }} lang={lang} title={ht.label} measure={ht.unit} ind={lite(ht)} series={trendSeries('who_hypertension_adults', lang, { breakdowns: ['female', 'male'] })} meta={chartMeta(ht, lang)} notes={ht.caveat} />
+      <RegionMap client:visible={{ rootMargin: '600px' }} lang={lang} title="Tobacco use by region" regions={mapRegions(lang)} layers={[mapLayer('tobacco_use_by_age', lang, { b: 'adults' }), mapLayer('tobacco_use_by_age', lang, { b: 'adolescents' })]} />
+    </div>
+  </Section>
+
+  <Section id="conditions" title={t('nav.conditions')}>
+    <div class="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+      {ncdConditions.map(c => <CardLink href={path(`/conditions/${c.slug}/`)} title={c.name} body={c.summary} meta={c.icd10 ? `ICD-10 ${c.icd10}` : undefined} />)}
+    </div>
+  </Section>
+</Base>

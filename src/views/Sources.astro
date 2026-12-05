@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/layout/PageMasthead.astro';
+import Section from '../components/ui/Section.astro';
+import { getI18n } from '../i18n';
+import { organisations, site } from '../lib/site';
+import { EXTERNAL_LINK } from '../lib/links';
+
+const { lang, t, path } = getI18n(Astro.currentLocale);
+const crumbs = [{ label: t('nav.sources'), href: '/sources/' }];
+const STATUS: Record<string, { label: string; body: string }> = {
+  ingested: { label: 'In use', body: 'Published data from these organisations are on HealthWatch now.' },
+  planned: { label: 'Planned', body: 'Their published data are suitable and are being prepared.' },
+  evaluated: { label: 'Evaluated', body: 'Assessed; not added yet because the data are not open, not machine-readable, or not licensed for reuse.' },
+  reference: { label: 'Reference', body: 'Used to check definitions or methods, or linked for context; their data are not reproduced.' },
+};
+const TYPE: Record<string, string> = {
+  'national-government': 'Philippine government',
+  international: 'International organisation',
+  academic: 'Academic or research',
+  'civil-society': 'Civil society',
+  'open-data': 'Open-data platform',
+};
+const count = (id: string) => site.datasets.filter(d => d.publisher === id || d.originator === id).length;
+const groups = Object.keys(STATUS).map(s => ({ id: s, ...STATUS[s]!, items: organisations.filter(o => o.status === s) })).filter(g => g.items.length);
+---
+<Base title={t('page.sources.title')} description={t('page.sources.lede')} crumbs={crumbs}>
+  <PageMasthead slot="masthead" title={t('page.sources.title')} lede={t('page.sources.lede')} crumbs={crumbs} />
+  <Section>
+    <p class="mt-0 max-w-[80ch] text-[17px] text-ink-2">HealthWatch is independent and is not an official government source. It reproduces figures that public agencies and international organisations have already published, and links each figure to its source table. When HealthWatch and a source differ, the source is authoritative: please <a href={path('/report-issue/')}>report it</a>.</p>
+  </Section>
+  {groups.map((g, n) => (
+    <Section id={g.id} tint={n % 2 === 0} title={`${g.label} (${g.items.length})`} lede={g.body}>
+      <ul class="grid list-none grid-cols-2 gap-4 p-0 max-lg:grid-cols-1">
+        {g.items.map(o => (
+          <li class="card flex flex-col p-5">
+            <p class="hw-label m-0 text-ink-3">{TYPE[o.type] ?? o.type}</p>
+            <h3 class="mb-0 mt-1 font-display text-[18px] font-bold">
+              <a href={o.url} {...EXTERNAL_LINK}>{o.name}{o.acronym && ` (${o.acronym})`}</a>
+            </h3>
+            <p class="mb-0 mt-2 text-[15px]">{o.offers}</p>
+            <p class="mb-0 mt-2 text-[14px] text-ink-2"><strong class="font-semibold">{lang === 'fil' ? 'Paano kinukuha' : 'Access'}:</strong> {o.access}</p>
+            {count(o.id) > 0 && <p class="mb-0 mt-auto pt-3 text-[14px]"><a href={path(`/datasets/#${o.id}`)}>{count(o.id)} {count(o.id) === 1 ? 'dataset' : 'datasets'} →</a></p>}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  ))}
+  <Section id="add" title="Suggest a source">
+    <p class="mt-0 max-w-[80ch] text-[17px] text-ink-2">Know of an official, openly licensed dataset that should be here? Suggest it on the <a href={path('/contribute/')}>contribute</a> page. HealthWatch adds a source only if it is published by its owner, can be downloaded in a machine-readable form, and allows reuse.</p>
+  </Section>
+</Base>

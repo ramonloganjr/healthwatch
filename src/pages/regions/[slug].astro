@@ -1,0 +1,8 @@
+---
+import View from '../../views/RegionProfile.astro';
+import { regions } from '../../lib/site';
+export function getStaticPaths() {
+  return regions.map(r => ({ params: { slug: r.slug } }));
+}
+---
+<View slug={Astro.params.slug!} />
