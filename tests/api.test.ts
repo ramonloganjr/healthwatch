@@ -13,7 +13,12 @@ let ip = 0;
 // A fresh client address per request keeps the rate limiter out of the way.
 const get = (path: string, headers: Record<string, string> = {}, method = 'GET') => {
   const u = new URL(path, 'https://healthwatch.test');
-  if (u.pathname.startsWith(API_BASE)) u.searchParams.set(PATH_PARAM, u.pathname.slice(API_BASE.length) || '/');
+  // As Vercel's rewrite delivers it: the sub-path in __path, and again in "path".
+  if (u.pathname.startsWith(API_BASE)) {
+    const sub = u.pathname.slice(API_BASE.length) || '/';
+    u.searchParams.set(PATH_PARAM, sub);
+    if (sub.replace(/^\/+/, '')) u.searchParams.set('path', sub.replace(/^\/+/, ''));
+  }
   return handleApi(new Request(u, { method, headers: { 'x-forwarded-for': `10.0.${Math.floor(ip / 250)}.${ip++ % 250}`, ...headers } }), store);
 };
 

@@ -13,6 +13,12 @@ import { ApiError, envelope, toCsv, type Result, type Store } from './query.js';
 
 /** Query parameter added by the rewrite in vercel.json to carry the sub-path. */
 export const PATH_PARAM = '__path';
+/**
+ * Vercel's rewrite (/api/v1/:path* → /api/v1?__path=:path*) also passes the captured
+ * segments as a "path" query parameter. No endpoint takes one, so it is dropped from
+ * rewritten requests instead of being rejected as unknown.
+ */
+const VERCEL_ROUTE_PARAM = 'path';
 
 const CORS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -141,6 +147,7 @@ function validate(e: EndpointSpec, q: URLSearchParams) {
 // --------------------------------------------------------------- REST API
 export async function handleApi(req: Request, store: Store): Promise<Response> {
   const url = new URL(req.url);
+  if (url.searchParams.has(PATH_PARAM)) url.searchParams.delete(VERCEL_ROUTE_PARAM);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...CORS, ...SECURITY } });
   if (req.method !== 'GET' && req.method !== 'HEAD') return errorResponse(new ApiError(405, 'method_not_allowed', 'The API is read-only: use GET.'), { Allow: 'GET, HEAD, OPTIONS' });
 
