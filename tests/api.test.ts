@@ -23,6 +23,15 @@ const get = (path: string, headers: Record<string, string> = {}, method = 'GET')
 };
 
 describe('routing', () => {
+  it('accepts requests as Vercel delivers them: the original path plus a "path" parameter', async () => {
+    for (const p of ['/api/v1/metadata?path=metadata', '/api/v1/funding/hfep?path=funding%2Fhfep', '/api/v1/funding/hfep?path=funding&path=hfep', '/api/v1/statistics?indicator=crude_death_rate&geo=PH&path=statistics']) {
+      const res = await handleApi(new Request(new URL(p, 'https://healthwatch.test')), store);
+      expect(res.status, p).toBe(200);
+    }
+    // A "path" that is not the request's own sub-path is still an unknown parameter.
+    expect((await handleApi(new Request('https://healthwatch.test/api/v1/metadata?path=regions'), store)).status).toBe(400);
+  });
+
   it('matches every documented path', () => {
     for (const e of ENDPOINTS) {
       const path = e.path.replace(/\{(\w+)\}/g, (_, n: string) => String(e.params.find(p => p.name === n)?.example ?? 'x'));

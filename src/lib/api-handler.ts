@@ -14,11 +14,21 @@ import { ApiError, envelope, toCsv, type Result, type Store } from './query.js';
 /** Query parameter added by the rewrite in vercel.json to carry the sub-path. */
 export const PATH_PARAM = '__path';
 /**
- * Vercel's rewrite (/api/v1/:path* → /api/v1?__path=:path*) also passes the captured
- * segments as a "path" query parameter. No endpoint takes one, so it is dropped from
- * rewritten requests instead of being rejected as unknown.
+ * Vercel's rewrite (/api/v1/:path* → /api/v1?__path=:path*) passes the captured
+ * segments as a "path" query parameter, and the function may see the original URL
+ * with only that parameter. No endpoint takes "path", so a value that repeats the
+ * request's own sub-path is dropped instead of being rejected as unknown.
  */
 const VERCEL_ROUTE_PARAM = 'path';
+const trimSlashes = (s: string) => s.replace(/^\/+|\/+$/g, '');
+
+function dropRouteParam(url: URL) {
+  const values = url.searchParams.getAll(VERCEL_ROUTE_PARAM);
+  if (!values.length) return;
+  const sub = trimSlashes(url.searchParams.get(PATH_PARAM) ?? (url.pathname.startsWith(API_BASE) ? url.pathname.slice(API_BASE.length) : url.pathname));
+  const captured = trimSlashes(values.join('/'));
+  if (url.searchParams.has(PATH_PARAM) || captured === sub || captured === decodeURIComponent(sub)) url.searchParams.delete(VERCEL_ROUTE_PARAM);
+}
 
 const CORS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -147,7 +157,7 @@ function validate(e: EndpointSpec, q: URLSearchParams) {
 // --------------------------------------------------------------- REST API
 export async function handleApi(req: Request, store: Store): Promise<Response> {
   const url = new URL(req.url);
-  if (url.searchParams.has(PATH_PARAM)) url.searchParams.delete(VERCEL_ROUTE_PARAM);
+  dropRouteParam(url);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...CORS, ...SECURITY } });
   if (req.method !== 'GET' && req.method !== 'HEAD') return errorResponse(new ApiError(405, 'method_not_allowed', 'The API is read-only: use GET.'), { Allow: 'GET, HEAD, OPTIONS' });
 
