@@ -266,7 +266,7 @@ Formulas, worked examples and interpretation notes: [docs/methodology.md](docs/m
 5. **Test:** the test suite checks the data against the sources, statistical functions against hand-worked examples, and the site, API and MCP server end to end.
 6. **Review:** a weekly workflow re-downloads every source and opens a pull request when anything changes, for a person to check against the publisher before merging.
 
-The current results are published in the [data quality report](docs/audits/data-quality.md), and the [data accuracy audit](docs/audits/data-accuracy.md) traces every published figure to its archived source.
+The current results are published in the [data quality report](docs/audits/data-quality.md), and the [data accuracy audit](docs/audits/data-accuracy.md) traces every published figure to its archived source. The [data QA audit](docs/audits/data-qa.md) repeats those checks against current sources, and `tests/source-trace.test.ts` runs them on every build.
 
 ### Accuracy considerations
 
@@ -302,7 +302,7 @@ To report a figure that does not match its source, use the [Report a data issue]
 | English and Filipino | [docs/i18n.md](docs/i18n.md) |
 | Security, privacy and data governance | [docs/security-and-privacy.md](docs/security-and-privacy.md) |
 | Testing | [docs/testing.md](docs/testing.md) |
-| Audits | [Data quality](docs/audits/data-quality.md), [data accuracy](docs/audits/data-accuracy.md), [HFEP funding verification](docs/audits/hfep-verification.md), [accessibility](docs/audits/accessibility.md) |
+| Audits | [Data quality](docs/audits/data-quality.md), [data accuracy](docs/audits/data-accuracy.md), [data QA](docs/audits/data-qa.md), [HFEP funding verification](docs/audits/hfep-verification.md), [accessibility](docs/audits/accessibility.md) |
 | Roadmap | [docs/roadmap.md](docs/roadmap.md) |
 | Changes | [CHANGELOG.md](CHANGELOG.md) |
 

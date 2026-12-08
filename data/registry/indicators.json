@@ -1051,7 +1051,7 @@
       "estimateType": "administrative",
       "decimals": 0,
       "description": "Doctors, dentists, nurses and midwives employed in government health services, by region.",
-      "caveat": "Government sector only (national and local government, including deployment programmes); private-sector health workers are not counted.",
+      "caveat": "Government sector only (national and local government, including deployment programmes); private-sector health workers are not counted. Government nurses rise from 5,975 in 2018 to 15,111 in 2019, a jump the source table does not explain; read changes across 2018–2019 with caution.",
       "datasets": [
         "psa-gov-health-workers"
       ],
@@ -1089,7 +1089,7 @@
       "decimals": 2,
       "sdg": "3.c.1",
       "description": "Government doctors, nurses, midwives and dentists per 10,000 population.",
-      "caveat": "Government sector only. A national proxy for SDG 3.c.1, which counts all health workers.",
+      "caveat": "Government sector only. A national proxy for SDG 3.c.1, which counts all health workers. The density of government nurses rises from 0.56 in 2018 to 1.40 per 10,000 in 2019, a jump the source table does not explain; read changes across 2018–2019 with caution.",
       "datasets": [
         "sdg-3-c-1"
       ],
@@ -1481,7 +1481,7 @@
       "estimateType": "administrative",
       "decimals": 2,
       "description": "Physicians (per 1,000 people), from the World Bank World Development Indicators (series SH.MED.PHYS.ZS), for the Philippines and the other ASEAN member states.",
-      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself. In this series physicians per 1,000 fall from 1.24 in 2009 to 0.54 in 2010, a break the World Bank does not explain; compare years on the same side of 2010 only.",
       "datasets": [
         "wb-sh-med-phys-zs"
       ],
@@ -1498,7 +1498,7 @@
       "estimateType": "administrative",
       "decimals": 1,
       "description": "Nurses and midwives (per 1,000 people), from the World Bank World Development Indicators (series SH.MED.NUMW.P3), for the Philippines and the other ASEAN member states.",
-      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself.",
+      "caveat": "International series harmonized for cross-country comparison, often model-based (UN inter-agency or WHO estimates). They can differ from national (PSA/DOH) figures for the same measure; use them for comparison between countries, and the national series for the Philippines itself. In this series nurses and midwives per 1,000 fall from 5.53 in 2009 to 2.65 in 2010, a break the World Bank does not explain; compare years on the same side of 2010 only.",
       "datasets": [
         "wb-sh-med-numw-p3"
       ],

@@ -14,7 +14,7 @@
 | [English and Filipino](i18n.md) | How the two editions work and how to translate |
 | [Security, privacy and data governance](security-and-privacy.md) | RA 10173, OWASP, headers, supply chain, integrity |
 | [Testing](testing.md) | Test suites and how to run them |
-| [Data quality audit](audits/data-quality.md) *(generated)* · [Data accuracy audit](audits/data-accuracy.md) · [HFEP funding verification](audits/hfep-verification.md) · [Accessibility audit](audits/accessibility.md) | Audit reports |
+| [Data quality audit](audits/data-quality.md) *(generated)* · [Data accuracy audit](audits/data-accuracy.md) · [Data QA audit](audits/data-qa.md) · [HFEP funding verification](audits/hfep-verification.md) · [Accessibility audit](audits/accessibility.md) | Audit reports |
 | [Roadmap](roadmap.md) | Maintenance, next sources and features, scaling |
 | [Decision records](adr/) | Why the main technical choices were made |
 

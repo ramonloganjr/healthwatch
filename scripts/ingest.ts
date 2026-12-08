@@ -12,7 +12,7 @@
  * Run by hand or by the scheduled GitHub Action, which opens a pull request
  * so every data change is reviewed by a person before it is published.
  */
-import { appendFileSync, existsSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { unzipSync } from 'fflate';
 import { decodePx, parsePx } from './lib/px.ts';
@@ -104,6 +104,27 @@ const INGEST: Record<DatasetEntry['kind'], (d: DatasetEntry) => Promise<Fetched>
   file: ingestFile,
 };
 
+/** JSON with object keys in a fixed order, so the same content always compares equal. */
+function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`).join(',')}}`;
+  return JSON.stringify(v);
+}
+
+/**
+ * The same JSON content as the archived file, serialised differently (the WHO
+ * API reorders fields between calls). Kept as unchanged, so a refresh flags
+ * only real revisions and the archive keeps the bytes its records describe.
+ */
+function sameJson(file: string, bytes: Uint8Array): boolean {
+  if (!/\.json$/.test(file) || !existsSync(resolve(RAW_DIR, file))) return false;
+  try {
+    return canonical(JSON.parse(readFileSync(resolve(RAW_DIR, file), 'utf8'))) === canonical(JSON.parse(new TextDecoder().decode(bytes)));
+  } catch {
+    return false;
+  }
+}
+
 async function main() {
   const only = process.argv.slice(2);
   const { datasets } = registry<{ datasets: DatasetEntry[] }>('datasets');
@@ -121,6 +142,10 @@ async function main() {
       // produces no diff (and no pull request) unless the data changed.
       if (existsSync(provPath) && readJson<{ sha256: string }>(provPath).sha256 === hash) {
         console.log(`= ${d.id.padEnd(36)} unchanged`);
+        continue;
+      }
+      if (existsSync(provPath) && sameJson(readJson<{ file: string }>(provPath).file, r.bytes)) {
+        console.log(`= ${d.id.padEnd(36)} unchanged (same content, reordered)`);
         continue;
       }
       writeBytes(resolve(RAW_DIR, r.file), r.bytes);

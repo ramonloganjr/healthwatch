@@ -42,7 +42,7 @@ import type {
   Status,
 } from '../src/lib/types.ts';
 
-const DATA_VERSION = '1.1.0';
+const DATA_VERSION = '1.1.1';
 const generatedAt = new Date().toISOString();
 const GEN_DIR = resolve(ROOT, 'src', 'generated');
 
