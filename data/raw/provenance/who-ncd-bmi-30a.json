@@ -3,8 +3,8 @@
   "file": "who-gho/who-ncd-bmi-30a.json",
   "url": "https://ghoapi.azureedge.net/api/NCD_BMI_30A?$filter=SpatialDim%20eq%20%27PHL%27",
   "method": "GET",
-  "retrievedAt": "2026-12-04T21:21:28.255Z",
-  "sha256": "58dda0e9655cbb31fa9ed2b7254fa0bc76526538a6d0d78ef8e88fedfdbcdd7b",
+  "retrievedAt": "2026-12-14T15:44:54.586Z",
+  "sha256": "f54c5e57c717840bcc7c640c9e94452a665dd98152821e08fad6f7e635df9a1a",
   "bytes": 83466,
   "records": 135,
   "sourceLastUpdated": "2026-05-27T16:07:31.457+02:00"
