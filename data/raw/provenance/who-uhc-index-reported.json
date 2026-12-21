@@ -3,8 +3,8 @@
   "file": "who-gho/who-uhc-index-reported.json",
   "url": "https://ghoapi.azureedge.net/api/UHC_INDEX_REPORTED?$filter=SpatialDim%20eq%20%27PHL%27",
   "method": "GET",
-  "retrievedAt": "2026-12-04T21:21:26.528Z",
-  "sha256": "2831ecde05e0d215148b39cd2b884d732c788482bd6a086f7e81e6a27acd2d91",
+  "retrievedAt": "2026-12-21T07:20:14.729Z",
+  "sha256": "dcb40a3cf794878f976f837e13e33c6a1442fe0cac36a4dde72ecacf10c50d47",
   "bytes": 13748,
   "records": 24,
   "sourceLastUpdated": "2025-12-05T11:39:13.277+01:00"

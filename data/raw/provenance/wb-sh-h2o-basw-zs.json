@@ -3,9 +3,9 @@
   "file": "world-bank/wb-sh-h2o-basw-zs.json",
   "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SH.H2O.BASW.ZS?format=json&per_page=20000&date=1960:2030",
   "method": "GET",
-  "retrievedAt": "2026-12-04T21:21:19.280Z",
-  "sha256": "acb633525697a0495264f0821d521e3b15b4afa0ee8ba63146133ffaf686a493",
+  "retrievedAt": "2026-12-21T07:20:07.723Z",
+  "sha256": "9718db3d3a528a4edc6d3f5cc1f46709391a1dca00e9612516f731556792aef3",
   "bytes": 183972,
   "records": 726,
-  "sourceLastUpdated": "2026-11-11"
+  "sourceLastUpdated": "2026-12-16"
 }
