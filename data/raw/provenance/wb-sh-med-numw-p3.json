@@ -3,9 +3,9 @@
   "file": "world-bank/wb-sh-med-numw-p3.json",
   "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SH.MED.NUMW.P3?format=json&per_page=20000&date=1960:2030",
   "method": "GET",
-  "retrievedAt": "2026-12-04T21:19:50.391Z",
-  "sha256": "b7a7cf727c18fdc8f5ae9db7905821b5c6f8e29867aa1aa83489510d37d0725f",
+  "retrievedAt": "2026-12-21T07:20:00.234Z",
+  "sha256": "6279789b1beeda5b03f48a39e611d8934016558cfeef9e2464307c7f47899663",
   "bytes": 158800,
   "records": 726,
-  "sourceLastUpdated": "2026-11-11"
+  "sourceLastUpdated": "2026-12-16"
 }

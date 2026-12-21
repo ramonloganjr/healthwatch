@@ -3,9 +3,9 @@
   "file": "world-bank/wb-sh-tbs-incd.json",
   "url": "https://api.worldbank.org/v2/country/PHL;BRN;KHM;IDN;LAO;MYS;MMR;SGP;THA;TLS;VNM/indicator/SH.TBS.INCD?format=json&per_page=20000&date=1960:2030",
   "method": "GET",
-  "retrievedAt": "2026-12-04T21:19:42.813Z",
-  "sha256": "f0760d02ca587153b5eb4dfe78784d30eac8e99cbe1ba7f642572f5f00847bf5",
+  "retrievedAt": "2026-12-21T07:18:42.928Z",
+  "sha256": "4b7ba17f013f925cb09faf51dd6b893f4e4d383e60b2cda0ec69546410d62460",
   "bytes": 161934,
   "records": 726,
-  "sourceLastUpdated": "2026-11-11"
+  "sourceLastUpdated": "2026-12-16"
 }
