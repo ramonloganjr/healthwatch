@@ -3,8 +3,8 @@
   "file": "who-gho/who-whosis-000002.json",
   "url": "https://ghoapi.azureedge.net/api/WHOSIS_000002?$filter=SpatialDim%20eq%20%27PHL%27",
   "method": "GET",
-  "retrievedAt": "2026-12-21T07:20:13.426Z",
-  "sha256": "c39a0f3907bc4ee8d04c847eb88b56350d46806aebbeb2a42ed61d57294bd558",
+  "retrievedAt": "2026-12-28T08:12:51.418Z",
+  "sha256": "98136f18902aaf05b2559eb279afa4909689a27a59c6d6efcc116e6eee78cfac",
   "bytes": 43213,
   "records": 72,
   "sourceLastUpdated": "2026-10-01T16:11:13.08+02:00"
